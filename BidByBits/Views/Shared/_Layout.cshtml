@@ -11,41 +11,43 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">BidByBits</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-sm">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    &#9670; BidByBits
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Items" asp-action="Browse">Browse</a>
+                            <a class="nav-link" asp-area="" asp-controller="Items" asp-action="Browse">Browse</a>
                         </li>
                         <li class="nav-item" id="nav-my-items" style="display:none;">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Dashboard" asp-action="MyItems">My Items</a>
+                            <a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="MyItems">My Items</a>
                         </li>
                     </ul>
                     <div class="auth-buttons d-flex gap-2 align-items-center">
                         <span id="nav-user-info" style="display:none;">
-                            <span class="text-muted small me-1">Hi, <span id="nav-display-name"></span></span>
-                            <a asp-controller="Dashboard" asp-action="MyItems" class="btn btn-outline-secondary btn-sm">Dashboard</a>
-                            <button type="button" id="logout-btn" class="btn btn-outline-danger btn-sm">Logout</button>
+                            <span class="text-muted small me-1">Hi, <strong id="nav-display-name"></strong></span>
+                            <a asp-controller="Dashboard" asp-action="MyItems" class="btn btn-sm btn-outline-primary">Dashboard</a>
+                            <button type="button" id="logout-btn" class="btn btn-sm btn-outline-danger">Logout</button>
                         </span>
                         <span id="nav-auth-links">
-                            <a asp-controller="Auth" asp-action="Login" class="btn btn-outline-secondary btn-sm">Log in</a>
-                            <a asp-controller="Auth" asp-action="Register" class="btn btn-primary btn-sm">Register</a>
+                            <a asp-controller="Auth" asp-action="Login" class="btn btn-sm btn-outline-secondary">Log in</a>
+                            <a asp-controller="Auth" asp-action="Register" class="btn btn-sm btn-primary">Register</a>
                         </span>
                     </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
+
+    <div class="container py-3">
         @if (TempData["Success"] != null)
         {
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -60,25 +62,24 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         }
-        <main role="main" class="pb-3">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - BidByBits - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="border-top text-muted small">
+        <div class="container py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span>&copy; @(DateTime.UtcNow.Year) BidByBits</span>
+            <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted">Privacy Policy</a>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-</html>
-
 <script>
-// Auth-aware navbar (app uses localStorage JWT, not cookie auth)
 (function () {
     var token = localStorage.getItem('bidbybits_token');
     var user = null;
@@ -96,7 +97,6 @@
         document.getElementById('nav-auth-links').style.display = '';
     }
 
-    // Logout handler
     var logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', function () {

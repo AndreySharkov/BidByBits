@@ -3,43 +3,49 @@
     ViewData["Title"] = "Register - BidByBits";
 }
 
-<div class="row justify-content-center mt-5">
-    <div class="col-md-6 col-lg-4">
-        <div class="card shadow">
-            <div class="card-body p-4">
-                <h2 class="text-center mb-4">Register</h2>
-
-                @if (TempData["Error"] != null)
-                {
-                    <div class="alert alert-danger">@TempData["Error"]</div>
-                }
-
-                <form asp-action="Register" method="post">
-                    <input type="hidden" name="__RequestVerificationToken" value="@ViewData["__RequestVerificationToken"]" />
-
-                    <div class="mb-3">
-                        <label asp-for="DisplayName" class="form-label"></label>
-                        <input asp-for="DisplayName" class="form-control" />
-                        <span asp-validation-for="DisplayName" class="text-danger"></span>
+<div class="auth-page-bg">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="card shadow-lg border-0" style="border-radius:16px;overflow:hidden;">
+                    <div class="card-header text-center py-4" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;">
+                        <h2 class="mb-0 fs-4 fw-bold">&#9670; BidByBits</h2>
+                        <p class="mb-0 small opacity-75">Join the marketplace</p>
                     </div>
+                    <div class="card-body p-4 p-md-5">
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger py-2 px-3 mb-4 rounded-3">@TempData["Error"]</div>
+                        }
 
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" />
-                        <span asp-validation-for="Email" class="text-danger"></span>
+                        <form asp-action="Register" method="post">
+                            <input type="hidden" name="__RequestVerificationToken" value="@ViewData["__RequestVerificationToken"]" />
+
+                            <div class="mb-3">
+                                <label asp-for="DisplayName" class="form-label"></label>
+                                <input asp-for="DisplayName" class="form-control form-control-lg" placeholder="Your display name" />
+                                <span asp-validation-for="DisplayName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control form-control-lg" placeholder="you@example.com" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="Password" class="form-label"></label>
+                                <input asp-for="Password" type="password" class="form-control form-control-lg" placeholder="••••••••" />
+                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Create Account</button>
+                        </form>
+
+                        <hr class="my-4" />
+                        <p class="text-center text-muted small mb-0">Already have an account? <a asp-action="Login" asp-controller="Auth" class="fw-semibold">Log in</a></p>
                     </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label"></label>
-                        <input asp-for="Password" type="password" class="form-control" />
-                        <span asp-validation-for="Password" class="text-danger"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-success w-100">Register</button>
-                </form>
-
-                <hr />
-                <p class="text-center">Already have an account? <a asp-action="Login" asp-controller="Auth">Login here</a></p>
+                </div>
             </div>
         </div>
     </div>

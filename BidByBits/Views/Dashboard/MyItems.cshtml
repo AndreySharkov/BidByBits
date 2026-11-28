@@ -2,101 +2,106 @@
     ViewData["Title"] = "My Items - BidByBits";
 }
 
-<h2 class="mb-4">My Items</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0 fs-4">&#128230; My Items</h2>
+    <a asp-controller="Items" asp-action="Create" class="btn btn-primary btn-sm fw-semibold">+ New Listing</a>
+</div>
 
 <!-- Status Filter Tabs -->
-<ul class="nav nav-tabs mb-4">
+<ul class="nav nav-tabs mb-4 border-0">
     <li class="nav-item">
-        <a class="nav-link @(ViewBag.StatusFilter == null ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems">All (@ViewBag.TotalCount)</a>
+        <a class="nav-link @(ViewBag.StatusFilter == null ? "active fw-semibold" : "")" asp-controller="Dashboard" asp-action="MyItems">All (@ViewBag.TotalCount)</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link @(ViewBag.StatusFilter == "Active" ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Active">Active</a>
+        <a class="nav-link @(ViewBag.StatusFilter == "Active" ? "active fw-semibold" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Active">Active</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link @(ViewBag.StatusFilter == "Sold" ? "active" : "")" asp-controller="Dashboard" asp-action="SoldItems">Sold</a>
+        <a class="nav-link @(ViewBag.StatusFilter == "Sold" ? "active fw-semibold" : "")" asp-controller="Dashboard" asp-action="SoldItems">Sold</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link @(ViewBag.StatusFilter == "Cancelled" ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Cancelled">Cancelled</a>
+        <a class="nav-link @(ViewBag.StatusFilter == "Cancelled" ? "active fw-semibold" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Cancelled">Cancelled</a>
     </li>
 </ul>
 
 @if (ViewBag.Items.Any())
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th></th>
-                    <th>Title</th>
-                    <th>Type</th>
-                    <th>Price</th>
-                    <th>Status</th>
-                    <th>Bids</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in ViewBag.Items)
-                {
+    <div class="card border-0 shadow-sm overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
                     <tr>
-                        <td style="width:80px;">
-                            @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
-                            {
-                                <img src="@item.PrimaryImageUrl" alt="" style="width:60px;height:45px;object-fit:cover;border-radius:4px;">
-                            }
-                            else
-                            {
-                                <div style="width:60px;height:45px;background:#f0f0f0;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#999;">&#128247;</div>
-                            }
-                        </td>
-                        <td>
-                            <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="text-decoration-none">@item.Title</a>
-                            <br><small class="text-muted">@item.CategoryName</small>
-                        </td>
-                        <td>
-                            <span class="badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "bg-warning text-dark" : "bg-success")">
-                                @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "Auction" : "Fixed")
-                            </span>
-                        </td>
-                        <td class="fw-bold">$@item.StartPrice.ToString("F2")</td>
-                        <td>
-                            @{
-                                var statusColor = item.Status switch
-                                {
-                                    BidByBits.Data.Models.ItemStatus.Active => "bg-success",
-                                    BidByBits.Data.Models.ItemStatus.Sold => "bg-primary",
-                                    BidByBits.Data.Models.ItemStatus.Cancelled => "bg-secondary",
-                                    _ => "bg-light text-dark"
-                                };
-                            }
-                            <span class="badge @statusColor">@item.Status</span>
-                        </td>
-                        <td>@item.BidCount</td>
-                        <td>
-                            <div class="btn-group btn-group-sm">
-                                <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-primary">View</a>
-                                @if (item.Status == BidByBits.Data.Models.ItemStatus.Active)
-                                {
-                                    <a asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary">Edit</a>
-                                    <form asp-controller="Dashboard" asp-action="CancelItem" method="post" class="d-inline">
-                                        @Html.AntiForgeryToken()
-                                        <input type="hidden" name="id" value="@item.Id">
-                                        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Cancel this listing?')">Cancel</button>
-                                    </form>
-                                }
-                            </div>
-                        </td>
+                        <th style="width:80px;"></th>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Bids</th>
+                        <th class="text-end">Actions</th>
                     </tr>
-                }
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach (var item in ViewBag.Items)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
+                                {
+                                    <img src="@item.PrimaryImageUrl" alt="" style="width:60px;height:45px;object-fit:cover;border-radius:6px;">
+                                }
+                                else
+                                {
+                                    <div style="width:60px;height:45px;background:#f1f5f9;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#94a3b8;">&#128247;</div>
+                                }
+                            </td>
+                            <td>
+                                <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="fw-semibold text-decoration-none">@item.Title</a>
+                                <br><small class="text-muted">@item.CategoryName</small>
+                            </td>
+                            <td>
+                                <span class="badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "bg-warning text-dark" : "bg-success-subtle text-success")">
+                                    @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "&#9650; Auction" : "&#128176; Fixed")
+                                </span>
+                            </td>
+                            <td class="fw-bold">$@item.StartPrice.ToString("F2")</td>
+                            <td>
+                                @{
+                                    var statusColor = item.Status switch
+                                    {
+                                        BidByBits.Data.Models.ItemStatus.Active => "bg-success-subtle text-success",
+                                        BidByBits.Data.Models.ItemStatus.Sold => "bg-primary-subtle text-primary",
+                                        BidByBits.Data.Models.ItemStatus.Cancelled => "bg-secondary-subtle text-secondary",
+                                        _ => "bg-light text-dark"
+                                    };
+                                }
+                                <span class="badge @statusColor">@item.Status</span>
+                            </td>
+                            <td><span class="fw-semibold">@item.BidCount</span></td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-primary">View</a>
+                                    @if (item.Status == BidByBits.Data.Models.ItemStatus.Active)
+                                    {
+                                        <a asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary">Edit</a>
+                                        <form asp-controller="Dashboard" asp-action="CancelItem" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.Id">
+                                            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Cancel this listing?')">Cancel</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <!-- Pagination -->
     @if (ViewBag.TotalPages > 1)
     {
-        <nav aria-label="Page navigation">
-            <ul class="pagination justify-content-center mt-3">
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
                 @for (int i = 1; i <= ViewBag.TotalPages; i++)
                 {
                     <li class="page-item @(i == ViewBag.Page ? "active" : "")">
@@ -109,8 +114,9 @@
 }
 else
 {
-    <div class="text-center py-5">
+    <div class="empty-state">
+        <div class="empty-state-icon">&#128230;</div>
         <p class="text-muted fs-5 mb-3">You haven't listed any items yet.</p>
-        <a asp-controller="Items" asp-action="Create" class="btn btn-primary">Create Your First Listing</a>
+        <a asp-controller="Items" asp-action="Create" class="btn btn-primary fw-semibold">Create Your First Listing</a>
     </div>
 }

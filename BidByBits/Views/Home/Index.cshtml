@@ -3,33 +3,36 @@
 }
 
 <!-- Hero Section -->
-<div class="hero-section text-center py-5 mb-4">
-    <h1 class="display-4 fw-bold">Welcome to BidByBits</h1>
-    <p class="lead text-muted">Discover rare collectibles, bid on unique items, and find hidden gems from sellers around the world.</p>
-    <div class="mt-4">
-        <a asp-controller="Items" asp-action="Browse" class="btn btn-primary btn-lg me-2">Browse Items</a>
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <a asp-controller="Items" asp-action="Create" class="btn btn-outline-primary btn-lg">Sell an Item</a>
-        }
-        else
-        {
-            <a asp-controller="Auth" asp-action="Register" class="btn btn-outline-primary btn-lg">Start Selling</a>
-        }
+<div class="hero-section text-center py-5 mb-5 rounded-4 position-relative overflow-hidden">
+    <div class="hero-overlay"></div>
+    <div class="position-relative" style="z-index:1;">
+        <h1 class="display-5 fw-bold mb-3">Discover Rare Collectibles</h1>
+        <p class="lead mb-4 opacity-75 mx-auto" style="max-width:600px;">Bid on unique items, find hidden gems from sellers around the world, and turn your own treasures into treasure.</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a asp-controller="Items" asp-action="Browse" class="btn btn-light btn-lg px-4 fw-semibold shadow-sm">Browse Items</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Items" asp-action="Create" class="btn btn-outline-light btn-lg px-4">Sell an Item</a>
+            }
+            else
+            {
+                <a asp-controller="Auth" asp-action="Register" class="btn btn-outline-light btn-lg px-4">Start Selling</a>
+            }
+        </div>
     </div>
 </div>
 
 <!-- Search Bar -->
-<div class="search-section mb-5">
-    <div class="card shadow-sm">
-        <div class="card-body">
+<div class="search-section mb-5 fade-in-up">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
             <form asp-controller="Items" asp-action="Browse" method="get" class="row g-3 align-items-end">
                 <div class="col-md-4">
-                    <label for="search-q" class="form-label small">Search</label>
+                    <label for="search-q" class="form-label small text-uppercase fw-semibold" style="font-size:0.7rem;letter-spacing:0.05em;">Search</label>
                     <input type="text" class="form-control" id="search-q" name="q" placeholder="What are you looking for?" value="">
                 </div>
-                <div class="col-md-3">
-                    <label for="search-type" class="form-label small">Type</label>
+                <div class="col-md-2">
+                    <label for="search-type" class="form-label small text-uppercase fw-semibold" style="font-size:0.7rem;letter-spacing:0.05em;">Type</label>
                     <select class="form-select" id="search-type" name="type">
                         <option value="">All Types</option>
                         <option value="Auction">Auction</option>
@@ -37,7 +40,7 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label for="search-condition" class="form-label small">Condition</label>
+                    <label for="search-condition" class="form-label small text-uppercase fw-semibold" style="font-size:0.7rem;letter-spacing:0.05em;">Condition</label>
                     <select class="form-select" id="search-condition" name="condition">
                         <option value="">Any</option>
                         <option value="New">New</option>
@@ -47,7 +50,7 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">Search</button>
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Search</button>
                 </div>
             </form>
         </div>
@@ -55,39 +58,39 @@
 </div>
 
 <!-- Featured Items -->
-<div class="mb-5">
-    <h2 class="mb-3">Latest Listings</h2>
+<div class="mb-5 fade-in-up" style="animation-delay:0.1s;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0 fs-4">Latest Listings</h2>
+        <a asp-controller="Items" asp-action="Browse" class="text-muted small fw-semibold text-decoration-none">View All &rarr;</a>
+    </div>
     <div id="featured-items" class="row g-4">
         <!-- Populated by JS from API -->
-    </div>
-    <div class="text-center mt-3">
-        <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary">View All Items</a>
     </div>
 </div>
 
 <!-- How It Works -->
-<div class="mb-5">
-    <h2 class="mb-4 text-center">How It Works</h2>
+<div class="mb-5 fade-in-up" style="animation-delay:0.2s;">
+    <h2 class="text-center mb-4 fs-4">How It Works</h2>
     <div class="row g-4 text-center">
         <div class="col-md-4">
-            <div class="feature-card">
-                <div class="feature-icon">&#128269;</div>
-                <h5>Browse & Discover</h5>
-                <p class="text-muted">Search through thousands of unique collectibles across all categories.</p>
+            <div class="feature-card h-100 p-4">
+                <div class="feature-icon mb-3">&#128269;</div>
+                <h5 class="fs-6 fw-bold mb-2">Browse &amp; Discover</h5>
+                <p class="text-muted small mb-0">Search through thousands of unique collectibles across all categories.</p>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="feature-card">
-                <div class="feature-icon">&#128176;</div>
-                <h5>Bid or Buy</h5>
-                <p class="text-muted">Place your bid on auctions or grab items at fixed price with Buy It Now.</p>
+            <div class="feature-card h-100 p-4">
+                <div class="feature-icon mb-3">&#128176;</div>
+                <h5 class="fs-6 fw-bold mb-2">Bid or Buy</h5>
+                <p class="text-muted small mb-0">Place your bid on auctions or grab items at fixed price with Buy It Now.</p>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="feature-card">
-                <div class="feature-icon">&#128230;</div>
-                <h5>Sell Your Items</h5>
-                <p class="text-muted">List your collectibles and reach buyers worldwide. Set your own prices.</p>
+            <div class="feature-card h-100 p-4">
+                <div class="feature-icon mb-3">&#128230;</div>
+                <h5 class="fs-6 fw-bold mb-2">Sell Your Items</h5>
+                <p class="text-muted small mb-0">List your collectibles and reach buyers worldwide. Set your own prices.</p>
             </div>
         </div>
     </div>
@@ -95,85 +98,88 @@
 
 <style>
 .hero-section {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
     color: white;
-    border-radius: 8px;
-    padding: 3rem 2rem;
 }
 
-.hero-section .lead {
-    opacity: 0.9;
-}
-
-.search-section .card {
-    border: none;
-    border-radius: 8px;
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.1) 0%, transparent 60%);
+    pointer-events: none;
 }
 
 .feature-card {
     padding: 2rem;
-    background: #fff;
-    border-radius: 8px;
-    border: 1px solid #e0e0e0;
-    transition: transform 0.2s, box-shadow 0.2s;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .feature-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
 }
 
 .feature-icon {
-    font-size: 3rem;
-    margin-bottom: 1rem;
+    font-size: 2.5rem;
+    line-height: 1;
 }
 
 /* Item cards */
 .item-card {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     overflow: hidden;
-    transition: transform 0.2s, box-shadow 0.2s;
-    background: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    background: var(--surface);
 }
 
 .item-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
 }
 
-.item-card .card-img-placeholder {
-    height: 180px;
-    background: #f0f0f0;
+.item-card .card-img-placeholder,
+.item-card .item-img-placeholder {
+    height: 200px;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #999;
-    font-size: 3rem;
+    overflow: hidden;
+}
+
+.item-card .card-img-placeholder img,
+.item-card .item-img-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .item-card .card-body {
-    padding: 1rem;
+    padding: 1rem 1.25rem;
 }
 
 .item-price {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
-    color: #222;
+    color: var(--text);
 }
 
 .item-badge {
-    font-size: 0.75rem;
-    padding: 0.25rem 0.5rem;
+    font-size: 0.7rem;
+    padding: 0.3em 0.6em;
     border-radius: 4px;
+    font-weight: 600;
 }
 
-.badge-auction { background: #fff3cd; color: #856404; }
-.badge-fixed { background: #d4edda; color: #155724; }
+.badge-auction { background: #fef3c7; color: #92400e; }
+.badge-fixed { background: #d1fae5; color: #065f46; }
 </style>
 
 <script>
-// Fetch and display latest items from API
 (async function() {
     try {
         const res = await fetch('/api/items?page=1&pageSize=8&sortBy=newest');
@@ -181,27 +187,27 @@
         const container = document.getElementById('featured-items');
 
         if (!data.items || data.items.length === 0) {
-            container.innerHTML = '<p class="text-muted">No items listed yet. <a asp-controller="Auth" asp-action="Register">Be the first to sell!</a></p>';
+            container.innerHTML = '<div class="col-12"><p class="text-muted text-center py-4">No items listed yet. <a asp-controller="Auth" asp-action="Register" class="fw-semibold">Be the first to sell!</a></p></div>';
             return;
         }
 
         container.innerHTML = data.items.map(item => `
             <div class="col-md-3 col-sm-6">
                 <div class="item-card h-100">
-                    <div class="card-img-placeholder">
-                        ${item.primaryImageUrl ? '<img src="' + item.primaryImageUrl + '" alt="" style="width:100%;height:100%;object-fit:cover;">' : '&#128247;'}
+                    <div class="item-img-placeholder">
+                        ${item.primaryImageUrl ? '<img src="' + item.primaryImageUrl + '" alt="' + item.title + '">' : '&#128247;'}
                     </div>
                     <div class="card-body">
-                        <h6 class="mb-1 text-truncate" title="${item.title}">${item.title}</h6>
-                        <p class="small text-muted mb-1">${item.categoryName || 'Uncategorized'}</p>
+                        <h6 class="mb-1 text-truncate fw-semibold" title="${item.title}">${item.title}</h6>
+                        <p class="small text-muted mb-2" style="font-size:0.8rem;">${item.categoryName || 'Uncategorized'}</p>
                         <div class="d-flex justify-content-between align-items-center">
                             <span class="item-price">$${item.startPrice.toFixed(2)}</span>
                             <span class="item-badge ${item.type === 'Auction' ? 'badge-auction' : 'badge-fixed'}">
                                 ${item.type === 'Auction' ? '&#9650; Auction' : '&#128176; Fixed'}
                             </span>
                         </div>
-                        <a asp-controller="Items" asp-action="Detail" asp-route-id="${item.id}" class="stretched-link"></a>
                     </div>
+                    <a asp-controller="Items" asp-action="Detail" asp-route-id="${item.id}" class="stretched-link"></a>
                 </div>
             </div>
         `).join('');

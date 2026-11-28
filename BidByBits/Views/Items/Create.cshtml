@@ -3,16 +3,21 @@
     ViewData["Title"] = "Create Listing - BidByBits";
 }
 
-<h2 class="mb-4">Create New Listing</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0 fs-4">&#128230; Create New Listing</h2>
+    <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary btn-sm fw-semibold">&larr; Back to Browse</a>
+</div>
 
 <form asp-controller="Items" asp-action="Create" method="post" enctype="multipart/form-data">
     @Html.AntiForgeryToken()
-    <div class="row">
-        <div class="col-md-8">
+    <div class="row g-4">
+        <div class="col-lg-8">
             <!-- Basic Info -->
-            <div class="card mb-4">
-                <div class="card-header fw-bold">Basic Information</div>
-                <div class="card-body">
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header py-3 d-flex align-items-center gap-2">
+                    &#128196; <span>Basic Information</span>
+                </div>
+                <div class="card-body p-4">
                     <div class="mb-3">
                         <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
                         <input type="text" class="form-control @(Model.Title == null ? "is-invalid" : "")" id="title" name="Title" 
@@ -50,7 +55,7 @@
                         </div>
                     </div>
 
-                    <div class="mb-3">
+                    <div class="mb-0">
                         <label for="images" class="form-label">Photos (up to 5)</label>
                         <input type="file" class="form-control" id="images" name="Images" accept="image/*" multiple>
                         <small class="text-muted">JPG, PNG, or WebP. Max 5MB each.</small>
@@ -59,9 +64,11 @@
             </div>
 
             <!-- Pricing -->
-            <div class="card mb-4">
-                <div class="card-header fw-bold">Pricing & Auction Type</div>
-                <div class="card-body">
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header py-3 d-flex align-items-center gap-2">
+                    &#128176; <span>Pricing &amp; Auction Type</span>
+                </div>
+                <div class="card-body p-4">
                     <div class="mb-3">
                         <label for="type" class="form-label">Listing Type</label>
                         <select class="form-select" id="type" name="Type">
@@ -94,7 +101,7 @@
                         <small class="text-muted">Optional: item only sells if bid meets this amount</small>
                     </div>
 
-                    <div class="form-check mb-3">
+                    <div class="form-check form-switch mb-0">
                         <input class="form-check-input" type="checkbox" id="bestOfferEnabled" name="BestOfferEnabled" value="true" 
                                checked="@(Model?.BestOfferEnabled == true)">
                         <label class="form-check-label" for="bestOfferEnabled">Accept Best Offers</label>
@@ -103,9 +110,11 @@
             </div>
 
             <!-- Shipping -->
-            <div class="card mb-4">
-                <div class="card-header fw-bold">Shipping & Returns</div>
-                <div class="card-body">
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header py-3 d-flex align-items-center gap-2">
+                    &#128666; <span>Shipping &amp; Returns</span>
+                </div>
+                <div class="card-body p-4">
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="shippingType" class="form-label">Shipping Type</label>
@@ -123,29 +132,30 @@
                         </div>
                     </div>
 
-                    <div class="form-check mb-3">
+                    <div class="form-check form-switch mb-3">
                         <input class="form-check-input" type="checkbox" id="freeShipping" name="FreeShipping" value="true" 
                                checked="@(Model?.FreeShipping == true)">
                         <label class="form-check-label" for="freeShipping">Free Shipping</label>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="returnPolicy" class="form-label">Return Policy</label>
-                        <select class="form-select" id="returnPolicy" name="ReturnPolicy">
-                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ReturnPolicyType>())
-                            {
-                                <option value="@val" selected="@(Model?.ReturnPolicy == val)">@val.ToString().Replace(" ", " ")</option>
-                            }
-                        </select>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="returnPolicy" class="form-label">Return Policy</label>
+                            <select class="form-select" id="returnPolicy" name="ReturnPolicy">
+                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ReturnPolicyType>())
+                                {
+                                    <option value="@val" selected="@(Model?.ReturnPolicy == val)">@val.ToString().Replace(" ", " ")</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="returnDays" class="form-label">Return Window (days)</label>
+                            <input type="number" class="form-control" id="returnDays" name="ReturnDays" 
+                                   value="@Model?.ReturnDays" min="1" max="90">
+                        </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="returnDays" class="form-label">Return Window (days)</label>
-                        <input type="number" class="form-control" id="returnDays" name="ReturnDays" 
-                               value="@Model?.ReturnDays" min="1" max="90">
-                    </div>
-
-                    <div class="mb-3">
+                    <div class="mb-0">
                         <label for="shippingDetails" class="form-label">Shipping Details</label>
                         <input type="text" class="form-control" id="shippingDetails" name="ShippingDetails" 
                                value="@Model?.ShippingDetails" maxlength="500" placeholder="e.g., Ships from California, USA. 3-5 business days.">
@@ -154,11 +164,13 @@
             </div>
         </div>
 
-        <!-- Duration & Summary -->
-        <div class="col-md-4">
-            <div class="card mb-4">
-                <div class="card-header fw-bold">Auction Duration</div>
-                <div class="card-body">
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card mb-4 border-0 shadow-sm sticky-top" style="top:1rem;z-index:1;">
+                <div class="card-header py-3 d-flex align-items-center gap-2">
+                    &#9200; <span>Auction Duration</span>
+                </div>
+                <div class="card-body p-4">
                     <div class="mb-3">
                         <label for="duration" class="form-label">Duration</label>
                         <select class="form-select" id="duration" name="Duration">
@@ -171,8 +183,8 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg w-100 mb-2">Create Listing</button>
-            <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary btn-lg w-100">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold mb-2">Create Listing</button>
+            <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary btn-lg w-100 fw-semibold">Cancel</a>
         </div>
     </div>
 </form>
