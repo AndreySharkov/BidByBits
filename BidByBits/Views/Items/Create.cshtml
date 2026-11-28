@@ -1,0 +1,178 @@
+@model BidByBits.Models.Dtos.CreateItemDto
+@{
+    ViewData["Title"] = "Create Listing - BidByBits";
+}
+
+<h2 class="mb-4">Create New Listing</h2>
+
+<form asp-controller="Items" asp-action="Create" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Basic Info -->
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Basic Information</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control @(Model.Title == null ? "is-invalid" : "")" id="title" name="Title" 
+                               value="@Model?.Title" maxlength="80" placeholder="e.g., Vintage 1970s Coca-Cola Sign">
+                        @if (Model?.Title == null) { <div class="invalid-feedback">Title is required.</div> }
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control @(Model.Description == null ? "is-invalid" : "")" id="description" name="Description" 
+                                  rows="5" placeholder="Describe your item in detail...">@Model?.Description</textarea>
+                        @if (Model?.Description == null) { <div class="invalid-feedback">Description is required.</div> }
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="categoryId" class="form-label">Category</label>
+                            <select class="form-select" id="categoryId" name="CategoryId">
+                                <option value="">Select Category...</option>
+                                @foreach (var cat in ViewBag.Categories)
+                                {
+                                    var prefix = !string.IsNullOrEmpty(cat.ParentName) ? cat.ParentName + " > " : "";
+                                    <option value="@cat.Id" selected="@(Model?.CategoryId == cat.Id)">@(prefix)@cat.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="condition" class="form-label">Condition</label>
+                            <select class="form-select" id="condition" name="Condition">
+                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ItemCondition>())
+                                {
+                                    <option value="@val" selected="@(Model?.Condition == val)">@val.ToString().Replace(" ", " ")</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="images" class="form-label">Photos (up to 5)</label>
+                        <input type="file" class="form-control" id="images" name="Images" accept="image/*" multiple>
+                        <small class="text-muted">JPG, PNG, or WebP. Max 5MB each.</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing -->
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Pricing & Auction Type</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="type" class="form-label">Listing Type</label>
+                        <select class="form-select" id="type" name="Type">
+                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ItemType>())
+                            {
+                                <option value="@val" selected="@(Model?.Type == val)">@val.ToString().Replace(" ", " ")</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="startPrice" class="form-label">Starting Price ($) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control @(Model?.StartPrice == null ? "is-invalid" : "")" id="startPrice" name="StartPrice" 
+                                   value="@Model?.StartPrice" step="0.01" min="0">
+                            @if (Model?.StartPrice == null) { <div class="invalid-feedback">Starting price is required.</div> }
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="buyItNowPrice" class="form-label">Buy It Now Price ($)</label>
+                            <input type="number" class="form-control" id="buyItNowPrice" name="BuyItNowPrice" 
+                                   value="@Model?.BuyItNowPrice" step="0.01" min="0">
+                            <small class="text-muted">Optional: buyers can purchase immediately at this price</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reservePrice" class="form-label">Reserve Price ($)</label>
+                        <input type="number" class="form-control" id="reservePrice" name="ReservePrice" 
+                               value="@Model?.ReservePrice" step="0.01" min="0">
+                        <small class="text-muted">Optional: item only sells if bid meets this amount</small>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="bestOfferEnabled" name="BestOfferEnabled" value="true" 
+                               checked="@(Model?.BestOfferEnabled == true)">
+                        <label class="form-check-label" for="bestOfferEnabled">Accept Best Offers</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping -->
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Shipping & Returns</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="shippingType" class="form-label">Shipping Type</label>
+                            <select class="form-select" id="shippingType" name="ShippingType">
+                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ShippingType>())
+                                {
+                                    <option value="@val" selected="@(Model?.ShippingType == val)">@val.ToString().Replace(" ", " ")</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="shippingCost" class="form-label">Shipping Cost ($)</label>
+                            <input type="number" class="form-control" id="shippingCost" name="ShippingCost" 
+                                   value="@Model?.ShippingCost" step="0.01" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="freeShipping" name="FreeShipping" value="true" 
+                               checked="@(Model?.FreeShipping == true)">
+                        <label class="form-check-label" for="freeShipping">Free Shipping</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="returnPolicy" class="form-label">Return Policy</label>
+                        <select class="form-select" id="returnPolicy" name="ReturnPolicy">
+                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ReturnPolicyType>())
+                            {
+                                <option value="@val" selected="@(Model?.ReturnPolicy == val)">@val.ToString().Replace(" ", " ")</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="returnDays" class="form-label">Return Window (days)</label>
+                        <input type="number" class="form-control" id="returnDays" name="ReturnDays" 
+                               value="@Model?.ReturnDays" min="1" max="90">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="shippingDetails" class="form-label">Shipping Details</label>
+                        <input type="text" class="form-control" id="shippingDetails" name="ShippingDetails" 
+                               value="@Model?.ShippingDetails" maxlength="500" placeholder="e.g., Ships from California, USA. 3-5 business days.">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Duration & Summary -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Auction Duration</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="duration" class="form-label">Duration</label>
+                        <select class="form-select" id="duration" name="Duration">
+                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.DurationOption>())
+                            {
+                                <option value="@val" selected="@(Model?.Duration == val)">@val.ToString().Replace(" ", " ")</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 mb-2">Create Listing</button>
+            <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary btn-lg w-100">Cancel</a>
+        </div>
+    </div>
+</form>

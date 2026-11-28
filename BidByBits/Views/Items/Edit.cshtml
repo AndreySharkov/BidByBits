@@ -1,0 +1,149 @@
+@model BidByBits.Controllers.EditItemViewModel
+@{
+    ViewData["Title"] = "Edit Listing - BidByBits";
+}
+
+<h2 class="mb-4">Edit Listing</h2>
+
+<form asp-controller="Items" asp-action="Edit" asp-route-id="@ViewBag.ItemId" method="post">
+    @Html.AntiForgeryToken()
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Basic Info -->
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Basic Information</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="title" name="Title" value="@Model?.Title" maxlength="80">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="Description" rows="5">@Model?.Description</textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="categoryId" class="form-label">Category</label>
+                            <select class="form-select" id="categoryId" name="CategoryId">
+                                <option value="">Select Category...</option>
+                                @foreach (var cat in ViewBag.Categories)
+                                {
+                                    var prefix = !string.IsNullOrEmpty(cat.ParentName) ? cat.ParentName + " > " : "";
+                                    <option value="@cat.Id" selected="@(Model?.CategoryId == cat.Id)">@(prefix)@cat.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="condition" class="form-label">Condition</label>
+                            <select class="form-select" id="condition" name="Condition">
+                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ItemCondition>())
+                                {
+                                    <option value="@val" selected="@(Model?.Condition == val)">@val.ToString()</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing -->
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Pricing</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="startPrice" class="form-label">Starting Price ($)</label>
+                            <input type="number" class="form-control" id="startPrice" name="StartPrice" value="@Model?.StartPrice" step="0.01">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="buyItNowPrice" class="form-label">Buy It Now Price ($)</label>
+                            <input type="number" class="form-control" id="buyItNowPrice" name="BuyItNowPrice" value="@Model?.BuyItNowPrice" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="reservePrice" class="form-label">Reserve Price ($)</label>
+                        <input type="number" class="form-control" id="reservePrice" name="ReservePrice" value="@Model?.ReservePrice" step="0.01">
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="bestOfferEnabled" name="BestOfferEnabled" value="true" 
+                               checked="@(Model?.BestOfferEnabled == true)">
+                        <label class="form-check-label" for="bestOfferEnabled">Accept Best Offers</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping -->
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Shipping & Returns</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="shippingType" class="form-label">Shipping Type</label>
+                            <select class="form-select" id="shippingType" name="ShippingType">
+                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ShippingType>())
+                                {
+                                    <option value="@val" selected="@(Model?.ShippingType == val)">@val.ToString()</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="shippingCost" class="form-label">Shipping Cost ($)</label>
+                            <input type="number" class="form-control" id="shippingCost" name="ShippingCost" value="@Model?.ShippingCost" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="freeShipping" name="FreeShipping" value="true" 
+                               checked="@(Model?.FreeShipping == true)">
+                        <label class="form-check-label" for="freeShipping">Free Shipping</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="returnPolicy" class="form-label">Return Policy</label>
+                        <select class="form-select" id="returnPolicy" name="ReturnPolicy">
+                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ReturnPolicyType>())
+                            {
+                                <option value="@val" selected="@(Model?.ReturnPolicy == val)">@val.ToString()</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="returnDays" class="form-label">Return Window (days)</label>
+                        <input type="number" class="form-control" id="returnDays" name="ReturnDays" value="@Model?.ReturnDays" min="1" max="90">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="shippingDetails" class="form-label">Shipping Details</label>
+                        <input type="text" class="form-control" id="shippingDetails" name="ShippingDetails" value="@Model?.ShippingDetails" maxlength="500">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Duration & Actions -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Auction Duration</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="duration" class="form-label">Duration</label>
+                        <select class="form-select" id="duration" name="Duration">
+                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.DurationOption>())
+                            {
+                                <option value="@val" selected="@(Model?.Duration == val)">@val.ToString()</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100 mb-2">Save Changes</button>
+            <a asp-controller="Items" asp-action="Detail" asp-route-id="@ViewBag.ItemId" class="btn btn-outline-secondary btn-lg w-100">Cancel</a>
+        </div>
+    </div>
+</form>

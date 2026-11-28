@@ -1,0 +1,273 @@
+@model BidByBits.Models.Dtos.ItemDetailDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="row">
+    <!-- Image Section -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="item-img-placeholder" style="height:400px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;">
+                @if (!string.IsNullOrEmpty(Model.PrimaryImageUrl))
+                {
+                    <img src="@Model.PrimaryImageUrl" alt="@Model.Title" style="width:100%;height:100%;object-fit:contain;">
+                }
+                else
+                {
+                    <span class="text-muted fs-1">&#128247;</span>
+                }
+            </div>
+            @if (Model.Images != null && Model.Images.Any())
+            {
+                <div class="card-body d-flex gap-2 overflow-auto">
+                    @foreach (var img in Model.Images)
+                    {
+                        <img src="@img.Url" alt="@img.AltText" style="width:80px;height:60px;object-fit:cover;border-radius:4px;cursor:pointer;" 
+                             onclick="document.querySelector('.item-img-placeholder img').src=this.src">
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Details Section -->
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a asp-controller="Items" asp-action="Browse">Browse</a></li>
+                <li class="breadcrumb-item active">@Model.CategoryName</li>
+            </ol>
+        </nav>
+
+        <h1 class="mb-2">@Model.Title</h1>
+        <p class="text-muted mb-3">Seller: @Model.OwnerDisplayName | Condition: @(Model.Condition.ToString())</p>
+
+        <!-- Price & Action -->
+        <div class="card mb-4 border-primary">
+            <div class="card-body">
+                @if (Model.Type == BidByBits.Data.Models.ItemType.Auction)
+                {
+                    <h2 class="text-primary fw-bold">$@Model.CurrentHighestBid.ToString("F2")</h2>
+                    <p class="small text-muted">
+                        @Model.BidCount bid@(Model.BidCount != 1 ? "s" : "") placed
+                        @if (Model.ReserveMet) { <span class="badge bg-success">Reserve Met</span> }
+                    </p>
+                    @if (Model.AuctionEnd.HasValue)
+                    {
+                        var timeLeft = Model.AuctionEnd.Value - DateTime.UtcNow;
+                        if (timeLeft.TotalSeconds > 0)
+                        {
+                            <div class="alert alert-warning py-2">
+                                <strong>Auction ends in:</strong> 
+                                @($"{timeLeft.Days}d {timeLeft.Hours}h {timeLeft.Minutes}m {timeLeft.Seconds}s")
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-danger py-2">This auction has ended.</div>
+                        }
+                    }
+
+                    <!-- Bid input (shown via JS if logged in and not owner) -->
+                    <div id="bid-section" style="display:none;">
+                        <div class="d-flex gap-2 mt-3">
+                            <input type="number" id="bid-amount" class="form-control" 
+                                   step="0.01" min="@((Model.CurrentHighestBid + 0.01m).ToString("F2"))" 
+                                   value="@((Model.CurrentHighestBid + 0.01m).ToString("F2"))">
+                            <button id="place-bid-btn" class="btn btn-warning fw-bold" onclick="placeBid()">Place Bid</button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <h2 class="text-success fw-bold">$@Model.StartPrice.ToString("F2")</h2>
+                    @if (Model.BuyItNowPrice.HasValue)
+                    {
+                        <p class="small text-muted">or Buy It Now for $@Model.BuyItNowPrice.Value.ToString("F2")</p>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Description -->
+        <h5>Description</h5>
+        <p class="mb-4">@Model.Description</p>
+
+        <!-- Shipping & Returns -->
+        <div class="row mb-4">
+            <div class="col-sm-6">
+                <h6>Shipping</h6>
+                <p class="small">
+                    @if (Model.FreeShipping) { <text>Free shipping available!</text> }
+                    else { <text>$@Model.ShippingCost.ToString("F2") shipping to specified regions</text> }
+                    <br>@(Model.ShippingType.ToString())
+                </p>
+            </div>
+            <div class="col-sm-6">
+                <h6>Returns</h6>
+                <p class="small">
+                    @if (Model.ReturnPolicy != BidByBits.Data.Models.ReturnPolicyType.NoReturns)
+                    {
+                        <text>@Model.ReturnDays-day return policy</text>
+                    }
+                    else
+                    {
+                        <span class="text-muted">No returns accepted</span>
+                    }
+                </p>
+            </div>
+        </div>
+
+        <!-- Best Offer -->
+        @if (Model.BestOfferEnabled)
+        {
+            <div class="alert alert-info py-2">
+                &#128176; Best offer accepted! Click below to make an offer.
+            </div>
+        }
+
+        <!-- Owner Actions (shown via JS if logged in and is owner) -->
+        <div id="owner-actions" style="display:none;">
+            <div class="d-flex gap-2 mt-3">
+                <a asp-controller="Items" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Edit Item</a>
+                @if (Model.Status == BidByBits.Data.Models.ItemStatus.Active)
+                {
+                    <form asp-controller="Dashboard" asp-action="CancelItem" method="post" id="cancel-form">
+                        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Are you sure?')">Cancel Listing</button>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <!-- Not logged in message -->
+        <div id="login-prompt">
+            <a asp-controller="Auth" asp-action="Login" class="btn btn-primary mt-3">Log in to bid</a>
+        </div>
+    </div>
+</div>
+
+<!-- Bids Section -->
+@if (Model.Type == BidByBits.Data.Models.ItemType.Auction)
+{
+    <div class="row mt-5">
+        <div class="col-12">
+            <h4>Bid History (@Model.BidCount bids)</h4>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Bidder</th>
+                            <th>Amount</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bid-history">
+                        <!-- Populated by JS -->
+                        <tr><td colspan="3" class="text-muted text-center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Hidden token for owner actions form -->
+<input type="hidden" id="csrf-token" name="__RequestVerificationToken" value="">
+
+<script>
+// Auth check: is user logged in and who are they?
+var currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem('bidbybits_user')); } catch(e) {}
+var token = localStorage.getItem('bidbybits_token');
+
+@if (Model.OwnerId != 0)
+{
+    <text>
+var itemOwnerId = @Model.OwnerId;
+    </text>
+}
+else
+{
+    <text>var itemOwnerId = 0;</text>
+}
+
+// Show/hide UI based on auth state
+(function() {
+    if (token && currentUser) {
+        document.getElementById('bid-section').style.display = '';
+        document.getElementById('login-prompt').style.display = 'none';
+        
+        // Check if current user is the item owner
+        if (currentUser.userId == itemOwnerId) {
+            document.getElementById('owner-actions').style.display = '';
+            document.getElementById('bid-section').style.display = 'none';
+        }
+    } else {
+        document.getElementById('bid-section').style.display = 'none';
+        document.getElementById('login-prompt').style.display = '';
+        document.getElementById('owner-actions').style.display = 'none';
+    }
+})();
+
+async function placeBid() {
+    const amount = parseFloat(document.getElementById('bid-amount').value);
+    if (isNaN(amount) || amount <= 0) {
+        alert('Please enter a valid bid amount.');
+        return;
+    }
+
+    const btn = document.getElementById('place-bid-btn');
+    btn.disabled = true;
+    btn.textContent = 'Placing...';
+
+    try {
+        const res = await fetch('/bids/place/@Model.Id', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({ amount })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            alert('Bid placed successfully! New highest bid: $' + data.newAmount.toFixed(2));
+            location.reload();
+        } else {
+            alert(data.error || 'Failed to place bid.');
+        }
+    } catch (err) {
+        alert('Error placing bid: ' + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Place Bid';
+    }
+}
+
+// Load bid history
+(async function() {
+    try {
+        const res = await fetch('/bids/item/@Model.Id');
+        const data = await res.json();
+        const tbody = document.getElementById('bid-history');
+        if (data.bids && data.bids.length > 0) {
+            tbody.innerHTML = data.bids.map(b => `
+                <tr>
+                    <td>${b.userName}</td>
+                    <td class="fw-bold">$${b.amount.toFixed(2)}</td>
+                    <td class="text-muted">${new Date(b.bidAt).toLocaleString()}</td>
+                </tr>
+            `).join('');
+        } else {
+            tbody.innerHTML = '<tr><td colspan="3" class="text-muted text-center">No bids yet. Be the first!</td></tr>';
+        }
+    } catch (err) {
+        document.getElementById('bid-history').innerHTML = '<tr><td colspan="3" class="text-danger text-center">Failed to load bid history.</td></tr>';
+    }
+})();
+</script>
+
+<style>
+.item-img-placeholder { background: #f0f0f0; display: flex; align-items: center; justify-content: center; }
+</style>

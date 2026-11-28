@@ -1,0 +1,110 @@
+@model IEnumerable<BidByBits.Models.Dtos.ItemSummaryDto>
+@{
+    ViewData["Title"] = "Browse Items - BidByBits";
+}
+
+<h2 class="mb-4">Browse Items</h2>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-controller="Items" asp-action="Browse" method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label small">Search</label>
+                <input type="text" class="form-control" name="q" value="@ViewBag.SearchQuery" placeholder="Keywords...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Type</label>
+                <select class="form-select" name="type">
+                    <option value="">All</option>
+                    <option value="Auction" selected="@(ViewBag.SelectedType?.ToString() == "Auction")">Auction</option>
+                    <option value="FixedPrice" selected="@(ViewBag.SelectedType?.ToString() == "FixedPrice")">Fixed Price</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Condition</label>
+                <select class="form-select" name="condition">
+                    <option value="">Any</option>
+                    <option value="New" selected="@(ViewBag.SelectedCondition?.ToString() == "New")">New</option>
+                    <option value="LikeNew" selected="@(ViewBag.SelectedCondition?.ToString() == "LikeNew")">Like New</option>
+                    <option value="Good" selected="@(ViewBag.SelectedCondition?.ToString() == "Good")">Good</option>
+                    <option value="Fair" selected="@(ViewBag.SelectedCondition?.ToString() == "Fair")">Fair</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Min Price</label>
+                <input type="number" class="form-control" name="minPrice" value="@ViewBag.MinPrice" step="0.01" min="0">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Max Price</label>
+                <input type="number" class="form-control" name="maxPrice" value="@ViewBag.MaxPrice" step="0.01" min="0">
+            </div>
+            <div class="col-md-3 d-flex gap-2 align-items-end">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results -->
+@if (Model.Any())
+{
+    <p class="text-muted mb-3">@Model.Count() item(s) found</p>
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 col-sm-6">
+                <div class="card h-100 item-card">
+                    <div class="item-img-placeholder" style="height:200px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;">
+                        @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
+                        {
+                            <img src="@item.PrimaryImageUrl" alt="@item.Title" style="width:100%;height:100%;object-fit:cover;">
+                        }
+                        else
+                        {
+                            <span class="text-muted">&#128247;</span>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">@item.Title</h5>
+                        <p class="small text-muted mb-2">@item.CategoryName</p>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold">$@item.StartPrice.ToString("F2")</span>
+                            <span class="badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "bg-warning text-dark" : "bg-success")">
+                                @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "Auction" : "Fixed Price")
+                            </span>
+                        </div>
+                        @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.AuctionEnd.HasValue)
+                        {
+                            var timeLeft = item.AuctionEnd.Value - DateTime.UtcNow;
+                            <p class="small text-muted mb-2">
+                                @if (timeLeft.TotalHours > 0)
+                                {
+                                    <text>@timeLeft.Hours.ToString("D2")h @(timeLeft.Minutes.ToString("D2"))m remaining</text>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">Ended</span>
+                                }
+                            </p>
+                        }
+                        <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <p class="text-muted fs-5">No items found matching your criteria.</p>
+        <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-primary">Clear Filters</a>
+    </div>
+}
+
+<style>
+.item-card { border: 1px solid #e0e0e0; transition: transform 0.2s, box-shadow 0.2s; }
+.item-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+</style>

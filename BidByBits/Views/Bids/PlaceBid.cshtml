@@ -1,0 +1,59 @@
+@model BidByBits.Controllers.PlaceBidViewModel
+@{
+    ViewData["Title"] = "Place Bid - " + ViewBag.ItemTitle;
+}
+
+<h2 class="mb-4">Place a Bid</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header fw-bold">@ViewBag.ItemTitle</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th>Current Highest Bid:</th>
+                        <td class="fw-bold text-primary">$@((ViewBag.CurrentHighestBid ?? 0m).ToString("F2"))</td>
+                    </tr>
+                    <tr>
+                        <th>Minimum Bid:</th>
+                        <td class="fw-bold">$@ViewBag.MinBid.ToString("F2")</td>
+                    </tr>
+                    @if (ViewBag.AuctionEnd != null)
+                    {
+                        var timeLeft = ((DateTime)ViewBag.AuctionEnd) - DateTime.UtcNow;
+                        <tr>
+                            <th>Auction Ends:</th>
+                            <td>
+                                @if (timeLeft.TotalSeconds > 0)
+                                {
+                                    <text>@($"{timeLeft.Days}d {timeLeft.Hours}h {timeLeft.Minutes}m {timeLeft.Seconds}s") remaining</text>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">Auction has ended</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+
+        <form asp-action="PlaceBid" asp-route-id="@Model.ItemId" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label for="amount" class="form-label">Your Bid Amount ($)</label>
+                <input type="number" class="form-control @(ViewData.ModelState.IsValid == false ? "is-invalid" : "")" 
+                       id="amount" name="Amount" value="@Model.Amount" step="0.01" min="@ViewBag.MinBid">
+                @if (ViewData.ModelState.ContainsKey("Amount") && ViewData.ModelState["Amount"]?.Errors.Count > 0)
+                {
+                    <div class="invalid-feedback">@ViewData.ModelState["Amount"]?.Errors[0].ErrorMessage</div>
+                }
+            </div>
+            <button type="submit" class="btn btn-warning btn-lg w-100">Place Bid</button>
+        </form>
+
+        <a asp-controller="Items" asp-action="Detail" asp-route-id="@Model.ItemId" class="btn btn-outline-secondary mt-2">Back to Item</a>
+    </div>
+</div>

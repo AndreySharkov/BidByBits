@@ -1,0 +1,39 @@
+@model List<BidByBits.Services.Bids.BidDto>
+@{
+    ViewData["Title"] = "Bid History - BidByBits";
+}
+
+<h2 class="mb-4">Bid History</h2>
+
+@if (Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Bidder</th>
+                    <th>Amount</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var bid in Model)
+                {
+                    <tr>
+                        <td>@(Model.IndexOf(bid) + 1)</td>
+                        <td>@bid.UserName</td>
+                        <td class="fw-bold">$@bid.Amount.ToString("F2")</td>
+                        <td class="text-muted">@bid.BidAt.ToString("MMM dd, yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-muted">No bids placed yet.</p>
+}
+
+<a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary mt-3">Back to Browse</a>
