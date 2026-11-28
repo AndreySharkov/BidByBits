@@ -10,6 +10,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Item> Items => Set<Item>();
+    public DbSet<ItemImage> ItemImages => Set<ItemImage>();
     public DbSet<Bid> Bids => Set<Bid>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<CredibilityLog> CredibilityLogs => Set<CredibilityLog>();
@@ -44,9 +45,10 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Item>(entity =>
         {
             entity.HasKey(e => e.Id);
-            entity.Property(e => e.Title).HasMaxLength(200);
+            entity.Property(e => e.Title).HasMaxLength(80);
             entity.Property(e => e.Description).HasColumnType("ntext");
-            entity.Property(e => e.ImageUrl).HasMaxLength(500);
+            entity.Property(e => e.PrimaryImageUrl).HasMaxLength(500);
+            entity.Property(e => e.ShippingDetails).HasMaxLength(500);
 
             entity.HasOne(i => i.Owner)
                   .WithMany(u => u.OwnedItems)
@@ -57,6 +59,20 @@ public class ApplicationDbContext : DbContext
                   .WithMany(c => c.Items)
                   .HasForeignKey(i => i.CategoryId)
                   .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ItemImages
+        modelBuilder.Entity<ItemImage>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.FileName).HasMaxLength(255);
+            entity.Property(e => e.FilePath).HasMaxLength(1000);
+            entity.Property(e => e.AltText).HasMaxLength(200);
+
+            entity.HasOne(i => i.Item)
+                  .WithMany(it => it.Images)
+                  .HasForeignKey(i => i.ItemId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
         // Bids

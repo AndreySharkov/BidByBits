@@ -111,24 +111,61 @@ namespace BidByBits.Data.Migrations
                     b.Property<DateTime?>("AuctionStart")
                         .HasColumnType("TEXT");
 
-                    b.Property<bool>("BestOffer")
+                    b.Property<bool>("BestOfferEnabled")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("BuyItNowPrice")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("CategoryId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Condition")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("CurrentHighestBid")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("ntext");
 
-                    b.Property<string>("ImageUrl")
+                    b.Property<int>("Duration")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("FreeShipping")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PrimaryImageUrl")
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("OwnerId")
+                    b.Property<bool>("ReserveMet")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("ReservePrice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ReturnDays")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ReturnPolicy")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("ShippingCost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShippingDetails")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ShippingType")
                         .HasColumnType("INTEGER");
 
                     b.Property<decimal>("StartPrice")
@@ -139,11 +176,14 @@ namespace BidByBits.Data.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasMaxLength(200)
+                        .HasMaxLength(80)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Type")
                         .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -152,6 +192,43 @@ namespace BidByBits.Data.Migrations
                     b.HasIndex("OwnerId");
 
                     b.ToTable("Items");
+                });
+
+            modelBuilder.Entity("BidByBits.Data.Models.ItemImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AltText")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId");
+
+                    b.ToTable("ItemImages");
                 });
 
             modelBuilder.Entity("BidByBits.Data.Models.Order", b =>
@@ -167,9 +244,6 @@ namespace BidByBits.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("ItemId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int?>("ItemId1")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("Paid")
@@ -195,9 +269,6 @@ namespace BidByBits.Data.Migrations
                     b.HasIndex("BuyerId");
 
                     b.HasIndex("ItemId");
-
-                    b.HasIndex("ItemId1")
-                        .IsUnique();
 
                     b.HasIndex("SellerId");
 
@@ -340,6 +411,17 @@ namespace BidByBits.Data.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("BidByBits.Data.Models.ItemImage", b =>
+                {
+                    b.HasOne("BidByBits.Data.Models.Item", "Item")
+                        .WithMany("Images")
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+                });
+
             modelBuilder.Entity("BidByBits.Data.Models.Order", b =>
                 {
                     b.HasOne("BidByBits.Data.Models.User", "Buyer")
@@ -353,10 +435,6 @@ namespace BidByBits.Data.Migrations
                         .HasForeignKey("ItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("BidByBits.Data.Models.Item", null)
-                        .WithOne("Order")
-                        .HasForeignKey("BidByBits.Data.Models.Order", "ItemId1");
 
                     b.HasOne("BidByBits.Data.Models.User", "Seller")
                         .WithMany("SoldOrders")
@@ -401,7 +479,7 @@ namespace BidByBits.Data.Migrations
                 {
                     b.Navigation("Bids");
 
-                    b.Navigation("Order");
+                    b.Navigation("Images");
                 });
 
             modelBuilder.Entity("BidByBits.Data.Models.User", b =>
