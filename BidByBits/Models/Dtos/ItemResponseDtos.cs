@@ -39,6 +39,8 @@ public class ItemDetailDto
     public DateTime UpdatedAt { get; set; }
 
     public List<ItemImageDto> Images { get; set; } = new();
+
+    public List<BidHistoryDto> BidHistory { get; set; } = new();
 }
 
 public class ItemImageDto
@@ -70,6 +72,14 @@ public class ImageUploadResultDto
     public int ImageId { get; set; }
     public string Url { get; set; } = string.Empty;
     public string FileName { get; set; } = string.Empty;
+}
+
+public class BidHistoryDto
+{
+    public int Id { get; set; }
+    public string UserName { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public DateTime PlacedAt { get; set; }
 }
 
 public class ItemListDto

@@ -27,20 +27,32 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Items" asp-action="Browse">Browse</a>
                         </li>
-                        <li class="nav-item" id="nav-my-items" style="display:none;">
-                            <a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="MyItems">My Items</a>
-                        </li>
+                        @{
+                            var userIdStr = ViewContext.HttpContext.Session.GetString("UserId");
+                        }
+                        @if (!string.IsNullOrEmpty(userIdStr))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Dashboard" asp-action="MyItems">My Items</a>
+                            </li>
+                        }
                     </ul>
                     <div class="auth-buttons d-flex gap-2 align-items-center">
-                        <span id="nav-user-info" style="display:none;">
-                            <span class="text-muted small me-1">Hi, <strong id="nav-display-name"></strong></span>
+                        @if (!string.IsNullOrEmpty(userIdStr))
+                        {
+                            var displayName = ViewContext.HttpContext.Session.GetString("DisplayName") ?? "User";
+                            <span class="text-muted small me-1">Hi, <strong>@displayName</strong></span>
                             <a asp-controller="Dashboard" asp-action="MyItems" class="btn btn-sm btn-outline-primary">Dashboard</a>
-                            <button type="button" id="logout-btn" class="btn btn-sm btn-outline-danger">Logout</button>
-                        </span>
-                        <span id="nav-auth-links">
+                            <form method="post" asp-controller="Auth" asp-action="Logout" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
+                            </form>
+                        }
+                        else
+                        {
                             <a asp-controller="Auth" asp-action="Login" class="btn btn-sm btn-outline-secondary">Log in</a>
                             <a asp-controller="Auth" asp-action="Register" class="btn btn-sm btn-primary">Register</a>
-                        </span>
+                        }
                     </div>
                 </div>
             </div>
@@ -79,31 +91,4 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
-<script>
-(function () {
-    var token = localStorage.getItem('bidbybits_token');
-    var user = null;
-    try { user = JSON.parse(localStorage.getItem('bidbybits_user')); } catch(e) {}
-
-    if (token && user) {
-        document.getElementById('nav-my-items').style.display = '';
-        document.getElementById('nav-user-info').style.display = '';
-        document.getElementById('nav-auth-links').style.display = 'none';
-        var nameEl = document.getElementById('nav-display-name');
-        if (nameEl) nameEl.textContent = user.displayName || user.email || 'User';
-    } else {
-        document.getElementById('nav-my-items').style.display = 'none';
-        document.getElementById('nav-user-info').style.display = 'none';
-        document.getElementById('nav-auth-links').style.display = '';
-    }
-
-    var logoutBtn = document.getElementById('logout-btn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', function () {
-            localStorage.removeItem('bidbybits_token');
-            localStorage.removeItem('bidbybits_user');
-            window.location.href = '/';
-        });
-    }
-})();
-</script>
+</html>

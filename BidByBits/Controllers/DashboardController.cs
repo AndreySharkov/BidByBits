@@ -1,5 +1,4 @@
 using BidByBits.Services.Items;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BidByBits.Controllers;
@@ -16,8 +15,9 @@ public class DashboardController : Controller
     // GET: /dashboard/my-items
     public async Task<IActionResult> MyItems(string? status, int page = 1)
     {
-        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-        if (userId == 0) return RedirectToAction("Login", "Auth");
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        var userId = int.Parse(userIdStr);
 
         var pageSize = 20;
         var (success, error, data) = await _itemService.GetUserItemsAsync(userId, status, page, pageSize);
@@ -46,8 +46,9 @@ public class DashboardController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CancelItem(int id)
     {
-        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-        if (userId == 0) return RedirectToAction("Login", "Auth");
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        var userId = int.Parse(userIdStr);
 
         var dto = new BidByBits.Models.Dtos.UpdateItemDto { Status = BidByBits.Data.Models.ItemStatus.Cancelled };
         var (success, error, _) = await _itemService.UpdateItemAsync(id, userId, dto);
@@ -63,8 +64,9 @@ public class DashboardController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkSold(int id)
     {
-        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-        if (userId == 0) return RedirectToAction("Login", "Auth");
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        var userId = int.Parse(userIdStr);
 
         var dto = new BidByBits.Models.Dtos.UpdateItemDto { Status = BidByBits.Data.Models.ItemStatus.Sold };
         var (success, error, _) = await _itemService.UpdateItemAsync(id, userId, dto);

@@ -114,7 +114,7 @@ public class ItemService : IItemService
                 return (false, "Failed to save images.", null);
         }
 
-        var detail = MapToDetailDto(item);
+        var detail = await MapToDetailDtoAsync(item);
         return (true, null, detail);
     }
 
@@ -129,7 +129,7 @@ public class ItemService : IItemService
         if (item is null)
             return (false, "Item not found.", null);
 
-        return (true, null, MapToDetailDto(item));
+        return (true, null, await MapToDetailDtoAsync(item));
     }
 
     public async Task<(bool Success, string? Error, List<ItemSummaryDto> Data)> GetUserItemsAsync(int userId, string? status = null, int page = 1, int pageSize = 20)
@@ -552,8 +552,20 @@ public class ItemService : IItemService
         return savedPaths;
     }
 
-    private ItemDetailDto MapToDetailDto(Item item)
+    private async Task<ItemDetailDto> MapToDetailDtoAsync(Item item)
     {
+        var bidHistory = await _db.Bids
+            .Where(b => b.ItemId == item.Id)
+            .OrderByDescending(b => b.PlacedAt)
+            .Select(b => new BidHistoryDto
+            {
+                Id = b.Id,
+                UserName = b.User != null ? b.User.DisplayName : "Unknown",
+                Amount = b.Amount,
+                PlacedAt = b.PlacedAt
+            })
+            .ToListAsync();
+
         return new ItemDetailDto
         {
             Id = item.Id,
@@ -575,7 +587,7 @@ public class ItemService : IItemService
             AuctionStart = item.AuctionStart,
             AuctionEnd = item.AuctionEnd,
             CurrentHighestBid = item.CurrentHighestBid,
-            BidCount = item.Bids.Count,
+            BidCount = bidHistory.Count,
             ShippingType = item.ShippingType,
             ShippingCost = item.ShippingCost,
             FreeShipping = item.FreeShipping,
@@ -592,7 +604,8 @@ public class ItemService : IItemService
                 Url = img.FilePath,
                 AltText = img.AltText,
                 DisplayOrder = img.DisplayOrder
-            }).ToList()
+            }).ToList(),
+            BidHistory = bidHistory
         };
     }
 

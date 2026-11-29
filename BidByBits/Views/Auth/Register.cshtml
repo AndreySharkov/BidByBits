@@ -19,7 +19,8 @@
                         }
 
                         <form asp-action="Register" method="post">
-                            <input type="hidden" name="__RequestVerificationToken" value="@ViewData["__RequestVerificationToken"]" />
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="Role" value="Buyer" />
 
                             <div class="mb-3">
                                 <label asp-for="DisplayName" class="form-label"></label>

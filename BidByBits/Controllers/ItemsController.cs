@@ -68,8 +68,9 @@ public class ItemsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(BidByBits.Models.Dtos.CreateItemDto dto, IFormFileCollection? images)
     {
-        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-        if (userId == 0) return RedirectToAction("Login", "Auth");
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        var userId = int.Parse(userIdStr);
 
         dto.Images = images;
 
@@ -89,8 +90,9 @@ public class ItemsController : Controller
     // GET: /items/edit/{id}
     public async Task<IActionResult> Edit(int id)
     {
-        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-        if (userId == 0) return RedirectToAction("Login", "Auth");
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        var userId = int.Parse(userIdStr);
 
         var (success, error, data) = await _itemService.GetItemAsync(id);
         if (!success || data is null)
@@ -134,8 +136,9 @@ public class ItemsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, EditItemViewModel model)
     {
-        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-        if (userId == 0) return RedirectToAction("Login", "Auth");
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        var userId = int.Parse(userIdStr);
 
         var dto = new BidByBits.Models.Dtos.UpdateItemDto
         {

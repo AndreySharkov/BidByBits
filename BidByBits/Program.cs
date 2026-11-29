@@ -1,7 +1,7 @@
 using BidByBits.Data;
+using BidByBits.Middleware;
 using BidByBits.Models;
 using BidByBits.Services.Auth;
-using BidByBits.Middleware;
 using BidByBits.Services.Bids;
 using BidByBits.Services.Items;
 using BidByBits.Services.Seeding;
@@ -15,13 +15,22 @@ var builder = WebApplication.CreateBuilder(options);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// Enable session for MVC auth
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(8);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
 // Register DbContext with SQLite (dev) — swap to SQL Server for production
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Data Source=bidbybits.db";
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 
-// JWT Authentication
+// JWT Authentication for API endpoints
 builder.Services.Configure<JwtAuthOptions>(builder.Configuration.GetSection("JwtAuth"));
 
 var jwtOptions = builder.Configuration.GetSection("JwtAuth").Get<JwtAuthOptions>() ?? new JwtAuthOptions();
@@ -45,6 +54,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
+builder.Services.AddAuthorization();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -61,13 +72,6 @@ builder.Services.AddScoped<IItemService, ItemService>();
 
 // Register BidService
 builder.Services.AddScoped<IBidService, BidService>();
-
-// Database already exists with schema — skip EnsureCreated (type mismatches in legacy DB)
-// using (var scope = builder.Services.BuildServiceProvider().CreateScope())
-// {
-//     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-//     db.Database.EnsureCreated();
-// }
 
 var app = builder.Build();
 
@@ -94,7 +98,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("AllowAll");
-app.UseJwtAuth();  // Bridge localStorage JWT to MVC User principal
+app.UseSession();
+app.UseJwtAuth();
 app.UseAuthentication();
 app.UseAuthorization();
 

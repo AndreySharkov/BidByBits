@@ -1,7 +1,6 @@
 using BidByBits.Data.Models;
 using BidByBits.Services.Bids;
 using BidByBits.Services.Items;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BidByBits.Controllers;
@@ -21,8 +20,9 @@ public class BidsController : Controller
     [HttpGet("place/{id}")]
     public async Task<IActionResult> PlaceBid(int id)
     {
-        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-        if (userId == 0) return RedirectToAction("Login", "Auth");
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        var userId = int.Parse(userIdStr);
 
         // Check if user can bid on this item
         var isAuctionActive = await _bidService.IsItemAuctionActiveAsync(id);
@@ -50,42 +50,48 @@ public class BidsController : Controller
         return View(new PlaceBidViewModel { ItemId = id, Amount = minBid });
     }
 
-    // POST: /bids/place/{id}
+    // POST: /bids/place/{id} — form-based (MVC)
     [HttpPost("place/{id}")]
-    public async Task<IActionResult> PlaceBid(int id, [FromBody] PlaceBidRequest model)
+    public async Task<IActionResult> PlaceBid(int id, IFormCollection form)
     {
-        var userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "0");
-        if (userId == 0) return Unauthorized();
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        var userId = int.Parse(userIdStr);
 
-        if (model.Amount <= 0)
-            return BadRequest(new { error = "Invalid bid amount." });
+        if (!decimal.TryParse(form["Amount"], out var amount) || amount <= 0)
+        {
+            TempData["Error"] = "Invalid bid amount.";
+            return RedirectToAction("Detail", "Items", new { id });
+        }
 
-        var (success, error, data) = await _bidService.PlaceBidAsync(id, userId, model.Amount);
+        var (success, error, data) = await _bidService.PlaceBidAsync(id, userId, amount);
         if (!success)
-            return BadRequest(new { error });
+        {
+            TempData["Error"] = error ?? "Failed to place bid.";
+            return RedirectToAction("Detail", "Items", new { id });
+        }
 
-        return Ok(new { success = true, message = "Bid placed successfully!", newAmount = data!.Amount });
+        TempData["Success"] = $"Bid placed successfully! New highest bid: ${data!.Amount:F2}";
+        return RedirectToAction("Detail", "Items", new { id });
     }
 
-    // GET: /bids/item/{id}
+    // GET: /bids/item/{id} — JSON API for XHR (legacy)
+    [HttpGet("item/{id}")]
     public async Task<IActionResult> ItemBids(int id)
     {
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return Unauthorized();
+        
         var (success, _, bids) = await _bidService.GetItemBidsAsync(id);
         if (!success)
             return NotFound();
 
-        ViewBag.Bids = bids;
-        return View(bids);
+        return Json(bids);
     }
 }
 
 public class PlaceBidViewModel
 {
     public int ItemId { get; set; }
-    public decimal Amount { get; set; }
-}
-
-public class PlaceBidRequest
-{
     public decimal Amount { get; set; }
 }

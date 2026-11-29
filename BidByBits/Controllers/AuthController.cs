@@ -33,11 +33,10 @@ public class AuthController : Controller
             return View(request);
         }
 
-        // Set cookie-based auth for MVC pages
+        // Set session-based auth for MVC pages
         HttpContext.Session.SetString("UserId", result.Data.UserId.ToString());
         HttpContext.Session.SetString("Email", result.Data.Email);
         HttpContext.Session.SetString("DisplayName", result.Data.DisplayName);
-        HttpContext.Session.SetString("JwtToken", result.Data.Token);
 
         TempData["Success"] = "Logged in successfully!";
         return RedirectToAction("Index", "Home");
@@ -67,7 +66,6 @@ public class AuthController : Controller
         HttpContext.Session.SetString("UserId", result.Data.UserId.ToString());
         HttpContext.Session.SetString("Email", result.Data.Email);
         HttpContext.Session.SetString("DisplayName", result.Data.DisplayName);
-        HttpContext.Session.SetString("JwtToken", result.Data.Token);
 
         TempData["Success"] = "Account created! Welcome to BidByBits.";
         return RedirectToAction("Index", "Home");
