@@ -8,6 +8,7 @@ public class ItemDetailDto
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public decimal StartPrice { get; set; }
+    public bool BuyItNowEnabled { get; set; }
     public decimal? BuyItNowPrice { get; set; }
     public decimal? ReservePrice { get; set; }
     public bool ReserveMet { get; set; }
@@ -15,31 +16,26 @@ public class ItemDetailDto
     public ItemType Type { get; set; }
     public ItemCondition Condition { get; set; }
     public string? PrimaryImageUrl { get; set; }
-
     public int OwnerId { get; set; }
     public string OwnerDisplayName { get; set; } = string.Empty;
     public int CategoryId { get; set; }
     public string CategoryName { get; set; } = string.Empty;
-
-    public DurationOption Duration { get; set; }
     public DateTime? AuctionStart { get; set; }
     public DateTime? AuctionEnd { get; set; }
     public decimal CurrentHighestBid { get; set; }
     public int BidCount { get; set; }
-
     public ShippingType ShippingType { get; set; }
     public decimal ShippingCost { get; set; }
     public bool FreeShipping { get; set; }
+    public string? PickupLocation { get; set; }
+    public CostResponsible ShippingCostResponsible { get; set; }
     public ReturnPolicyType ReturnPolicy { get; set; }
     public int ReturnDays { get; set; }
     public string? ShippingDetails { get; set; }
-
     public ItemStatus Status { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
-
     public List<ItemImageDto> Images { get; set; } = new();
-
     public List<BidHistoryDto> BidHistory { get; set; } = new();
 }
 
@@ -96,6 +92,7 @@ public class ItemSummaryDto
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public decimal StartPrice { get; set; }
+    public bool BuyItNowEnabled { get; set; }
     public decimal? BuyItNowPrice { get; set; }
     public ItemType Type { get; set; }
     public ItemCondition Condition { get; set; }

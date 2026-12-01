@@ -98,7 +98,6 @@ public class ItemsController : Controller
         if (!success || data is null)
             return NotFound();
 
-        // Only owner can edit
         if (data.OwnerId != userId)
             return Forbid();
 
@@ -118,13 +117,15 @@ public class ItemsController : Controller
             CategoryId = data.CategoryId,
             Condition = data.Condition,
             StartPrice = data.StartPrice,
+            BuyItNowEnabled = data.BuyItNowEnabled,
             BuyItNowPrice = data.BuyItNowPrice,
             ReservePrice = data.ReservePrice,
             BestOfferEnabled = data.BestOfferEnabled,
-            Duration = data.Duration,
             ShippingType = data.ShippingType,
             ShippingCost = data.ShippingCost,
             FreeShipping = data.FreeShipping,
+            PickupLocation = data.PickupLocation,
+            ShippingCostResponsible = data.ShippingCostResponsible,
             ReturnPolicy = data.ReturnPolicy,
             ReturnDays = data.ReturnDays,
             ShippingDetails = data.ShippingDetails
@@ -147,13 +148,15 @@ public class ItemsController : Controller
             CategoryId = model.CategoryId,
             Condition = model.Condition,
             StartPrice = model.StartPrice,
+            BuyItNowEnabled = model.BuyItNowEnabled,
             BuyItNowPrice = model.BuyItNowPrice,
             ReservePrice = model.ReservePrice,
             BestOfferEnabled = model.BestOfferEnabled,
-            Duration = model.Duration,
             ShippingType = model.ShippingType,
             ShippingCost = model.ShippingCost,
             FreeShipping = model.FreeShipping,
+            PickupLocation = model.PickupLocation,
+            ShippingCostResponsible = model.ShippingCostResponsible,
             ReturnPolicy = model.ReturnPolicy,
             ReturnDays = model.ReturnDays,
             ShippingDetails = model.ShippingDetails
@@ -180,13 +183,15 @@ public class EditItemViewModel
     public int? CategoryId { get; set; }
     public ItemCondition? Condition { get; set; }
     public decimal? StartPrice { get; set; }
+    public bool? BuyItNowEnabled { get; set; }
     public decimal? BuyItNowPrice { get; set; }
     public decimal? ReservePrice { get; set; }
     public bool? BestOfferEnabled { get; set; }
-    public DurationOption? Duration { get; set; }
     public ShippingType? ShippingType { get; set; }
     public decimal? ShippingCost { get; set; }
     public bool? FreeShipping { get; set; }
+    public string? PickupLocation { get; set; }
+    public CostResponsible? ShippingCostResponsible { get; set; }
     public ReturnPolicyType? ReturnPolicy { get; set; }
     public int? ReturnDays { get; set; }
     public string? ShippingDetails { get; set; }
