@@ -1,43 +1,44 @@
 @model BidByBits.Models.Dtos.LoginRequestDto
+
 @{
-    ViewData["Title"] = "Login - BidByBits";
+    ViewData["Title"] = "Log In";
 }
 
 <div class="auth-page-bg">
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-md-5 col-lg-4">
-                <div class="card shadow-lg border-0" style="border-radius:16px;overflow:hidden;">
-                    <div class="card-header text-center py-4" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;">
-                        <h2 class="mb-0 fs-4 fw-bold">&#9670; BidByBits</h2>
-                        <p class="mb-0 small opacity-75">Welcome back</p>
+            <div class="col-md-6 col-lg-5">
+                <div class="card auth-card">
+                    <div class="auth-header">
+                        <h2>Welcome Back</h2>
+                        <p>Log in to your BidByBits account</p>
                     </div>
-                    <div class="card-body p-4 p-md-5">
-                        @if (TempData["Error"] != null)
-                        {
-                            <div class="alert alert-danger py-2 px-3 mb-4 rounded-3">@TempData["Error"]</div>
-                        }
-
+                    <div class="card-body p-4">
                         <form asp-action="Login" method="post">
                             @Html.AntiForgeryToken()
 
                             <div class="mb-3">
-                                <label asp-for="Email" class="form-label"></label>
-                                <input asp-for="Email" class="form-control form-control-lg" placeholder="you@example.com" />
-                                <span asp-validation-for="Email" class="text-danger small"></span>
+                                <label for="Email" class="form-label">Email</label>
+                                <input type="email" class="form-control form-control-lg" id="Email" name="Email" asp-for="Email" placeholder="you@example.com" required />
                             </div>
 
-                            <div class="mb-4">
-                                <label asp-for="Password" class="form-label"></label>
-                                <input asp-for="Password" type="password" class="form-control form-control-lg" placeholder="••••••••" />
-                                <span asp-validation-for="Password" class="text-danger small"></span>
+                            <div class="mb-3">
+                                <label for="Password" class="form-label">Password</label>
+                                <input type="password" class="form-control form-control-lg" id="Password" name="Password" asp-for="Password" placeholder="••••••••" required />
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Log In</button>
+                            <button type="submit" class="btn btn-primary w-100 btn-lg fw-bold">Log In</button>
+
+                            <div class="text-center mt-3">
+                                <a asp-action="ForgotPassword" class="text-muted small">Forgot your password?</a>
+                            </div>
                         </form>
 
                         <hr class="my-4" />
-                        <p class="text-center text-muted small mb-0">Don't have an account? <a asp-action="Register" asp-controller="Auth" class="fw-semibold">Create one</a></p>
+
+                        <div class="text-center">
+                            <p class="text-muted small mb-0">Don't have an account? <a asp-action="Register" class="fw-semibold">Register now</a></p>
+                        </div>
                     </div>
                 </div>
             </div>

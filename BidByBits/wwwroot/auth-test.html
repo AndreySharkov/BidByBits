@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BidByBits - Auth Test</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .container { display: flex; gap: 40px; padding: 20px; }
+        .panel { background: #16213e; border-radius: 12px; padding: 30px; width: 360px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        h2 { margin-bottom: 20px; color: #e94560; text-align: center; }
+        label { display: block; margin-bottom: 4px; font-size: 14px; color: #aaa; }
+        input, select { width: 100%; padding: 10px 12px; margin-bottom: 14px; border: 1px solid #333; border-radius: 6px; background: #0f3460; color: #eee; font-size: 14px; }
+        input:focus, select:focus { outline: none; border-color: #e94560; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+        .btn-primary { background: #e94560; color: white; }
+        .btn-primary:hover { background: #c73650; }
+        .btn-secondary { background: #0f3460; color: #aaa; border: 1px solid #333; }
+        .btn-secondary:hover { background: #1a1a4e; }
+        .response { margin-top: 16px; padding: 12px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow-y: auto; display: none; }
+        .response.success { display: block; background: #1b4332; border: 1px solid #2d6a4f; color: #95d5b2; }
+        .response.error { display: block; background: #4a1c1c; border: 1px solid #6b2d2d; color: #f5a0a0; }
+        .status { text-align: center; margin-top: 8px; font-size: 13px; min-height: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Registration Panel -->
+        <div class="panel">
+            <h2>Register</h2>
+            <form id="registerForm">
+                <label for="regDisplay">Display Name</label>
+                <input type="text" id="regDisplay" placeholder="John Doe" required>
+
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" placeholder="john@example.com" required>
+
+                <label for="regPassword">Password</label>
+                <input type="password" id="regPassword" placeholder="Min 8 chars" minlength="8" required>
+
+                <label for="regRole">Role</label>
+                <select id="regRole">
+                    <option value="Buyer">Buyer</option>
+                    <option value="Seller">Seller</option>
+                </select>
+
+                <button type="submit" class="btn-primary">Register</button>
+            </form>
+            <div id="regResponse" class="response"></div>
+        </div>
+
+        <!-- Login Panel -->
+        <div class="panel">
+            <h2>Login</h2>
+            <form id="loginForm">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" placeholder="john@example.com" required>
+
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Your password" required>
+
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+            <div id="loginResponse" class="response"></div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api/auth';
+
+        function showResponse(elId, success, data) {
+            const el = document.getElementById(elId);
+            el.className = 'response ' + (success ? 'success' : 'error');
+            el.textContent = JSON.stringify(data, null, 2);
+        }
+
+        // Register
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                displayName: document.getElementById('regDisplay').value,
+                email: document.getElementById('regEmail').value,
+                password: document.getElementById('regPassword').value,
+                role: document.getElementById('regRole').value
+            };
+            try {
+                const res = await fetch(API + '/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                showResponse('regResponse', res.ok, data);
+            } catch (err) {
+                showResponse('regResponse', false, { error: err.message });
+            }
+        });
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                email: document.getElementById('loginEmail').value,
+                password: document.getElementById('loginPassword').value
+            };
+            try {
+                const res = await fetch(API + '/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                showResponse('loginResponse', res.ok, data);
+                if (res.ok && data.token) {
+                    console.log('JWT Token:', data.token);
+                }
+            } catch (err) {
+                showResponse('loginResponse', false, { error: err.message });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,218 +1,134 @@
 @{
-    ViewData["Title"] = "BidByBits - Collectibles Auction & Marketplace";
+    ViewData["Title"] = "BidByBits - Buy, Sell & Bid Online";
 }
 
 <!-- Hero Section -->
-<div class="hero-section text-center py-5 mb-5 rounded-4 position-relative overflow-hidden">
-    <div class="hero-overlay"></div>
-    <div class="position-relative" style="z-index:1;">
-        <h1 class="display-5 fw-bold mb-3">Discover Rare Collectibles</h1>
-        <p class="lead mb-4 opacity-75 mx-auto" style="max-width:600px;">Bid on unique items, find hidden gems from sellers around the world, and turn your own treasures into treasure.</p>
-        <div class="d-flex gap-3 justify-content-center flex-wrap">
-            <a asp-controller="Items" asp-action="Browse" class="btn btn-light btn-lg px-4 fw-semibold shadow-sm">Browse Items</a>
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <a asp-controller="Items" asp-action="Create" class="btn btn-outline-light btn-lg px-4">Sell an Item</a>
-            }
-            else
-            {
-                <a asp-controller="Auth" asp-action="Register" class="btn btn-outline-light btn-lg px-4">Start Selling</a>
-            }
-        </div>
-    </div>
+<div class="hero-section text-center mb-4 fade-in-up">
+    <h1 class="mb-2">Buy, Sell &amp; Bid Online</h1>
+    <p class="mb-4">Discover amazing deals or turn your treasures into cash</p>
+
+    <!-- Main Search Bar -->
+    <form asp-controller="Items" asp-action="Browse" method="get" class="search-bar-main mx-auto" style="max-width:640px;">
+        <input type="text" class="search-input" name="q" placeholder="Search for anything..." value="">
+        <select name="type" style="min-width:130px;border-left:1px solid var(--border);">
+            <option value="">All Types</option>
+            <option value="Auction">Auctions</option>
+            <option value="FixedPrice">Fixed Price</option>
+        </select>
+        <button type="submit" class="search-btn">🔍 Search</button>
+    </form>
 </div>
 
-<!-- Search Bar -->
-<div class="search-section mb-5 fade-in-up">
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-            <form asp-controller="Items" asp-action="Browse" method="get" class="row g-3 align-items-end">
-                <div class="col-md-4">
-                    <label for="search-q" class="form-label small text-uppercase fw-semibold" style="font-size:0.7rem;letter-spacing:0.05em;">Search</label>
-                    <input type="text" class="form-control" id="search-q" name="q" placeholder="What are you looking for?" value="">
-                </div>
-                <div class="col-md-2">
-                    <label for="search-type" class="form-label small text-uppercase fw-semibold" style="font-size:0.7rem;letter-spacing:0.05em;">Type</label>
-                    <select class="form-select" id="search-type" name="type">
-                        <option value="">All Types</option>
-                        <option value="Auction">Auction</option>
-                        <option value="FixedPrice">Fixed Price</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <label for="search-condition" class="form-label small text-uppercase fw-semibold" style="font-size:0.7rem;letter-spacing:0.05em;">Condition</label>
-                    <select class="form-select" id="search-condition" name="condition">
-                        <option value="">Any</option>
-                        <option value="New">New</option>
-                        <option value="LikeNew">Like New</option>
-                        <option value="Good">Good</option>
-                        <option value="Fair">Fair</option>
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100 fw-semibold">Search</button>
-                </div>
-            </form>
-        </div>
-    </div>
+<!-- Category Pills -->
+<div class="category-pills mb-4 fade-in-up" style="animation-delay:0.05s;">
+    <a asp-controller="Items" asp-action="Browse" class="category-pill active">🔥 All</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-type="Auction" class="category-pill">⚡ Auctions</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-type="FixedPrice" class="category-pill">🏷️ Fixed Price</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="New" class="category-pill">✨ New</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="LikeNew" class="category-pill">👌 Like New</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Good" class="category-pill">📦 Good</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Fair" class="category-pill">💰 Fair</a>
 </div>
 
-<!-- Featured Items -->
+<!-- Latest Listings -->
 <div class="mb-5 fade-in-up" style="animation-delay:0.1s;">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0 fs-4">Latest Listings</h2>
-        <a asp-controller="Items" asp-action="Browse" class="text-muted small fw-semibold text-decoration-none">View All &rarr;</a>
+    <div class="page-heading">
+        <span>🔥 Latest Listings</span>
+        <a asp-controller="Items" asp-action="Browse" class="btn btn-sm btn-outline-primary">View All →</a>
     </div>
-    <div id="featured-items" class="row g-4">
-        <!-- Populated by JS from API -->
-    </div>
+    @{ var items = ViewBag.LatestItems as System.Collections.Generic.IEnumerable<BidByBits.Models.Dtos.ItemSummaryDto>; }
+    @if (items != null && items.Any())
+    {
+        <div class="row g-3">
+            @foreach (var item in items)
+            {
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="item-card text-decoration-none">
+                        <div class="item-img-wrapper">
+                            @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
+                            {
+                                <img src="@item.PrimaryImageUrl" alt="@item.Title" loading="lazy">
+                            }
+                            else
+                            {
+                                <div class="item-img-placeholder">📷</div>
+                            }
+                            <span class="item-badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "badge-auction" : "badge-fixed")">
+                                @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "⚡ Auction" : "🏷️ Fixed")
+                            </span>
+                        </div>
+                        <div class="item-body">
+                            <div class="item-title">@item.Title</div>
+                            <div class="item-meta">@(item.CategoryName ?? "Uncategorized") · @(item.Condition.ToString())</div>
+                            <div class="item-price">$@item.StartPrice.ToString("F2")</div>
+                            @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.BidCount > 0)
+                            {
+                                <div class="item-stats">
+                                    <span class="stat">💬 @item.BidCount bid@(item.BidCount != 1 ? "s" : "")</span>
+                                </div>
+                            }
+                            @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.AuctionEnd.HasValue)
+                            {
+                                var timeLeft = item.AuctionEnd.Value - DateTime.UtcNow;
+                                if (timeLeft.TotalSeconds > 0)
+                                {
+                                    <div class="item-time-left">
+                                        @if (timeLeft.TotalHours > 1)
+                                        {
+                                            @( $"{timeLeft.Hours}h {timeLeft.Minutes}m left" )
+                                        }
+                                        else if (timeLeft.TotalMinutes > 1)
+                                        {
+                                            @( $"{timeLeft.Minutes}m left" )
+                                        }
+                                        else
+                                        {
+                                            <span class="pulse">@($"{timeLeft.Seconds}s left")</span>
+                                        }
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">📦</div>
+            <h3>No items listed yet</h3>
+            <p class="text-muted mb-3">Be the first to list something amazing!</p>
+            <a asp-controller="Auth" asp-action="Register" class="btn btn-accent">Start Selling</a>
+        </div>
+    }
 </div>
 
 <!-- How It Works -->
-<div class="mb-5 fade-in-up" style="animation-delay:0.2s;">
-    <h2 class="text-center mb-4 fs-4">How It Works</h2>
-    <div class="row g-4 text-center">
+<div class="how-it-works mb-5 fade-in-up" style="animation-delay:0.15s;">
+    <h2 class="text-center mb-4" style="font-size:1.35rem;font-weight:800;">How It Works</h2>
+    <div class="row g-3">
         <div class="col-md-4">
-            <div class="feature-card h-100 p-4">
-                <div class="feature-icon mb-3">&#128269;</div>
+            <div class="step-card">
+                <div class="step-icon">1</div>
                 <h5 class="fs-6 fw-bold mb-2">Browse &amp; Discover</h5>
-                <p class="text-muted small mb-0">Search through thousands of unique collectibles across all categories.</p>
+                <p class="text-muted small mb-0">Search thousands of unique items across all categories.</p>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="feature-card h-100 p-4">
-                <div class="feature-icon mb-3">&#128176;</div>
-                <h5 class="fs-6 fw-bold mb-2">Bid or Buy</h5>
-                <p class="text-muted small mb-0">Place your bid on auctions or grab items at fixed price with Buy It Now.</p>
+            <div class="step-card">
+                <div class="step-icon">2</div>
+                <h5 class="fs-6 fw-bold mb-2">Bid or Buy Now</h5>
+                <p class="text-muted small mb-0">Place your bid on auctions or grab items at fixed price.</p>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="feature-card h-100 p-4">
-                <div class="feature-icon mb-3">&#128230;</div>
+            <div class="step-card">
+                <div class="step-icon">3</div>
                 <h5 class="fs-6 fw-bold mb-2">Sell Your Items</h5>
-                <p class="text-muted small mb-0">List your collectibles and reach buyers worldwide. Set your own prices.</p>
+                <p class="text-muted small mb-0">List your items and reach buyers worldwide.</p>
             </div>
         </div>
     </div>
 </div>
-
-<style>
-.hero-section {
-    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
-    color: white;
-}
-
-.hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.1) 0%, transparent 60%);
-    pointer-events: none;
-}
-
-.feature-card {
-    padding: 2rem;
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.feature-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-md);
-}
-
-.feature-icon {
-    font-size: 2.5rem;
-    line-height: 1;
-}
-
-/* Item cards */
-.item-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    background: var(--surface);
-}
-
-.item-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-}
-
-.item-card .card-img-placeholder,
-.item-card .item-img-placeholder {
-    height: 200px;
-    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-}
-
-.item-card .card-img-placeholder img,
-.item-card .item-img-placeholder img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.item-card .card-body {
-    padding: 1rem 1.25rem;
-}
-
-.item-price {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--text);
-}
-
-.item-badge {
-    font-size: 0.7rem;
-    padding: 0.3em 0.6em;
-    border-radius: 4px;
-    font-weight: 600;
-}
-
-.badge-auction { background: #fef3c7; color: #92400e; }
-.badge-fixed { background: #d1fae5; color: #065f46; }
-</style>
-
-<script>
-(async function() {
-    try {
-        const res = await fetch('/api/items?page=1&pageSize=8&sortBy=newest');
-        const data = await res.json();
-        const container = document.getElementById('featured-items');
-
-        if (!data.items || data.items.length === 0) {
-            container.innerHTML = '<div class="col-12"><p class="text-muted text-center py-4">No items listed yet. <a asp-controller="Auth" asp-action="Register" class="fw-semibold">Be the first to sell!</a></p></div>';
-            return;
-        }
-
-        container.innerHTML = data.items.map(item => `
-            <div class="col-md-3 col-sm-6">
-                <div class="item-card h-100">
-                    <div class="item-img-placeholder">
-                        ${item.primaryImageUrl ? '<img src="' + item.primaryImageUrl + '" alt="' + item.title + '">' : '&#128247;'}
-                    </div>
-                    <div class="card-body">
-                        <h6 class="mb-1 text-truncate fw-semibold" title="${item.title}">${item.title}</h6>
-                        <p class="small text-muted mb-2" style="font-size:0.8rem;">${item.categoryName || 'Uncategorized'}</p>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="item-price">$${item.startPrice.toFixed(2)}</span>
-                            <span class="item-badge ${item.type === 'Auction' ? 'badge-auction' : 'badge-fixed'}">
-                                ${item.type === 'Auction' ? '&#9650; Auction' : '&#128176; Fixed'}
-                            </span>
-                        </div>
-                    </div>
-                    <a asp-controller="Items" asp-action="Detail" asp-route-id="${item.id}" class="stretched-link"></a>
-                </div>
-            </div>
-        `).join('');
-    } catch (err) {
-        console.error('Failed to load items:', err);
-    }
-})();
-</script>

@@ -1,190 +1,287 @@
 @model BidByBits.Models.Dtos.CreateItemDto
+
 @{
-    ViewData["Title"] = "Create Listing - BidByBits";
+    ViewData["Title"] = "Create New Item";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0 fs-4">&#128230; Create New Listing</h2>
-    <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary btn-sm fw-semibold">&larr; Back to Browse</a>
+<div class="page-heading">
+    <span>📦 Create New Listing</span>
 </div>
 
-<form asp-controller="Items" asp-action="Create" method="post" enctype="multipart/form-data">
-    @Html.AntiForgeryToken()
+<form asp-action="Create" enctype="multipart/form-data" id="createItemForm">
     <div class="row g-4">
+        <!-- Left Column — Main Info -->
         <div class="col-lg-8">
-            <!-- Basic Info -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-header py-3 d-flex align-items-center gap-2">
-                    &#128196; <span>Basic Information</span>
-                </div>
+            <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
+                    <h5 class="fs-6 fw-bold mb-3">📝 Listing Details</h5>
+
+                    <!-- Title -->
                     <div class="mb-3">
-                        <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control @(Model.Title == null ? "is-invalid" : "")" id="title" name="Title" 
-                               value="@Model?.Title" maxlength="80" placeholder="e.g., Vintage 1970s Coca-Cola Sign">
-                        @if (Model?.Title == null) { <div class="invalid-feedback">Title is required.</div> }
+                        <label for="Title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="Title" name="Title" asp-for="Title" maxlength="80" placeholder="e.g. Vintage Camera Lens — Canon FD 50mm f/1.4" required />
+                        <small class="text-muted">Max 80 characters — be specific!</small>
                     </div>
 
+                    <!-- Category -->
                     <div class="mb-3">
-                        <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
-                        <textarea class="form-control @(Model.Description == null ? "is-invalid" : "")" id="description" name="Description" 
-                                  rows="5" placeholder="Describe your item in detail...">@Model?.Description</textarea>
-                        @if (Model?.Description == null) { <div class="invalid-feedback">Description is required.</div> }
+                        <label for="CategoryIdInput" class="form-label">Category</label>
+                        <input list="categoryList" id="CategoryIdInput" name="CategoryIdSearch" class="form-control" placeholder="Type to search categories..." />
+                        <input type="hidden" id="CategoryId" name="CategoryId" asp-for="CategoryId" required />
+                        <datalist id="categoryList">
+                            @if (ViewBag.Categories != null)
+                            {
+                                foreach (var cat in (List<BidByBits.Models.Dtos.CategoryFlatDto>)ViewBag.Categories)
+                                {
+                                    <option value="@cat.Id" label="@cat.Name"></option>
+                                }
+                            }
+                        </datalist>
+                        <small class="text-muted">Type to search, then select from the dropdown</small>
                     </div>
 
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="categoryId" class="form-label">Category</label>
-                            <select class="form-select" id="categoryId" name="CategoryId">
-                                <option value="">Select Category...</option>
-                                @foreach (var cat in ViewBag.Categories)
-                                {
-                                    var prefix = !string.IsNullOrEmpty(cat.ParentName) ? cat.ParentName + " > " : "";
-                                    <option value="@cat.Id" selected="@(Model?.CategoryId == cat.Id)">@(prefix)@cat.Name</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="condition" class="form-label">Condition</label>
-                            <select class="form-select" id="condition" name="Condition">
-                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ItemCondition>())
-                                {
-                                    <option value="@val" selected="@(Model?.Condition == val)">@val.ToString().Replace(" ", " ")</option>
-                                }
-                            </select>
-                        </div>
+                    <!-- Condition -->
+                    <div class="mb-3">
+                        <label for="Condition" class="form-label">Condition</label>
+                        <select class="form-select" id="Condition" name="Condition" asp-for="Condition" required>
+                            <option value="">Select condition...</option>
+                            <option value="0">Other</option>
+                            <option value="1">New</option>
+                            <option value="2">Used</option>
+                            <option value="3">Refurbished</option>
+                        </select>
                     </div>
 
-                    <div class="mb-0">
-                        <label for="images" class="form-label">Photos (up to 5)</label>
-                        <input type="file" class="form-control" id="images" name="Images" accept="image/*" multiple>
-                        <small class="text-muted">JPG, PNG, or WebP. Max 5MB each.</small>
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="Description" class="form-label">Description</label>
+                        <textarea class="form-control" id="Description" name="Description" asp-for="Description" rows="5" placeholder="Describe your item in detail — condition, features, any flaws..." required></textarea>
+                        <small class="text-muted">The more detail, the better your chances of selling!</small>
                     </div>
+                </div>
+            </div>
+
+            <!-- Photos -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fs-6 fw-bold mb-3">📸 Photos</h5>
+                    <input type="file" class="form-control" id="Images" name="Images" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="previewImages(event)" />
+                    <small class="text-muted">Max 5MB per image. JPG, PNG, WebP, GIF accepted. Up to 5 photos.</small>
+                    <div id="imagePreviewArea" class="mt-3 row g-2"></div>
                 </div>
             </div>
 
             <!-- Pricing -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-header py-3 d-flex align-items-center gap-2">
-                    &#128176; <span>Pricing &amp; Auction Type</span>
-                </div>
+            <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
+                    <h5 class="fs-6 fw-bold mb-3">💰 Pricing</h5>
+
+                    <!-- Auction Toggle -->
                     <div class="mb-3">
-                        <label for="type" class="form-label">Listing Type</label>
-                        <select class="form-select" id="type" name="Type">
-                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ItemType>())
-                            {
-                                <option value="@val" selected="@(Model?.Type == val)">@val.ToString().Replace(" ", " ")</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="startPrice" class="form-label">Starting Price ($) <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control @(Model?.StartPrice == null ? "is-invalid" : "")" id="startPrice" name="StartPrice" 
-                                   value="@Model?.StartPrice" step="0.01" min="0">
-                            @if (Model?.StartPrice == null) { <div class="invalid-feedback">Starting price is required.</div> }
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="buyItNowPrice" class="form-label">Buy It Now Price ($)</label>
-                            <input type="number" class="form-control" id="buyItNowPrice" name="BuyItNowPrice" 
-                                   value="@Model?.BuyItNowPrice" step="0.01" min="0">
-                            <small class="text-muted">Optional: buyers can purchase immediately at this price</small>
+                        <label class="form-label">Listing Type</label>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="typeToggle" role="switch" onchange="togglePricingType()" style="width:3rem;height:1.5rem;">
+                                <label class="form-check-label fw-semibold" for="typeToggle">⚡ Auction</label>
+                            </div>
+                            <span class="text-muted small">(Default: Fixed Price)</span>
                         </div>
                     </div>
 
+                    <!-- Start Price -->
                     <div class="mb-3">
-                        <label for="reservePrice" class="form-label">Reserve Price ($)</label>
-                        <input type="number" class="form-control" id="reservePrice" name="ReservePrice" 
-                               value="@Model?.ReservePrice" step="0.01" min="0">
-                        <small class="text-muted">Optional: item only sells if bid meets this amount</small>
+                        <label for="StartPrice" class="form-label">Starting Price ($)</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control form-control-lg" id="StartPrice" name="StartPrice" asp-for="StartPrice" placeholder="0.00" required />
                     </div>
 
-                    <div class="form-check form-switch mb-0">
-                        <input class="form-check-input" type="checkbox" id="bestOfferEnabled" name="BestOfferEnabled" value="true" 
-                               checked="@(Model?.BestOfferEnabled == true)">
-                        <label class="form-check-label" for="bestOfferEnabled">Accept Best Offers</label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Shipping -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-header py-3 d-flex align-items-center gap-2">
-                    &#128666; <span>Shipping &amp; Returns</span>
-                </div>
-                <div class="card-body p-4">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="shippingType" class="form-label">Shipping Type</label>
-                            <select class="form-select" id="shippingType" name="ShippingType">
-                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ShippingType>())
-                                {
-                                    <option value="@val" selected="@(Model?.ShippingType == val)">@val.ToString().Replace(" ", " ")</option>
-                                }
-                            </select>
+                    <!-- Buy It Now -->
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="BuyItNowEnabled" name="BuyItNowEnabled" asp-for="BuyItNowEnabled" onchange="toggleBuyItNow()" style="width:3rem;height:1.5rem;">
+                            <label class="form-check-label fw-semibold" for="BuyItNowEnabled">🛒 Enable Buy It Now</label>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="shippingCost" class="form-label">Shipping Cost ($)</label>
-                            <input type="number" class="form-control" id="shippingCost" name="ShippingCost" 
-                                   value="@Model?.ShippingCost" step="0.01" min="0">
+                        <div id="buyItNowFields" class="mt-2" style="display: none;">
+                            <label for="BuyItNowPrice" class="form-label">Buy It Now Price ($)</label>
+                            <input type="number" step="0.01" min="0.01" class="form-control" id="BuyItNowPrice" name="BuyItNowPrice" asp-for="BuyItNowPrice" placeholder="0.00" />
+                            <small class="text-muted">Must be equal to or higher than starting price</small>
                         </div>
                     </div>
 
-                    <div class="form-check form-switch mb-3">
-                        <input class="form-check-input" type="checkbox" id="freeShipping" name="FreeShipping" value="true" 
-                               checked="@(Model?.FreeShipping == true)">
-                        <label class="form-check-label" for="freeShipping">Free Shipping</label>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="returnPolicy" class="form-label">Return Policy</label>
-                            <select class="form-select" id="returnPolicy" name="ReturnPolicy">
-                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ReturnPolicyType>())
-                                {
-                                    <option value="@val" selected="@(Model?.ReturnPolicy == val)">@val.ToString().Replace(" ", " ")</option>
-                                }
-                            </select>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="returnDays" class="form-label">Return Window (days)</label>
-                            <input type="number" class="form-control" id="returnDays" name="ReturnDays" 
-                                   value="@Model?.ReturnDays" min="1" max="90">
+                    <!-- Best Offer -->
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="BestOfferEnabled" name="BestOfferEnabled" asp-for="BestOfferEnabled" style="width:3rem;height:1.5rem;">
+                            <label class="form-check-label fw-semibold" for="BestOfferEnabled">💡 Accept Best Offer</label>
                         </div>
                     </div>
 
-                    <div class="mb-0">
-                        <label for="shippingDetails" class="form-label">Shipping Details</label>
-                        <input type="text" class="form-control" id="shippingDetails" name="ShippingDetails" 
-                               value="@Model?.ShippingDetails" maxlength="500" placeholder="e.g., Ships from California, USA. 3-5 business days.">
+                    <!-- Reserve Price (Auction Only) -->
+                    <div class="mb-3" id="reservePriceField" style="display: none;">
+                        <label for="ReservePrice" class="form-label">Reserve Price ($) — Optional</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control" id="ReservePrice" name="ReservePrice" asp-for="ReservePrice" placeholder="0.00" />
+                        <small class="text-muted">Item will not sell unless bidding reaches this amount</small>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Sidebar -->
+        <!-- Right Column — Shipping & Options -->
         <div class="col-lg-4">
-            <div class="card mb-4 border-0 shadow-sm sticky-top" style="top:1rem;z-index:1;">
-                <div class="card-header py-3 d-flex align-items-center gap-2">
-                    &#9200; <span>Auction Duration</span>
-                </div>
+            <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
+                    <h5 class="fs-6 fw-bold mb-3">🚚 Shipping</h5>
+
+                    <!-- Shipping Type -->
                     <div class="mb-3">
-                        <label for="duration" class="form-label">Duration</label>
-                        <select class="form-select" id="duration" name="Duration">
-                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.DurationOption>())
-                            {
-                                <option value="@val" selected="@(Model?.Duration == val)">@val.ToString().Replace(" ", " ")</option>
-                            }
+                        <label for="ShippingType" class="form-label">Shipping Method</label>
+                        <select class="form-select" id="ShippingType" name="ShippingType" asp-for="ShippingType" onchange="toggleShippingOptions()" required>
+                            <option value="2">🏠 Self Pickup Only</option>
+                            <option value="0">🚚 Free Shipping</option>
+                            <option value="1">📦 Flat Rate Shipping</option>
+                            <option value="3">📐 Calculated Shipping</option>
                         </select>
+                    </div>
+
+                    <!-- Pickup Location -->
+                    <div class="mb-3" id="pickupLocationField">
+                        <label for="PickupLocation" class="form-label">Pickup Location</label>
+                        <input type="text" class="form-control" id="PickupLocation" name="PickupLocation" asp-for="PickupLocation" placeholder="e.g. Downtown, Main St" />
+                    </div>
+
+                    <!-- Shipping Cost Responsible -->
+                    <div class="mb-3" id="shippingCostField" style="display: none;">
+                        <label class="form-label">Who Covers Shipping?</label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="buyerPaysShipping" name="ShippingCostResponsible" value="0" checked onchange="toggleShippingCost()">
+                                <label class="form-check-label" for="buyerPaysShipping">Buyer Pays</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" id="sellerPaysShipping" name="ShippingCostResponsible" value="1" onchange="toggleShippingCost()">
+                                <label class="form-check-label" for="sellerPaysShipping">Seller Pays</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Cost Amount -->
+                    <div class="mb-3" id="shippingCostAmountField" style="display: none;">
+                        <label for="ShippingCost" class="form-label">Shipping Cost ($)</label>
+                        <input type="number" step="0.01" min="0" class="form-control" id="ShippingCost" name="ShippingCost" asp-for="ShippingCost" placeholder="0.00" />
+                    </div>
+
+                    <!-- Free Shipping Toggle -->
+                    <div class="mb-3" id="freeShippingField" style="display: none;">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="FreeShipping" name="FreeShipping" asp-for="FreeShipping" style="width:3rem;height:1.5rem;">
+                            <label class="form-check-label fw-semibold" for="FreeShipping">Offer Free Shipping</label>
+                        </div>
+                    </div>
+
+                    <!-- Return Policy -->
+                    <div class="mb-3">
+                        <label for="ReturnPolicy" class="form-label">Return Policy</label>
+                        <select class="form-select" id="ReturnPolicy" name="ReturnPolicy" asp-for="ReturnPolicy" onchange="toggleReturnDays()">
+                            <option value="0">❌ No Returns</option>
+                            <option value="1">✅ Money Back (30 Days)</option>
+                            <option value="2">🔄 Replacement (30 Days)</option>
+                            <option value="3">🤝 Seller Discretion</option>
+                        </select>
+                    </div>
+
+                    <!-- Return Days -->
+                    <div class="mb-3" id="returnDaysField" style="display: none;">
+                        <label for="ReturnDays" class="form-label">Return Period (Days)</label>
+                        <input type="number" min="1" max="90" class="form-control" id="ReturnDays" name="ReturnDays" asp-for="ReturnDays" value="30" />
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-accent btn-lg fw-bold">📦 Create Listing</button>
+                        <a asp-action="Browse" class="btn btn-outline-secondary">Cancel</a>
                     </div>
                 </div>
             </div>
-
-            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold mb-2">Create Listing</button>
-            <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary btn-lg w-100 fw-semibold">Cancel</a>
         </div>
     </div>
 </form>
+
+@section Scripts {
+    <script>
+        function togglePricingType() {
+            const isAuction = document.getElementById('typeToggle').checked;
+            document.getElementById('reservePriceField').style.display = isAuction ? 'block' : 'none';
+            const typeInput = document.createElement('input');
+            typeInput.type = 'hidden';
+            typeInput.name = 'Type';
+            typeInput.id = 'HiddenType';
+            typeInput.value = isAuction ? '0' : '1';
+            const existing = document.getElementById('HiddenType');
+            if (existing) existing.remove();
+            document.getElementById('createItemForm').appendChild(typeInput);
+        }
+
+        function toggleBuyItNow() {
+            const enabled = document.getElementById('BuyItNowEnabled').checked;
+            document.getElementById('buyItNowFields').style.display = enabled ? 'block' : 'none';
+        }
+
+        function toggleShippingOptions() {
+            const shippingType = parseInt(document.getElementById('ShippingType').value);
+            const isPickup = shippingType === 2;
+            const hasShipping = shippingType !== 0 && shippingType !== 2;
+            document.getElementById('pickupLocationField').style.display = isPickup ? 'block' : 'none';
+            document.getElementById('shippingCostField').style.display = hasShipping ? 'block' : 'none';
+            document.getElementById('freeShippingField').style.display = hasShipping ? 'block' : 'none';
+            if (isPickup) {
+                document.getElementById('FreeShipping').checked = false;
+                document.getElementById('FreeShipping').disabled = true;
+            } else {
+                document.getElementById('FreeShipping').disabled = false;
+            }
+            toggleShippingCost();
+        }
+
+        function toggleShippingCost() {
+            const buyerPays = document.getElementById('buyerPaysShipping').checked;
+            document.getElementById('shippingCostAmountField').style.display = buyerPays ? 'block' : 'none';
+        }
+
+        function toggleReturnDays() {
+            const policy = parseInt(document.getElementById('ReturnPolicy').value);
+            document.getElementById('returnDaysField').style.display = (policy > 0) ? 'block' : 'none';
+        }
+
+        function previewImages(event) {
+            const previewArea = document.getElementById('imagePreviewArea');
+            previewArea.innerHTML = '';
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+            Array.from(files).forEach((file, index) => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const col = document.createElement('div');
+                    col.className = 'col-4';
+                    const imgContainer = document.createElement('div');
+                    imgContainer.className = 'position-relative d-inline-block';
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'img-thumbnail';
+                    img.style.width = '100px';
+                    img.style.height = '100px';
+                    img.style.objectFit = 'cover';
+                    col.appendChild(imgContainer);
+                    imgContainer.appendChild(img);
+                    previewArea.appendChild(col);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            togglePricingType();
+            toggleShippingOptions();
+            toggleReturnDays();
+        });
+    </script>
+}

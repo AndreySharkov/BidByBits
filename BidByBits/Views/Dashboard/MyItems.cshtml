@@ -1,29 +1,22 @@
 @using BidByBits.Models.Dtos
+@using BidByBits.Data.Models
 @{
     ViewData["Title"] = "My Items - BidByBits";
     var itemsList = ViewBag.Items as System.Collections.Generic.IEnumerable<ItemSummaryDto> ?? new List<ItemSummaryDto>();
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0 fs-4">&#128230; My Items</h2>
-    <a asp-controller="Items" asp-action="Create" class="btn btn-primary btn-sm fw-semibold">+ New Listing</a>
+<div class="page-heading">
+    <span>📦 My Listings</span>
+    <a asp-controller="Items" asp-action="Create" class="btn btn-accent">+ New Listing</a>
 </div>
 
 <!-- Status Filter Tabs -->
-<ul class="nav nav-tabs mb-4 border-0">
-    <li class="nav-item">
-        <a class="nav-link @(ViewBag.StatusFilter == null ? "active fw-semibold" : "")" asp-controller="Dashboard" asp-action="MyItems">All (@(ViewBag.TotalCount ?? 0))</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link @(ViewBag.StatusFilter == "Active" ? "active fw-semibold" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Active">Active</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link @(ViewBag.StatusFilter == "Sold" ? "active fw-semibold" : "")" asp-controller="Dashboard" asp-action="SoldItems">Sold</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link @(ViewBag.StatusFilter == "Cancelled" ? "active fw-semibold" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Cancelled">Cancelled</a>
-    </li>
-</ul>
+<div class="d-flex gap-2 mb-4 flex-wrap">
+    <a class="category-pill @(ViewBag.StatusFilter == null ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems">All (@(ViewBag.TotalCount ?? 0))</a>
+    <a class="category-pill @(ViewBag.StatusFilter == "Active" ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Active">Active</a>
+    <a class="category-pill @(ViewBag.StatusFilter == "Sold" ? "active" : "")" asp-controller="Dashboard" asp-action="SoldItems">Sold</a>
+    <a class="category-pill @(ViewBag.StatusFilter == "Cancelled" ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Cancelled">Cancelled</a>
+</div>
 
 @if (itemsList.Any())
 {
@@ -38,7 +31,7 @@
                         <th>Price</th>
                         <th>Status</th>
                         <th>Bids</th>
-                        <th class="text-end">Actions</th>
+                        <th class="text-end" style="width:180px;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -52,7 +45,7 @@
                                 }
                                 else
                                 {
-                                    <div style="width:60px;height:45px;background:#f1f5f9;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#94a3b8;">&#128247;</div>
+                                    <div style="width:60px;height:45px;background:#f1f5f9;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:1.2rem;">📷</div>
                                 }
                             </td>
                             <td>
@@ -60,8 +53,8 @@
                                 <br><small class="text-muted">@item.CategoryName</small>
                             </td>
                             <td>
-                                <span class="badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "bg-warning text-dark" : "bg-success-subtle text-success")">
-                                    @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "&#9650; Auction" : "&#128176; Fixed")
+                                <span class="badge @(item.Type == ItemType.Auction ? "badge-auction" : "badge-fixed")">
+                                    @(item.Type == ItemType.Auction ? "⚡ Auction" : "🏷️ Fixed")
                                 </span>
                             </td>
                             <td class="fw-bold">$@item.StartPrice.ToString("F2")</td>
@@ -69,9 +62,9 @@
                                 @{
                                     var statusColor = item.Status switch
                                     {
-                                        BidByBits.Data.Models.ItemStatus.Active => "bg-success-subtle text-success",
-                                        BidByBits.Data.Models.ItemStatus.Sold => "bg-primary-subtle text-primary",
-                                        BidByBits.Data.Models.ItemStatus.Cancelled => "bg-secondary-subtle text-secondary",
+                                        ItemStatus.Active => "bg-success-subtle text-success",
+                                        ItemStatus.Sold => "bg-primary-subtle text-primary",
+                                        ItemStatus.Cancelled => "bg-secondary-subtle text-secondary",
                                         _ => "bg-light text-dark"
                                     };
                                 }
@@ -81,7 +74,7 @@
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
                                     <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-primary">View</a>
-                                    @if (item.Status == BidByBits.Data.Models.ItemStatus.Active)
+                                    @if (item.Status == ItemStatus.Active)
                                     {
                                         <a asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary">Edit</a>
                                         <form asp-controller="Dashboard" asp-action="CancelItem" method="post" class="d-inline">
@@ -118,8 +111,9 @@
 else
 {
     <div class="empty-state">
-        <div class="empty-state-icon">&#128230;</div>
-        <p class="text-muted fs-5 mb-3">You haven't listed any items yet.</p>
-        <a asp-controller="Items" asp-action="Create" class="btn btn-primary fw-semibold">Create Your First Listing</a>
+        <div class="empty-state-icon">📦</div>
+        <h3>No listings yet</h3>
+        <p class="text-muted mb-3">Start selling by creating your first listing!</p>
+        <a asp-controller="Items" asp-action="Create" class="btn btn-accent btn-lg">Create Your First Listing</a>
     </div>
 }

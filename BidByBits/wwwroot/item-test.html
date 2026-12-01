@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BidByBits — Item Manager</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #121212; color: #e0e0e0; min-height: 100vh; }
+        .header { background: linear-gradient(135deg, #1a1a2e, #16213e); padding: 16px 24px; border-bottom: 1px solid #333; display: flex; align-items: center; justify-content: space-between; }
+        .header h1 { font-size: 20px; color: #00d4ff; letter-spacing: 1px; }
+        .header .auth-section { display: flex; align-items: center; gap: 8px; }
+        .header input { background: #1e1e1e; border: 1px solid #444; color: #e0e0e0; padding: 6px 12px; border-radius: 4px; font-size: 13px; width: 250px; }
+        .header button { background: #00d4ff; color: #000; border: none; padding: 6px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 13px; }
+        .container { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+        .card { background: #1e1e1e; border: 1px solid #333; border-radius: 8px; padding: 24px; margin-bottom: 20px; }
+        .card h2 { font-size: 16px; color: #00d4ff; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .form-row.full { grid-template-columns: 1fr; }
+        label { display: block; font-size: 12px; color: #999; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+        input, select, textarea { width: 100%; background: #121212; border: 1px solid #444; color: #e0e0e0; padding: 8px 12px; border-radius: 4px; font-size: 14px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #00d4ff; box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.15); }
+        textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+        .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .checkbox-row input[type="checkbox"] { width: auto; }
+        .checkbox-row label { margin: 0; text-transform: none; font-size: 14px; color: #ccc; }
+        .btn { background: #00d4ff; color: #000; border: none; padding: 10px 24px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 14px; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.85; }
+        .btn.secondary { background: #444; color: #e0e0e0; }
+        .btn.danger { background: #ff4444; color: #fff; }
+        .btn-group { display: flex; gap: 8px; margin-top: 16px; }
+        .response { background: #121212; border: 1px solid #333; border-radius: 4px; padding: 12px; margin-top: 12px; font-family: 'Courier New', monospace; font-size: 12px; white-space: pre-wrap; max-height: 300px; overflow-y: auto; display: none; }
+        .response.show { display: block; }
+        .response.success { border-color: #00cc66; color: #00cc66; }
+        .response.error { border-color: #ff4444; color: #ff4444; }
+        .tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+        .tab { background: #1e1e1e; border: 1px solid #333; color: #999; padding: 8px 20px; border-radius: 4px 4px 0 0; cursor: pointer; font-size: 13px; }
+        .tab.active { background: #00d4ff; color: #000; border-color: #00d4ff; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .image-preview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .image-preview img { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid #444; }
+        .section-divider { border: none; border-top: 1px solid #333; margin: 16px 0; }
+        .section-title { font-size: 13px; color: #ffaa00; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .listing-type-toggle { display: flex; gap: 4px; margin-bottom: 16px; }
+        .listing-type-toggle button { flex: 1; background: #121212; border: 1px solid #444; color: #999; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+        .listing-type-toggle button.active { background: #00d4ff; color: #000; border-color: #00d4ff; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>BidByBits — Item Manager</h1>
+        <div class="auth-section">
+            <input type="text" id="tokenInput" placeholder="Paste JWT token here (from login)">
+            <button onclick="saveToken()">Set Token</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('create')">Create Listing</div>
+            <div class="tab" onclick="switchTab('browse')">Browse Items</div>
+            <div class="tab" onclick="switchTab('myitems')">My Items</div>
+        </div>
+
+        <!-- CREATE TAB -->
+        <div id="tab-create" class="tab-content active">
+            <div class="card">
+                <h2>New Listing</h2>
+
+                <div class="listing-type-toggle">
+                    <button class="active" onclick="setListingType('Auction', this)">Auction</button>
+                    <button onclick="setListingType('FixedPrice', this)">Buy It Now</button>
+                </div>
+
+                <input type="hidden" id="itemType" value="Auction">
+
+                <div class="form-row full">
+                    <label>Title (max 80 chars)</label>
+                    <input type="text" id="title" maxlength="80" placeholder="e.g. Vintage Leica M3 Camera - Excellent Condition">
+                </div>
+
+                <div class="form-row full">
+                    <label>Description</label>
+                    <textarea id="description" rows="5" placeholder="Describe your item in detail..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Category</label>
+                        <select id="categoryId">
+                            <option value="">Loading categories...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Condition</label>
+                        <select id="condition">
+                            <option value="Other">Other</option>
+                            <option value="New">New</option>
+                            <option value="Used" selected>Used</option>
+                            <option value="Refurbished">Refurbished</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+                <div class="section-title">Pricing</div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Start Price ($)</label>
+                        <input type="number" id="startPrice" step="0.01" min="0.01" value="1.00" placeholder="0.00">
+                    </div>
+                    <div>
+                        <label>Buy It Now Price (optional)</label>
+                        <input type="number" id="buyItNowPrice" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Reserve Price (optional)</label>
+                        <input type="number" id="reservePrice" step="0.01" min="0" placeholder="0.00 — hidden minimum">
+                    </div>
+                    <div class="checkbox-row" style="margin-top: 24px;">
+                        <input type="checkbox" id="bestOffer">
+                        <label for="bestOffer">Accept Best Offers</label>
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+                <div class="section-title">Auction Settings</div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Auction Duration</label>
+                        <select id="duration">
+                            <option value="OneDay">1 Day</option>
+                            <option value="ThreeDays">3 Days</option>
+                            <option value="FiveDays">5 Days</option>
+                            <option value="SevenDays" selected>7 Days</option>
+                            <option value="TenDays">10 Days</option>
+                            <option value="ThirtyDays">30 Days</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+                <div class="section-title">Photos</div>
+
+                <div class="form-row full">
+                    <label>Upload Photos (up to 5MB each, JPG/PNG/WebP/GIF)</label>
+                    <input type="file" id="images" multiple accept=".jpg,.jpeg,.png,.webp,.gif">
+                    <div class="image-preview" id="imagePreview"></div>
+                </div>
+
+                <hr class="section-divider">
+                <div class="section-title">Shipping</div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Shipping Type</label>
+                        <select id="shippingType">
+                            <option value="FlatRate">Flat Rate</option>
+                            <option value="Free">Free Shipping</option>
+                            <option value="Calculated">Calculated</option>
+                            <option value="Pickup">Local Pickup</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Shipping Cost ($)</label>
+                        <input type="number" id="shippingCost" step="0.01" min="0" value="4.99">
+                    </div>
+                </div>
+
+                <hr class="section-divider">
+                <div class="section-title">Returns</div>
+
+                <div class="form-row">
+                    <div>
+                        <label>Return Policy</label>
+                        <select id="returnPolicy">
+                            <option value="NoReturns">No Returns</option>
+                            <option value="MoneyBack" selected>Money Back</option>
+                            <option value="Replacement">Replacement</option>
+                            <option value="SellerDiscretion">Seller's Discretion</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Return Window (days)</label>
+                        <input type="number" id="returnDays" min="1" max="90" value="30">
+                    </div>
+                </div>
+
+                <div class="form-row full">
+                    <label>Shipping Notes (optional)</label>
+                    <input type="text" id="shippingDetails" placeholder="e.g. Ships worldwide via tracked mail">
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn" onclick="createItem()">Publish Listing</button>
+                    <button class="btn secondary" onclick="clearForm()">Clear</button>
+                </div>
+            </div>
+
+            <div id="createResponse" class="response"></div>
+        </div>
+
+        <!-- BROWSE TAB -->
+        <div id="tab-browse" class="tab-content">
+            <div class="card">
+                <h2>Browse Items</h2>
+                <div class="form-row">
+                    <div>
+                        <label>Search</label>
+                        <input type="text" id="searchQuery" placeholder="Search items...">
+                    </div>
+                    <div>
+                        <label>Category</label>
+                        <select id="browseCategoryId"><option value="">All Categories</option></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label>Type</label>
+                        <select id="browseType">
+                            <option value="">All</option>
+                            <option value="Auction">Auction</option>
+                            <option value="FixedPrice">Fixed Price</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Sort By</label>
+                        <select id="browseSortBy">
+                            <option value="newest">Newest First</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="ending_soon">Ending Soon</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn" onclick="browseItems()">Search</button>
+                </div>
+            </div>
+
+            <div id="browseResponse" class="response"></div>
+            <div id="browseResults" style="margin-top: 16px;"></div>
+        </div>
+
+        <!-- MY ITEMS TAB -->
+        <div id="tab-myitems" class="tab-content">
+            <div class="card">
+                <h2>My Items</h2>
+                <div class="form-row">
+                    <div>
+                        <label>User ID</label>
+                        <input type="number" id="myUserId" value="1" min="1">
+                    </div>
+                    <div>
+                        <label>Status Filter</label>
+                        <select id="myStatusFilter">
+                            <option value="">All</option>
+                            <option value="Active">Active</option>
+                            <option value="Sold">Sold</option>
+                            <option value="Expired">Expired</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn" onclick="loadMyItems()">Load My Items</button>
+                </div>
+            </div>
+
+            <div id="myitemsResponse" class="response"></div>
+            <div id="myitemsResults" style="margin-top: 16px;"></div>
+        </div>
+    </div>
+
+    <script>
+    const API = 'http://localhost:5121/api';
+    let token = localStorage.getItem('bidbybits_token') || '';
+
+    function saveToken() {
+        token = document.getElementById('tokenInput').value.trim();
+        localStorage.setItem('bidbybits_token', token);
+        alert('Token saved!');
+    }
+
+    if (token) document.getElementById('tokenInput').value = token;
+
+    function switchTab(name) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelector(`.tab:nth-child(${name === 'create' ? 1 : name === 'browse' ? 2 : 3})`).classList.add('active');
+        document.getElementById(`tab-${name}`).classList.add('active');
+
+        if (name === 'browse') loadCategoriesForBrowse();
+    }
+
+    function setListingType(type, btn) {
+        document.querySelectorAll('.listing-type-toggle button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('itemType').value = type;
+    }
+
+    // Image preview
+    document.getElementById('images').addEventListener('change', function() {
+        const preview = document.getElementById('imagePreview');
+        preview.innerHTML = '';
+        Array.from(this.files).forEach(file => {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+
+    function showResponse(el, data, success) {
+        el.className = `response show ${success ? 'success' : 'error'}`;
+        el.textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function loadCategories() {
+        try {
+            const res = await fetch(`${API}/items/categories`);
+            const cats = await res.json();
+            const select = document.getElementById('categoryId');
+            const browseSelect = document.getElementById('browseCategoryId');
+            select.innerHTML = '<option value="">Choose category...</option>';
+            browseSelect.innerHTML = '<option value="">All Categories</option>';
+            function renderCats(cats, parent) {
+                cats.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `${'  '.repeat(parent)}${c.name}`;
+                    select.appendChild(opt);
+                    browseSelect.appendChild(opt.cloneNode(true));
+                    if (c.children.length) renderCats(c.children, parent + 1);
+                });
+            }
+            renderCats(cats, 0);
+        } catch(e) { console.error('Failed to load categories', e); }
+    }
+
+    async function loadCategoriesForBrowse() {
+        try {
+            const res = await fetch(`${API}/items/categories`);
+            const cats = await res.json();
+            const browseSelect = document.getElementById('browseCategoryId');
+            browseSelect.innerHTML = '<option value="">All Categories</option>';
+            function renderCats(cats, parent) {
+                cats.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `${'  '.repeat(parent)}${c.name}`;
+                    browseSelect.appendChild(opt);
+                    if (c.children.length) renderCats(c.children, parent + 1);
+                });
+            }
+            renderCats(cats, 0);
+        } catch(e) { console.error('Failed to load categories', e); }
+    }
+
+    async function createItem() {
+        const title = document.getElementById('title').value.trim();
+        if (!title) return alert('Title is required');
+
+        const fd = new FormData();
+        fd.append('Title', title);
+        fd.append('Description', document.getElementById('description').value);
+        fd.append('CategoryId', document.getElementById('categoryId').value);
+        fd.append('Type', document.getElementById('itemType').value);
+        fd.append('Condition', document.getElementById('condition').value);
+        fd.append('StartPrice', document.getElementById('startPrice').value);
+
+        const buyItNow = document.getElementById('buyItNowPrice').value;
+        if (buyItNow) fd.append('BuyItNowPrice', buyItNow);
+
+        const reserve = document.getElementById('reservePrice').value;
+        if (reserve) fd.append('ReservePrice', reserve);
+
+        fd.append('BestOfferEnabled', document.getElementById('bestOffer').checked);
+        fd.append('Duration', document.getElementById('duration').value);
+
+        fd.append('ShippingType', document.getElementById('shippingType').value);
+        fd.append('ShippingCost', document.getElementById('shippingCost').value);
+        fd.append('FreeShipping', document.getElementById('shippingType').value === 'Free');
+        fd.append('ReturnPolicy', document.getElementById('returnPolicy').value);
+        fd.append('ReturnDays', document.getElementById('returnDays').value);
+
+        const shippingDetails = document.getElementById('shippingDetails').value;
+        if (shippingDetails) fd.append('ShippingDetails', shippingDetails);
+
+        Array.from(document.getElementById('images').files).forEach(f => fd.append('Images', f));
+
+        const el = document.getElementById('createResponse');
+        try {
+            const res = await fetch(`${API}/items`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: fd
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed');
+            showResponse(el, data, true);
+            clearForm();
+        } catch(e) {
+            showResponse(el, { error: e.message }, false);
+        }
+    }
+
+    function clearForm() {
+        ['title','description','startPrice','buyItNowPrice','reservePrice','shippingCost','shippingDetails'].forEach(id => {
+            document.getElementById(id).value = id === 'startPrice' ? '1.00' : '';
+        });
+        document.getElementById('categoryId').selectedIndex = 0;
+        document.getElementById('condition').value = 'Used';
+        document.getElementById('bestOffer').checked = false;
+        document.getElementById('duration').value = 'SevenDays';
+        document.getElementById('shippingType').value = 'FlatRate';
+        document.getElementById('returnPolicy').value = 'MoneyBack';
+        document.getElementById('returnDays').value = '30';
+        document.getElementById('images').value = '';
+        document.getElementById('imagePreview').innerHTML = '';
+    }
+
+    async function browseItems() {
+        const q = document.getElementById('searchQuery').value;
+        const catId = document.getElementById('browseCategoryId').value;
+        const type = document.getElementById('browseType').value;
+        const sortBy = document.getElementById('browseSortBy').value;
+
+        let url = `${API}/items?page=1&pageSize=20&sortBy=${sortBy}`;
+        if (q) url += `&q=${encodeURIComponent(q)}`;
+        if (catId) url += `&categoryId=${catId}`;
+        if (type) url += `&type=${type}`;
+
+        const el = document.getElementById('browseResponse');
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            showResponse(el, data, true);
+
+            const results = document.getElementById('browseResults');
+            results.innerHTML = `<div style="margin-bottom:8px;color:#999;">${data.totalCount} items found</div>`;
+            (data.items || []).forEach(item => {
+                const card = document.createElement('div');
+                card.style.cssText = 'background:#1e1e1e;border:1px solid #333;border-radius:6px;padding:16px;margin-bottom:8px;display:flex;gap:16px;';
+                card.innerHTML = `
+                    <div style="width:80px;height:80px;background:#333;border-radius:4px;flex-shrink:0;${item.primaryImageUrl ? `background-image:url('${item.primaryImageUrl}')`; : ''} background-size:cover;"></div>
+                    <div style="flex:1;">
+                        <div style="font-weight:600;margin-bottom:4px;">${item.title}</div>
+                        <div style="color:#00d4ff;font-size:18px;font-weight:700;">$${item.startPrice.toFixed(2)}</div>
+                        ${item.buyItNowPrice ? `<div style="color:#999;font-size:12px;">Buy It Now: $${item.buyItNowPrice.toFixed(2)}</div>` : ''}
+                        <div style="color:#666;font-size:11px;margin-top:4px;">${item.type === 'Auction' ? `${item.currentHighestBid} bids` : `Fixed Price`} · ${item.condition} · ${item.categoryName}</div>
+                    </div>`;
+                results.appendChild(card);
+            });
+        } catch(e) { showResponse(el, { error: e.message }, false); }
+    }
+
+    async function loadMyItems() {
+        const userId = document.getElementById('myUserId').value;
+        const status = document.getElementById('myStatusFilter').value;
+        let url = `${API}/items/user/${userId}?page=1&pageSize=20`;
+        if (status) url += `&status=${status}`;
+
+        const el = document.getElementById('myitemsResponse');
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            showResponse(el, data, true);
+
+            const results = document.getElementById('myitemsResults');
+            results.innerHTML = '';
+            (data || []).forEach(item => {
+                const card = document.createElement('div');
+                card.style.cssText = 'background:#1e1e1e;border:1px solid #333;border-radius:6px;padding:16px;margin-bottom:8px;display:flex;gap:16px;';
+                card.innerHTML = `
+                    <div style="width:80px;height:80px;background:#333;border-radius:4px;flex-shrink:0;"></div>
+                    <div style="flex:1;">
+                        <div style="font-weight:600;margin-bottom:4px;">${item.title}</div>
+                        <div style="color:#00d4ff;font-size:18px;font-weight:700;">$${item.startPrice.toFixed(2)}</div>
+                        <div style="color:#666;font-size:11px;margin-top:4px;">${item.type} · ${item.status} · ${item.categoryName}</div>
+                    </div>`;
+                results.appendChild(card);
+            });
+        } catch(e) { showResponse(el, { error: e.message }, false); }
+    }
+
+    // Load categories on page load
+    loadCategories();
+    </script>
+</body>
+</html>
