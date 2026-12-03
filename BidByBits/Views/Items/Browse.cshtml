@@ -80,8 +80,9 @@
             <div class="row g-3">
                 @foreach (var item in Model)
                 {
-                    <div class="col-xl-3 col-lg-4 col-md-6">
-                        <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="item-card text-decoration-none">
+                    var isEndingSoon = item.Type == BidByBits.Data.Models.ItemType.Auction && item.AuctionEnd.HasValue && (item.AuctionEnd.Value - DateTime.UtcNow).TotalSeconds < 3600;
+        <div class="col-xl-3 col-lg-4 col-md-6">
+                        <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="item-card @(isEndingSoon ? "ending-soon" : "") text-decoration-none">
                             <div class="item-img-wrapper">
                                 @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
                                 {
