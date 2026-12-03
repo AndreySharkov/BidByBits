@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "My Orders - BidByBits";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0 fs-4">
+        <span class="icon icon-md"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span> My Orders
+    </h2>
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary btn-sm fw-semibold">
+        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> Back to Dashboard
+    </a>
+</div>
+
+@if (ViewBag.Orders != null && ((List<BidByBits.Data.Models.Dtos.OrderSummaryDto>)ViewBag.Orders).Any())
+{
+    <div class="row g-3">
+        @foreach (var order in (List<BidByBits.Data.Models.Dtos.OrderSummaryDto>)ViewBag.Orders)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex gap-3 mb-3">
+                            @if (!string.IsNullOrEmpty(order.ItemImageUrl))
+                            {
+                                <img src="@order.ItemImageUrl" alt="@order.ItemTitle" style="width:70px;height:55px;object-fit:cover;border-radius:6px;">
+                            }
+                            else
+                            {
+                                <div style="width:70px;height:55px;background:#f1f5f9;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);">
+                                    <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                                </div>
+                            }
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 text-truncate fw-semibold" style="max-width:180px;">@order.ItemTitle</h6>
+                                <p class="small text-muted mb-0">Order #@(order.Id)</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold fs-5 text-primary">$@order.FinalPrice.ToString("F2")</span>
+                            @if (order.Status == BidByBits.Data.Models.OrderStatus.Pending)
+                            {<span class="badge bg-warning text-dark">Pending</span>}
+                            else if (order.Status == BidByBits.Data.Models.OrderStatus.Shipped)
+                            {<span class="badge bg-info">Shipped</span>}
+                            else if (order.Status == BidByBits.Data.Models.OrderStatus.Completed || order.Status == BidByBits.Data.Models.OrderStatus.Delivered)
+                            {<span class="badge bg-success">Completed</span>}
+                            else if (order.Status == BidByBits.Data.Models.OrderStatus.Cancelled)
+                            {<span class="badge bg-secondary">Cancelled</span>}
+                            else if (order.Status == BidByBits.Data.Models.OrderStatus.Refunded)
+                            {<span class="badge bg-danger">Refunded</span>}
+                        </div>
+
+                        <p class="small text-muted mb-3">@order.CreatedAt.ToString("MMM dd, yyyy")</p>
+
+                        <a asp-controller="Orders" asp-action="Detail" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        </div>
+        <p class="text-muted fs-5 mb-3">You haven't made any purchases yet.</p>
+        <a asp-controller="Items" asp-action="Browse" class="btn btn-primary fw-semibold">
+            Browse Items <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </a>
+    </div>
+}

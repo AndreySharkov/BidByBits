@@ -1,4 +1,4 @@
-@model BidByBits.Controllers.PlaceBidViewModel
+@model BidByBits.Models.ViewModels.PlaceBidViewModel
 @{
     ViewData["Title"] = "Place Bid - " + ViewBag.ItemTitle;
 }
@@ -31,7 +31,7 @@
                                 }
                                 else
                                 {
-                                    <span class="text-danger fw-semibold">&#10060; Auction has ended</span>
+                                    <span class="text-danger fw-semibold">Auction has ended</span>
                                 }
                             </td>
                         </tr>
@@ -43,7 +43,9 @@
         <!-- Bid Form -->
         <div class="card border-0 shadow-sm" style="border-radius:16px;">
             <div class="card-header text-center py-3" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:16px 16px 0 0;">
-                <h4 class="mb-0 fw-bold">&#9650; Place Your Bid</h4>
+                <h4 class="mb-0 fw-bold">
+                    <span class="icon icon-md" style="color:#fff;"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> Place Your Bid
+                </h4>
             </div>
             <div class="card-body p-4 p-md-5">
                 <form asp-action="PlaceBid" asp-route-id="@Model.ItemId" method="post">
@@ -57,10 +59,14 @@
                             <div class="invalid-feedback d-block text-center">@ViewData.ModelState["Amount"]?.Errors[0].ErrorMessage</div>
                         }
                     </div>
-                    <button type="submit" class="btn btn-warning btn-lg w-100 fw-semibold py-2">&#9650; Place Bid</button>
+                    <button type="submit" class="btn btn-warning btn-lg w-100 fw-semibold py-2">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> Place Bid
+                    </button>
                 </form>
 
-                <a asp-controller="Items" asp-action="Detail" asp-route-id="@Model.ItemId" class="btn btn-outline-secondary w-100 mt-3 fw-semibold">&larr; Back to Item</a>
+                <a asp-controller="Items" asp-action="Detail" asp-route-id="@Model.ItemId" class="btn btn-outline-secondary w-100 mt-3 fw-semibold">
+                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> Back to Item
+                </a>
             </div>
         </div>
     </div>

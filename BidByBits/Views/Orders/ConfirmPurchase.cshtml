@@ -1,0 +1,91 @@
+@{
+    ViewData["Title"] = "Confirm Purchase - BidByBits";
+    var item = ViewBag.Item as BidByBits.Data.Models.Dtos.ItemDetailDto;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="d-flex align-items-center mb-4">
+            <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm me-3">
+                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> Back
+            </a>
+            <h2 class="mb-0 fs-4">Confirm Purchase</h2>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <!-- Item Summary -->
+                <div class="d-flex gap-3 mb-4 pb-3 border-bottom">
+                    @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
+                    {
+                        <img src="@item.PrimaryImageUrl" alt="@item.Title" style="width:100px;height:80px;object-fit:cover;border-radius:8px;">
+                    }
+                    else
+                    {
+                        <div style="width:100px;height:80px;background:#f1f5f9;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);">
+                            <span class="icon icon-lg"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                        </div>
+                    }
+                    <div>
+                        <h5 class="mb-1 fw-semibold">@item.Title</h5>
+                        <p class="text-muted small mb-0">Seller: @item.OwnerDisplayName &middot; Condition: @item.Condition</p>
+                    </div>
+                </div>
+
+                <!-- Price Breakdown -->
+                <h6 class="fs-6 fw-bold mb-3">Price Summary</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted">Buy It Now Price</td>
+                                <td class="text-end fw-semibold">$@ViewBag.Price</td>
+                            </tr>
+                            @if (!item.FreeShipping)
+                            {
+                                <tr>
+                                    <td class="text-muted">Shipping</td>
+                                    <td class="text-end fw-semibold">$@item.ShippingCost.ToString("F2")</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td class="text-muted">Shipping</td>
+                                    <td class="text-end text-success fw-semibold">FREE</td>
+                                </tr>
+                            }
+                            <tr class="table-primary">
+                                <td class="fw-bold">Total</td>
+                                <td class="text-end fw-bold fs-5">$@((item.BuyItNowPrice.Value + (item.FreeShipping ? 0 : item.ShippingCost)).ToString("F2"))</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Shipping Info -->
+                <h6 class="fs-6 fw-bold mb-3">Shipping Details</h6>
+                <p class="small text-muted mb-4">
+                    @( item.ShippingType.ToString() + (!string.IsNullOrEmpty(item.ShippingDetails) ? $" - {item.ShippingDetails}" : "") )
+                    <br>Return Policy: @(item.ReturnPolicy != ReturnPolicyType.NoReturns ? $"{item.ReturnDays}-day return" : "No returns")
+                </p>
+
+                <!-- Confirm Form -->
+                <form asp-controller="Orders" asp-action="Purchase" asp-route-id="@item.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size:0.85rem;">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                        By confirming, you agree to purchase this item at the listed price. The seller will be notified and will arrange shipping.
+                    </div>
+                    <button type="submit" class="btn btn-success btn-lg w-100 fw-semibold">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> Confirm &amp; Pay $@((item.BuyItNowPrice.Value + (item.FreeShipping ? 0 : item.ShippingCost)).ToString("F2"))
+                    </button>
+                </form>
+
+                <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-secondary w-100 mt-2">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@using BidByBits.Data.Models

@@ -4,8 +4,12 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0 fs-4">&#9650; Bid History</h2>
-    <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary btn-sm fw-semibold">&larr; Back to Browse</a>
+    <h2 class="mb-0 fs-4">
+        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> Bid History
+    </h2>
+    <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary btn-sm fw-semibold">
+        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> Back to Browse
+    </a>
 </div>
 
 @if (Model.Any())
@@ -61,7 +65,9 @@
 else
 {
     <div class="empty-state">
-        <div class="empty-state-icon">&#9650;</div>
+        <div class="empty-state-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
         <p class="text-muted fs-5 mb-3">No bids placed yet.</p>
         <a asp-controller="Items" asp-action="Browse" class="btn btn-primary fw-semibold">Browse Items</a>
     </div>

@@ -1,0 +1,139 @@
+using BidByBits.Data.Models;
+using BidByBits.Models.Dtos;
+using BidByBits.Services.Items;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace BidByBits.Controllers;
+
+[ApiController]
+[Route("api/items")]
+public class ItemsApiController : ControllerBase
+{
+    private readonly IItemService _itemService;
+
+    public ItemsApiController(IItemService itemService)
+    {
+        _itemService = itemService;
+    }
+
+    // GET: /api/items - Browse/search all active items
+    [HttpGet]
+    public async Task<IActionResult> GetItems(
+        [FromQuery] string? q,
+        [FromQuery] int? categoryId,
+        [FromQuery] string? type,
+        [FromQuery] string? condition,
+        [FromQuery] decimal? minPrice,
+        [FromQuery] decimal? maxPrice,
+        [FromQuery] bool? bestOffer,
+        [FromQuery] string? sortBy = "newest",
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        ItemType? itemType = null;
+        if (!string.IsNullOrEmpty(type))
+            itemType = Enum.TryParse<ItemType>(type, true, out var parsed) ? parsed : null;
+
+        ItemCondition? itemCondition = null;
+        if (!string.IsNullOrEmpty(condition))
+            itemCondition = Enum.TryParse<ItemCondition>(condition, true, out var parsed) ? parsed : null;
+
+        var (success, error, data) = await _itemService.SearchItemsAsync(
+            q, categoryId, itemType, itemCondition, minPrice, maxPrice, bestOffer, sortBy, page, pageSize);
+
+        if (!success)
+            return BadRequest(new { error });
+
+        return Ok(data);
+    }
+
+    // GET: /api/items/categories
+    [HttpGet("categories")]
+    public async Task<IActionResult> GetCategories()
+    {
+        var categories = await _itemService.GetAllCategoriesFlatAsync();
+        return Ok(categories);
+    }
+
+    // GET: /api/items/{id}
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetItem(int id)
+    {
+        var (success, error, data) = await _itemService.GetItemAsync(id);
+        if (!success)
+            return NotFound(new { error });
+
+        return Ok(data);
+    }
+
+    // GET: /api/items/user/{userId}
+    [HttpGet("user/{userId}")]
+    public async Task<IActionResult> GetUserItems(int userId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        var (success, error, data) = await _itemService.GetUserItemsAsync(userId, status: null, page, pageSize);
+        if (!success)
+            return BadRequest(new { error });
+
+        return Ok(data);
+    }
+
+    // POST: /api/items
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> CreateItem([FromForm] CreateItemDto dto)
+    {
+        var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userIdStr))
+            return Unauthorized(new { error = "Unauthorized" });
+
+        var userId = int.Parse(userIdStr);
+        dto.Images = Request.Form.Files;
+
+        var (success, error, data) = await _itemService.CreateItemAsync(userId, dto);
+        if (!success)
+            return BadRequest(new { error });
+
+        return CreatedAtAction(nameof(GetItem), new { id = data!.Id }, data);
+    }
+
+    // PUT: /api/items/{id}
+    [HttpPut("{id}")]
+    [Authorize]
+    public async Task<IActionResult> UpdateItem(int id, [FromForm] UpdateItemDto dto)
+    {
+        var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userIdStr))
+            return Unauthorized(new { error = "Unauthorized" });
+
+        var userId = int.Parse(userIdStr);
+
+        var (success, error, data) = await _itemService.UpdateItemAsync(id, userId, dto);
+        if (!success)
+            return BadRequest(new { error });
+
+        return Ok(data);
+    }
+
+    // DELETE: /api/items/{id}
+    [HttpDelete("{id}")]
+    [Authorize]
+    public async Task<IActionResult> DeleteItem(int id)
+    {
+        var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userIdStr))
+            return Unauthorized(new { error = "Unauthorized" });
+
+        var userId = int.Parse(userIdStr);
+
+        var (success, error) = await _itemService.DeleteItemAsync(id, userId);
+        if (!success)
+        {
+            if (error == "Item not found.")
+                return NotFound(new { error });
+            return StatusCode(403, new { error });
+        }
+
+        return Ok(new { message = "Item deleted successfully." });
+    }
+}

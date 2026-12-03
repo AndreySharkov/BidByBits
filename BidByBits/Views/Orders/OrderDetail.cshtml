@@ -1,0 +1,88 @@
+@{
+    ViewData["Title"] = "Order Details - BidByBits";
+    var order = ViewBag.Order as BidByBits.Data.Models.Dtos.OrderDetailDto;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex align-items-center mb-4">
+            <a asp-controller="Orders" asp-action="MyOrders" class="btn btn-outline-secondary btn-sm me-3">
+                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> Back
+            </a>
+            <h2 class="mb-0 fs-4">Order #@(order?.Id)</h2>
+        </div>
+
+        @if (order != null)
+        {
+            <!-- Item Info -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex gap-3 mb-3">
+                        @if (!string.IsNullOrEmpty(order.ItemImageUrl))
+                        {
+                            <img src="@order.ItemImageUrl" alt="@order.ItemTitle" style="width:100px;height:80px;object-fit:cover;border-radius:8px;">
+                        }
+                        else
+                        {
+                            <div style="width:100px;height:80px;background:#f1f5f9;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);">
+                                <span class="icon icon-lg"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                            </div>
+                        }
+                        <div>
+                            <h5 class="mb-1 fw-semibold">@order.ItemTitle</h5>
+                            <p class="text-muted small mb-0">Order placed @(order.CreatedAt.ToString("MMM dd, yyyy 'at' hh:mm tt"))</p>
+                        </div>
+                    </div>
+
+                    @if (order.Status == BidByBits.Data.Models.OrderStatus.Shipped && !string.IsNullOrEmpty(order.TrackingNo))
+                    {
+                        <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size:0.85rem;">
+                            <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
+                            Tracking: <strong>@order.TrackingNo</strong>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Price Summary -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header py-3 fw-semibold">Order Summary</div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr>
+                                    <td class="text-muted">Order Status</td>
+                                    <td>
+                                        @if (order.Status == BidByBits.Data.Models.OrderStatus.Pending) { <span class="badge bg-warning text-dark">Pending</span> }
+                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Shipped) { <span class="badge bg-info">Shipped</span> }
+                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Completed || order.Status == BidByBits.Data.Models.OrderStatus.Delivered) { <span class="badge bg-success">Completed</span> }
+                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Cancelled) { <span class="badge bg-secondary">Cancelled</span> }
+                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Refunded) { <span class="badge bg-danger">Refunded</span> }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Total Paid</td>
+                                    <td class="fw-bold fs-5 text-primary">$@order.FinalPrice.ToString("F2")</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            @if (order.Status == BidByBits.Data.Models.OrderStatus.Pending)
+            {
+                <form asp-controller="Orders" asp-action="Cancel" asp-route-id="@order.Id" method="post" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger fw-semibold px-4">
+                        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span> Cancel Order
+                    </button>
+                </form>
+            }
+        }
+    </div>
+</div>
+
+@using BidByBits.Data.Models

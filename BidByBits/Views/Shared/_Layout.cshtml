@@ -49,7 +49,7 @@
 
                     <!-- Search bar (desktop) -->
                     <form asp-controller="Items" asp-action="Browse" method="get" class="navbar-search d-none d-md-flex">
-                        <span class="search-icon">🔍</span>
+                        <span class="search-icon icon icon-lg"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
                         <input type="text" name="q" placeholder="Search items..." value="">
                     </form>
 
@@ -58,7 +58,7 @@
                         @if (!string.IsNullOrEmpty(userIdStr))
                         {
                             var displayName = ViewContext.HttpContext.Session.GetString("DisplayName") ?? "User";
-                            <span class="text-muted small d-none d-lg-inline">👋 Hi, <strong>@displayName</strong></span>
+                            <span class="text-muted small d-none d-lg-inline">Hi, <strong>@displayName</strong></span>
                             <a asp-controller="UserProfile" asp-action="Me" class="btn btn-sm btn-outline-primary">Profile</a>
                             <form method="post" asp-controller="Auth" asp-action="Logout" class="d-inline">
                                 @Html.AntiForgeryToken()

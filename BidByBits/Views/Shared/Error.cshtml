@@ -4,7 +4,9 @@
 }
 
 <div class="empty-state" style="padding-top:4rem;">
-    <div class="empty-state-icon">&#128680;</div>
+    <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
     <h2 class="mb-3">Something went wrong</h2>
     <p class="text-muted mb-4">An error occurred while processing your request.</p>
 
@@ -19,11 +21,13 @@
     {
         <div class="card border-warning shadow-sm" style="max-width:600px;margin:0 auto;">
             <div class="card-body">
-                <h5 class="text-warning fs-6 fw-bold">&#9888; Development Mode</h5>
+                <h5 class="text-warning fs-6 fw-bold">Development Mode</h5>
                 <p class="small text-muted mb-0">The Development environment is enabled. Detailed error information is shown here. For production, set <code>ASPNETCORE_ENVIRONMENT</code> to <code>Production</code>.</p>
             </div>
         </div>
     }
 
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary fw-semibold mt-3 px-4">&#8592; Back to Home</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary fw-semibold mt-3 px-4">
+        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> Back to Home
+    </a>
 </div>

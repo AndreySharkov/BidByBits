@@ -1,4 +1,4 @@
-@model BidByBits.Controllers.EditItemViewModel
+@model BidByBits.Models.ViewModels.EditItemViewModel
 @{
     ViewData["Title"] = "Edit Listing - BidByBits";
 }
@@ -139,15 +139,15 @@
         <div class="col-lg-4">
             <div class="card mb-4 border-0 shadow-sm sticky-top" style="top:1rem;z-index:1;">
                 <div class="card-header py-3 d-flex align-items-center gap-2">
-                    &#9200; <span>Auction Duration</span>
+                    &#128197; <span>Shipping Cost Responsibility</span>
                 </div>
                 <div class="card-body p-4">
                     <div class="mb-3">
-                        <label for="duration" class="form-label">Duration</label>
-                        <select class="form-select" id="duration" name="Duration">
-                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.DurationOption>())
+                        <label for="shippingCostResponsible" class="form-label">Who pays shipping?</label>
+                        <select class="form-select" id="shippingCostResponsible" name="ShippingCostResponsible">
+                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.CostResponsible>())
                             {
-                                <option value="@val" selected="@(Model?.Duration == val)">@val.ToString()</option>
+                                <option value="@val" selected="@(Model?.ShippingCostResponsible == val)">@val.ToString()</option>
                             }
                         </select>
                     </div>

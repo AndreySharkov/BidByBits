@@ -1,11 +1,11 @@
-@model BidByBits.Models.Dtos.CreateItemDto
+@model BidByBits.Data.Models.Dtos.CreateItemDto
 
 @{
     ViewData["Title"] = "Create New Item";
 }
 
 <div class="page-heading">
-    <span>📦 Create New Listing</span>
+    <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> Create New Listing
 </div>
 
 <form asp-action="Create" enctype="multipart/form-data" id="createItemForm">
@@ -14,7 +14,9 @@
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
-                    <h5 class="fs-6 fw-bold mb-3">📝 Listing Details</h5>
+                    <h5 class="fs-6 fw-bold mb-3">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span> Listing Details
+                    </h5>
 
                     <!-- Title -->
                     <div class="mb-3">
@@ -31,7 +33,7 @@
                         <datalist id="categoryList">
                             @if (ViewBag.Categories != null)
                             {
-                                foreach (var cat in (List<BidByBits.Models.Dtos.CategoryFlatDto>)ViewBag.Categories)
+                                foreach (var cat in (List<BidByBits.Data.Models.Dtos.CategoryFlatDto>)ViewBag.Categories)
                                 {
                                     <option value="@cat.Id" label="@cat.Name"></option>
                                 }
@@ -64,7 +66,9 @@
             <!-- Photos -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
-                    <h5 class="fs-6 fw-bold mb-3">📸 Photos</h5>
+                    <h5 class="fs-6 fw-bold mb-3">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span> Photos
+                    </h5>
                     <input type="file" class="form-control" id="Images" name="Images" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="previewImages(event)" />
                     <small class="text-muted">Max 5MB per image. JPG, PNG, WebP, GIF accepted. Up to 5 photos.</small>
                     <div id="imagePreviewArea" class="mt-3 row g-2"></div>
@@ -74,7 +78,9 @@
             <!-- Pricing -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
-                    <h5 class="fs-6 fw-bold mb-3">💰 Pricing</h5>
+                    <h5 class="fs-6 fw-bold mb-3">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> Pricing
+                    </h5>
 
                     <!-- Auction Toggle -->
                     <div class="mb-3">
@@ -82,7 +88,7 @@
                         <div class="d-flex align-items-center gap-3">
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="typeToggle" role="switch" onchange="togglePricingType()" style="width:3rem;height:1.5rem;">
-                                <label class="form-check-label fw-semibold" for="typeToggle">⚡ Auction</label>
+                                <label class="form-check-label fw-semibold" for="typeToggle">Auction</label>
                             </div>
                             <span class="text-muted small">(Default: Fixed Price)</span>
                         </div>
@@ -98,7 +104,7 @@
                     <div class="mb-3">
                         <div class="form-check form-switch">
                             <input class="form-check-input" type="checkbox" id="BuyItNowEnabled" name="BuyItNowEnabled" asp-for="BuyItNowEnabled" onchange="toggleBuyItNow()" style="width:3rem;height:1.5rem;">
-                            <label class="form-check-label fw-semibold" for="BuyItNowEnabled">🛒 Enable Buy It Now</label>
+                            <label class="form-check-label fw-semibold" for="BuyItNowEnabled">Enable Buy It Now</label>
                         </div>
                         <div id="buyItNowFields" class="mt-2" style="display: none;">
                             <label for="BuyItNowPrice" class="form-label">Buy It Now Price ($)</label>
@@ -111,7 +117,7 @@
                     <div class="mb-3">
                         <div class="form-check form-switch">
                             <input class="form-check-input" type="checkbox" id="BestOfferEnabled" name="BestOfferEnabled" asp-for="BestOfferEnabled" style="width:3rem;height:1.5rem;">
-                            <label class="form-check-label fw-semibold" for="BestOfferEnabled">💡 Accept Best Offer</label>
+                            <label class="form-check-label fw-semibold" for="BestOfferEnabled">Accept Best Offer</label>
                         </div>
                     </div>
 
@@ -129,16 +135,18 @@
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
-                    <h5 class="fs-6 fw-bold mb-3">🚚 Shipping</h5>
+                    <h5 class="fs-6 fw-bold mb-3">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> Shipping
+                    </h5>
 
                     <!-- Shipping Type -->
                     <div class="mb-3">
                         <label for="ShippingType" class="form-label">Shipping Method</label>
                         <select class="form-select" id="ShippingType" name="ShippingType" asp-for="ShippingType" onchange="toggleShippingOptions()" required>
-                            <option value="2">🏠 Self Pickup Only</option>
-                            <option value="0">🚚 Free Shipping</option>
-                            <option value="1">📦 Flat Rate Shipping</option>
-                            <option value="3">📐 Calculated Shipping</option>
+                            <option value="2">Self Pickup Only</option>
+                            <option value="0">Free Shipping</option>
+                            <option value="1">Flat Rate Shipping</option>
+                            <option value="3">Calculated Shipping</option>
                         </select>
                     </div>
 
@@ -181,10 +189,10 @@
                     <div class="mb-3">
                         <label for="ReturnPolicy" class="form-label">Return Policy</label>
                         <select class="form-select" id="ReturnPolicy" name="ReturnPolicy" asp-for="ReturnPolicy" onchange="toggleReturnDays()">
-                            <option value="0">❌ No Returns</option>
-                            <option value="1">✅ Money Back (30 Days)</option>
-                            <option value="2">🔄 Replacement (30 Days)</option>
-                            <option value="3">🤝 Seller Discretion</option>
+                            <option value="0">No Returns</option>
+                            <option value="1">Money Back (30 Days)</option>
+                            <option value="2">Replacement (30 Days)</option>
+                            <option value="3">Seller Discretion</option>
                         </select>
                     </div>
 
@@ -196,7 +204,9 @@
 
                     <!-- Submit -->
                     <div class="d-grid gap-2 mt-4">
-                        <button type="submit" class="btn btn-accent btn-lg fw-bold">📦 Create Listing</button>
+                        <button type="submit" class="btn btn-accent btn-lg fw-bold">
+                            <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> Create Listing
+                        </button>
                         <a asp-action="Browse" class="btn btn-outline-secondary">Cancel</a>
                     </div>
                 </div>

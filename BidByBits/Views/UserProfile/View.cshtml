@@ -1,0 +1,149 @@
+@{
+    ViewData["Title"] = ViewBag.Profile.DisplayName + " - BidByBits";
+    var profile = ViewBag.Profile as BidByBits.Models.ViewModels.PublicProfileViewModel;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Profile Header -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:64px;height:64px;font-size:24px;">
+                        @(profile.DisplayName.Length > 0 ? profile.DisplayName[0].ToString().ToUpper() : "?")
+                    </div>
+                    <div class="flex-grow-1">
+                        <h3 class="mb-1">@profile.DisplayName</h3>
+                        <p class="text-muted mb-0 small">Member since @profile.MemberSince.ToString("MMMM yyyy")</p>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="row text-center g-3 mt-2">
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="fw-bold fs-4">@profile.TotalListings</div>
+                            <small class="text-muted">Listings</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="fw-bold fs-4">@profile.TotalSold</div>
+                            <small class="text-muted">Sold</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="fw-bold fs-4">@profile.TotalRatings</div>
+                            <small class="text-muted">Reviews</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded">
+                            <div class="fw-bold fs-4">@profile.AverageScore.ToString("F1")</div>
+                            <small class="text-muted">Rating</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Star Rating -->
+                @if (profile.TotalRatings > 0)
+                {
+                    <div class="mt-3 text-center">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Math.Round(profile.AverageScore))
+                            { <span class="icon icon-md" style="color:#f59e0b;"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
+                            else
+                            { <span class="icon icon-md" style="color:var(--border-strong);"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
+                        }
+                        <small class="text-muted"> (@profile.AverageScore.ToString("F1") / 5.0)</small>
+                    </div>
+                }
+
+                <!-- Rate button -->
+                @if (profile.CanRate)
+                {
+                    <div class="mt-3 text-end">
+                        <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#rateModal">
+                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Rate This User
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Ratings List -->
+        <h4 class="mb-3">Reviews (@profile.TotalRatings)</h4>
+        @if (profile.Ratings.Count > 0)
+        {
+            foreach (var rating in profile.Ratings)
+            {
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="fw-semibold small">@rating.FromUser</span>
+                            <small class="text-muted">@rating.CreatedAt.ToString("MMM d, yyyy")</small>
+                        </div>
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= rating.Score)
+                            { <span class="icon icon-sm" style="color:#f59e0b;"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
+                            else
+                            { <span class="icon icon-sm" style="color:var(--border-strong);"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
+                        }
+                        @if (!string.IsNullOrEmpty(rating.Comment))
+                        {
+                            <p class="mt-2 mb-0 small text-muted">@rating.Comment</p>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 text-center text-muted">
+                    No reviews yet.
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Rate Modal -->
+<div class="modal fade" id="rateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Rate" asp-route-userId="@profile.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> Rate @profile.DisplayName
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Score</label>
+                        <select class="form-select" id="score" name="score" required>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="1">1 - Terrible</option>
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">Comment (optional)</label>
+                        <textarea class="form-control" name="comment" rows="3" placeholder="Share your experience..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Rating</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
