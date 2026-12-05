@@ -50,6 +50,15 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.PrimaryImageUrl).HasMaxLength(500);
             entity.Property(e => e.ShippingDetails).HasMaxLength(500);
 
+            // Indexes for frequently queried columns
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.CategoryId);
+            entity.HasIndex(e => e.OwnerId);
+            entity.HasIndex(e => e.CreatedAt);
+            entity.HasIndex(e => e.Type);
+            entity.HasIndex(e => e.Condition);
+            entity.HasIndex(e => e.AuctionEnd).HasFilter("AuctionEnd IS NOT NULL");
+
             entity.HasOne(i => i.Owner)
                   .WithMany(u => u.OwnedItems)
                   .HasForeignKey(i => i.OwnerId)
@@ -79,6 +88,10 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Bid>(entity =>
         {
             entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.ItemId);
+            entity.HasIndex(e => e.UserId);
+            entity.HasIndex(e => e.PlacedAt);
+
             entity.HasOne(b => b.Item)
                   .WithMany(i => i.Bids)
                   .HasForeignKey(b => b.ItemId)
@@ -94,6 +107,12 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Order>(entity =>
         {
             entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.ItemId);
+            entity.HasIndex(e => e.BuyerId);
+            entity.HasIndex(e => e.SellerId);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.CreatedAt);
+
             entity.HasOne(o => o.Item)
                   .WithMany()
                   .HasForeignKey(o => o.ItemId)
