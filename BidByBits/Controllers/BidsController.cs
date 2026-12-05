@@ -1,4 +1,5 @@
 using BidByBits.Data.Models;
+using BidByBits.Models.ViewModels;
 using BidByBits.Services.Bids;
 using BidByBits.Services.Items;
 using Microsoft.AspNetCore.Mvc;
@@ -88,10 +89,4 @@ public class BidsController : Controller
 
         return Json(bids);
     }
-}
-
-public class PlaceBidViewModel
-{
-    public int ItemId { get; set; }
-    public decimal Amount { get; set; }
 }

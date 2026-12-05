@@ -1,4 +1,4 @@
-using BidByBits.Models.Dtos;
+using BidByBits.Data.Models.Dtos;
 using BidByBits.Services.Auth;
 using Microsoft.AspNetCore.Mvc;
 

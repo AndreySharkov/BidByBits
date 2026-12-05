@@ -1,3 +1,5 @@
+using BidByBits.Data.Models;
+using BidByBits.Data.Models.Dtos;
 using BidByBits.Services.Items;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,7 +28,7 @@ public class DashboardController : Controller
             TempData["Error"] = error;
 
         ViewBag.StatusFilter = status;
-        ViewBag.Items = data ?? new List<BidByBits.Models.Dtos.ItemSummaryDto>();
+        ViewBag.Items = data ?? new List<ItemSummaryDto>();
         ViewBag.TotalCount = data?.Count ?? 0;
         ViewBag.Page = page;
         ViewBag.PageSize = pageSize;
@@ -50,7 +52,7 @@ public class DashboardController : Controller
         if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
         var userId = int.Parse(userIdStr);
 
-        var dto = new BidByBits.Models.Dtos.UpdateItemDto { Status = BidByBits.Data.Models.ItemStatus.Cancelled };
+        var dto = new UpdateItemDto { Status = ItemStatus.Cancelled };
         var (success, error, _) = await _itemService.UpdateItemAsync(id, userId, dto);
 
         if (!success)
@@ -68,7 +70,7 @@ public class DashboardController : Controller
         if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
         var userId = int.Parse(userIdStr);
 
-        var dto = new BidByBits.Models.Dtos.UpdateItemDto { Status = BidByBits.Data.Models.ItemStatus.Sold };
+        var dto = new UpdateItemDto { Status = ItemStatus.Sold };
         var (success, error, _) = await _itemService.UpdateItemAsync(id, userId, dto);
 
         if (!success)

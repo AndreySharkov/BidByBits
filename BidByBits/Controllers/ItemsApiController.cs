@@ -1,5 +1,5 @@
 using BidByBits.Data.Models;
-using BidByBits.Models.Dtos;
+using BidByBits.Data.Models.Dtos;
 using BidByBits.Services.Items;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

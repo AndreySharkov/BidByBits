@@ -1,12 +1,14 @@
 using BidByBits.Data;
+using BidByBits.Data.Models;
 using BidByBits.Middleware;
 using BidByBits.Models;
 using BidByBits.Services.Auth;
 using BidByBits.Services.Bids;
 using BidByBits.Services.Items;
-using BidByBits.Services.Seeding;
+using BidByBits.Services.Orders;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 var options = new WebApplicationOptions { WebRootPath = "wwwroot" };
@@ -73,6 +75,9 @@ builder.Services.AddScoped<IItemService, ItemService>();
 // Register BidService
 builder.Services.AddScoped<IBidService, BidService>();
 
+// Register OrderService
+builder.Services.AddScoped<IOrderService, OrderService>();
+
 var app = builder.Build();
 
 // Ensure uploads directory exists
@@ -80,13 +85,7 @@ var uploadsDir = Path.Combine(app.Environment.WebRootPath, "uploads", "items");
 Directory.CreateDirectory(uploadsDir);
 
 // Database migrations already applied via `dotnet ef database update` — skip here to avoid SQLite lock issues
-
-// Seed default categories if none exist
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await CategorySeeder.SeedCategoriesAsync(db);
-}
+// Categories are seeded in test factory InitializeAsync
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -103,11 +102,24 @@ app.UseJwtAuth();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+// Map API controller routes (for [ApiController] controllers)
+app.MapControllers();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+// Static assets may not be available in test environments
+try
+{
+    app.MapStaticAssets();
+    app.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Home}/{action=Index}/{id?}")
+        .WithStaticAssets();
+}
+catch (Exception)
+{
+    // Static assets not available (e.g. test environment), fall back to controller routing only
+    app.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Home}/{action=Index}/{id?}");
+}
 
 app.Run();

@@ -1,4 +1,6 @@
 using BidByBits.Data.Models;
+using BidByBits.Data.Models.Dtos;
+using BidByBits.Models.ViewModels;
 using BidByBits.Services.Items;
 using Microsoft.AspNetCore.Mvc;
 
@@ -41,7 +43,7 @@ public class ItemsController : Controller
         ViewBag.BestOfferOnly = bestOffer;
         ViewBag.SortBy = sortBy;
 
-        return View(data?.Items ?? new List<BidByBits.Models.Dtos.ItemSummaryDto>());
+        return View(data?.Items ?? new List<ItemSummaryDto>());
     }
 
     // GET: /items/detail/{id}
@@ -60,13 +62,13 @@ public class ItemsController : Controller
     {
         var categories = await _itemService.GetAllCategoriesFlatAsync();
         ViewBag.Categories = categories;
-        return View(new BidByBits.Models.Dtos.CreateItemDto());
+        return View(new CreateItemDto());
     }
 
     // POST: /items/create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(BidByBits.Models.Dtos.CreateItemDto dto, IFormFileCollection? images)
+    public async Task<IActionResult> Create(CreateItemDto dto, IFormFileCollection? images)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
         if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
@@ -141,7 +143,7 @@ public class ItemsController : Controller
         if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
         var userId = int.Parse(userIdStr);
 
-        var dto = new BidByBits.Models.Dtos.UpdateItemDto
+        var dto = new UpdateItemDto
         {
             Title = model.Title,
             Description = model.Description,
@@ -174,25 +176,4 @@ public class ItemsController : Controller
         TempData["Success"] = "Item updated successfully!";
         return RedirectToAction("Detail", new { id });
     }
-}
-
-public class EditItemViewModel
-{
-    public string? Title { get; set; }
-    public string? Description { get; set; }
-    public int? CategoryId { get; set; }
-    public ItemCondition? Condition { get; set; }
-    public decimal? StartPrice { get; set; }
-    public bool? BuyItNowEnabled { get; set; }
-    public decimal? BuyItNowPrice { get; set; }
-    public decimal? ReservePrice { get; set; }
-    public bool? BestOfferEnabled { get; set; }
-    public ShippingType? ShippingType { get; set; }
-    public decimal? ShippingCost { get; set; }
-    public bool? FreeShipping { get; set; }
-    public string? PickupLocation { get; set; }
-    public CostResponsible? ShippingCostResponsible { get; set; }
-    public ReturnPolicyType? ReturnPolicy { get; set; }
-    public int? ReturnDays { get; set; }
-    public string? ShippingDetails { get; set; }
 }

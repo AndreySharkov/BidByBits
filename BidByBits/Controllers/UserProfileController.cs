@@ -1,5 +1,6 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
+using BidByBits.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -173,44 +174,4 @@ public class UserProfileController : Controller
         TempData["Success"] = "Rating submitted!";
         return RedirectToAction("View", new { id = userId });
     }
-}
-
-public class ProfileViewModel
-{
-    public int Id { get; set; }
-    public string DisplayName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string Role { get; set; } = string.Empty;
-    public decimal AverageScore { get; set; }
-    public int TotalRatings { get; set; }
-    public int TotalListings { get; set; }
-    public int TotalSold { get; set; }
-    public DateTime CreatedAt { get; set; }
-}
-
-public class EditProfileViewModel
-{
-    public string DisplayName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-}
-
-public class PublicProfileViewModel
-{
-    public int Id { get; set; }
-    public string DisplayName { get; set; } = string.Empty;
-    public decimal AverageScore { get; set; }
-    public int TotalRatings { get; set; }
-    public int TotalListings { get; set; }
-    public int TotalSold { get; set; }
-    public DateTime MemberSince { get; set; }
-    public List<RatingSummaryDto> Ratings { get; set; } = new();
-    public bool CanRate { get; set; }
-}
-
-public class RatingSummaryDto
-{
-    public int Score { get; set; }
-    public string? Comment { get; set; }
-    public string FromUser { get; set; } = string.Empty;
-    public DateTime CreatedAt { get; set; }
 }

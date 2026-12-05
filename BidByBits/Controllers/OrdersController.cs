@@ -1,4 +1,6 @@
 using BidByBits.Data.Models;
+using BidByBits.Data.Models.Dtos;
+using BidByBits.Services.Items;
 using BidByBits.Services.Orders;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,7 +27,7 @@ public class OrdersController : Controller
             return RedirectToAction("Login", "Auth");
         }
 
-        var itemService = HttpContext.RequestServices.GetRequiredService<BidByBits.Services.Items.IItemService>();
+        var itemService = HttpContext.RequestServices.GetRequiredService<IItemService>();
         var (success, error, item) = await itemService.GetItemAsync(id);
 
         if (!success || item == null)
@@ -88,7 +90,7 @@ public class OrdersController : Controller
         if (!success)
             TempData["Error"] = error;
 
-        ViewBag.Orders = orders ?? new List<BidByBits.Models.Dtos.OrderSummaryDto>();
+        ViewBag.Orders = orders ?? new List<OrderSummaryDto>();
         ViewBag.Page = page;
         return View("MyOrders");
     }
@@ -106,7 +108,7 @@ public class OrdersController : Controller
         if (!success)
             TempData["Error"] = error;
 
-        ViewBag.Orders = orders ?? new List<BidByBits.Models.Dtos.OrderSummaryDto>();
+        ViewBag.Orders = orders ?? new List<OrderSummaryDto>();
         ViewBag.Page = page;
         return View("SellerOrders");
     }
