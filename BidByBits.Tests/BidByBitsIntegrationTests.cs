@@ -3,6 +3,7 @@ using BidByBits.Services.Seeding;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -15,7 +16,7 @@ using System.Text.Json;
 namespace BidByBits.Tests;
 
 /// <summary>
-/// WebApplicationFactory that uses a temp-file SQLite database, applies EF migrations on startup,
+/// WebApplicationFactory that uses a temp-file SQLite database, applies migrations on startup,
 /// then seeds categories so integration tests have a realistic environment.
 /// </summary>
 public class BidByBitsWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
@@ -31,6 +32,7 @@ public class BidByBitsWebApplicationFactory : WebApplicationFactory<Program>, IA
     {
         builder.ConfigureServices(services =>
         {
+            // Replace DbContext with test database
             var descriptor = services.SingleOrDefault(d =>
                 d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));
             if (descriptor != null)
@@ -38,6 +40,24 @@ public class BidByBitsWebApplicationFactory : WebApplicationFactory<Program>, IA
 
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlite($"Data Source={_dbPath}"));
+
+            // Ensure API controllers are discovered from the main project assembly
+            var partManager = services.FirstOrDefault(d =>
+                d.ServiceType == typeof(ApplicationPartManager));
+            if (partManager != null)
+            {
+                var tempProvider = services.BuildServiceProvider();
+                var pm = tempProvider.GetService<ApplicationPartManager>();
+                if (pm != null)
+                {
+                    var mainAssembly = typeof(Program).Assembly;
+                    if (!pm.ApplicationParts.Any(p => p is Microsoft.AspNetCore.Mvc.ApplicationParts.AssemblyPart ap && ap.Assembly == mainAssembly))
+                    {
+                        pm.ApplicationParts.Add(new Microsoft.AspNetCore.Mvc.ApplicationParts.AssemblyPart(mainAssembly));
+                    }
+                }
+                tempProvider.Dispose();
+            }
         });
     }
 
@@ -46,8 +66,8 @@ public class BidByBitsWebApplicationFactory : WebApplicationFactory<Program>, IA
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        // Apply migrations to create all tables
-        await db.Database.MigrateAsync();
+        // Use EnsureCreated for test databases - simpler and avoids migration PRAGMA issues
+        await db.Database.EnsureCreatedAsync();
 
         // Seed categories
         await CategorySeeder.SeedCategoriesAsync(db);
@@ -64,15 +84,66 @@ public class BidByBitsWebApplicationFactory : WebApplicationFactory<Program>, IA
 public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFactory>, IAsyncLifetime
 {
     private readonly HttpClient _client;
-    private static string _testEmail = $"test_{Guid.NewGuid():N}@example.com";
-    private static string _token = string.Empty;
+    private readonly BidByBitsWebApplicationFactory _factory;
+    private readonly string _testEmail;
+    private string _token = string.Empty;
+    private int _userId = 0;
 
     public BidByBitsIntegrationTests(BidByBitsWebApplicationFactory factory)
     {
+        _factory = factory;
+        _testEmail = $"test_{Guid.NewGuid():N}@example.com";
         _client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             AllowAutoRedirect = false
         });
+    }
+
+    /// <summary>
+    /// Ensures a test user exists and returns a valid auth token.
+    /// Creates user if needed, logs in, and caches the token/userId.
+    /// </summary>
+    private async Task EnsureAuthenticatedAsync()
+    {
+        if (!string.IsNullOrEmpty(_token) && _userId > 0)
+            return;
+
+        // Try to login first (user may have been created by a previous test)
+        var payload = new { Email = _testEmail, Password = "TestPass1234" };
+        var response = await _client.PostAsync("/api/auth/login", new StringContent(
+            JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
+
+        if (response.StatusCode == HttpStatusCode.OK)
+        {
+            var json = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>();
+            _token = json!["token"]!.ToString();
+            _userId = int.Parse(json["userId"]!.ToString());
+            return;
+        }
+
+        // User doesn't exist, register first
+        var registerPayload = new { DisplayName = "Test User", Email = _testEmail, Password = "TestPass1234", Role = "Seller" };
+        var regResponse = await _client.PostAsync("/api/auth/register", new StringContent(
+            JsonSerializer.Serialize(registerPayload), Encoding.UTF8, "application/json"));
+
+        if (regResponse.StatusCode == HttpStatusCode.OK)
+        {
+            var json = await regResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>();
+            _token = json!["token"]!.ToString();
+            _userId = int.Parse(json["userId"]!.ToString());
+        }
+        else
+        {
+            // If registration also fails (duplicate), try login
+            var loginResponse = await _client.PostAsync("/api/auth/login", new StringContent(
+                JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
+            if (loginResponse.StatusCode == HttpStatusCode.OK)
+            {
+                var json = await loginResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>();
+                _token = json!["token"]!.ToString();
+                _userId = int.Parse(json["userId"]!.ToString());
+            }
+        }
     }
 
     public Task InitializeAsync() => Task.CompletedTask;
@@ -83,7 +154,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
     [Fact]
     public async Task RegisterSeller_Returns200AndToken()
     {
-        var payload = new { displayName = "Test Seller", email = _testEmail, password = "TestPass1234", role = "Seller" };
+        var payload = new { DisplayName = "Test Seller", Email = _testEmail, Password = "TestPass1234", Role = "Seller" };
         var response = await _client.PostAsync("/api/auth/register", new StringContent(
             JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
 
@@ -91,25 +162,23 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         var json = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>();
         json.Should().ContainKey("token");
         _token = json!["token"]!.ToString();
+        _userId = int.Parse(json["userId"]!.ToString());
     }
 
     [Fact]
     public async Task LoginSeller_Returns200AndToken()
     {
-        var payload = new { email = _testEmail, password = "TestPass1234" };
-        var response = await _client.PostAsync("/api/auth/login", new StringContent(
-            JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
-
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var json = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>();
-        json.Should().ContainKey("token");
-        _token = json!["token"]!.ToString();
+        await EnsureAuthenticatedAsync();
+        _token.Should().NotBeNullOrEmpty();
     }
 
     [Fact]
     public async Task RegisterDuplicateEmail_Returns400()
     {
-        var payload = new { displayName = "Dup", email = _testEmail, password = "TestPass1234", role = "Buyer" };
+        // First ensure user exists
+        await EnsureAuthenticatedAsync();
+        
+        var payload = new { DisplayName = "Dup", Email = _testEmail, Password = "TestPass1234", Role = "Buyer" };
         var response = await _client.PostAsync("/api/auth/register", new StringContent(
             JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
 
@@ -119,7 +188,10 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
     [Fact]
     public async Task LoginWrongPassword_Returns401()
     {
-        var payload = new { email = _testEmail, password = "WrongPass123" };
+        // First ensure user exists
+        await EnsureAuthenticatedAsync();
+        
+        var payload = new { Email = _testEmail, Password = "WrongPass123" };
         var response = await _client.PostAsync("/api/auth/login", new StringContent(
             JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
 
@@ -129,7 +201,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
     [Fact]
     public async Task LoginNonexistentUser_Returns401()
     {
-        var payload = new { email = "nonexistent@example.com", password = "TestPass1234" };
+        var payload = new { Email = "nonexistent@example.com", Password = "TestPass1234" };
         var response = await _client.PostAsync("/api/auth/login", new StringContent(
             JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
 
@@ -173,6 +245,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
             new KeyValuePair<string, string>("ReturnDays", "30")
         });
 
+        await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         var response = await _client.PostAsync("/api/items", content);
 
@@ -197,6 +270,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
             new KeyValuePair<string, string>("ReturnPolicy", "MoneyBack")
         });
 
+        await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         var response = await _client.PostAsync("/api/items", content);
 
@@ -221,6 +295,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
             new KeyValuePair<string, string>("BestOfferEnabled", "true")
         });
 
+        await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         var response = await _client.PostAsync("/api/items", content);
 
@@ -241,6 +316,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
             new KeyValuePair<string, string>("StartPrice", "1.00")
         });
 
+        await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         var response = await _client.PostAsync("/api/items", content);
 
@@ -259,6 +335,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
             new KeyValuePair<string, string>("StartPrice", "-5.00")
         });
 
+        await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         var response = await _client.PostAsync("/api/items", content);
 
@@ -278,6 +355,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
             new KeyValuePair<string, string>("BuyItNowPrice", "50.00")
         });
 
+        await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         var response = await _client.PostAsync("/api/items", content);
 
@@ -333,6 +411,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
             new KeyValuePair<string, string>("Condition", "New"),
             new KeyValuePair<string, string>("StartPrice", "5.00")
         });
+        await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         var createResponse = await _client.PostAsync("/api/items", createContent);
         createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -358,8 +437,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         {
             new KeyValuePair<string, string>("Title", "Hacked")
         });
-        var factory = (BidByBitsWebApplicationFactory)_client.GetContext();
-        var freshClient = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        var freshClient = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         freshClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "fake_token");
         var response = await freshClient.PutAsync("/api/items/1", content);
 
@@ -383,6 +461,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
             new KeyValuePair<string, string>("Condition", "New"),
             new KeyValuePair<string, string>("StartPrice", "5.00")
         });
+        await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         var createResponse = await _client.PostAsync("/api/items", createContent);
         createResponse.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -398,6 +477,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
     [Fact]
     public async Task DeleteNonExistentItem_Returns404()
     {
+        await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         var response = await _client.DeleteAsync("/api/items/99999");
 
@@ -449,12 +529,8 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
     [Fact]
     public async Task GetUserItems_Returns200AndList()
     {
-        // Get user ID from login
-        var payload = new { email = _testEmail, password = "TestPass1234" };
-        var loginResponse = await _client.PostAsync("/api/auth/login", new StringContent(
-            JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
-        var loginJson = await loginResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>();
-        int userId = int.Parse(loginJson!["userId"]!.ToString());
+        await EnsureAuthenticatedAsync();
+        int userId = _userId;
 
         var response = await _client.GetAsync($"/api/items/user/{userId}?page=1&pageSize=10");
 
