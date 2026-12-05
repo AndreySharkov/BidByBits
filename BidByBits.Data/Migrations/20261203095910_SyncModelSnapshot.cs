@@ -6,16 +6,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BidByBits.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class AddBuyItNowEnabledColumn : Migration
+    public partial class SyncModelSnapshot : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.RenameColumn(
-                name: "Duration",
-                table: "Items",
-                newName: "ShippingCostResponsible");
-
             migrationBuilder.AddColumn<DateTime>(
                 name: "CreatedAt",
                 table: "Orders",
@@ -36,19 +31,6 @@ namespace BidByBits.Data.Migrations
                 type: "TEXT",
                 nullable: false,
                 defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
-
-            migrationBuilder.AddColumn<bool>(
-                name: "BuyItNowEnabled",
-                table: "Items",
-                type: "INTEGER",
-                nullable: false,
-                defaultValue: false);
-
-            migrationBuilder.AddColumn<string>(
-                name: "PickupLocation",
-                table: "Items",
-                type: "TEXT",
-                nullable: true);
         }
 
         /// <inheritdoc />
@@ -65,19 +47,6 @@ namespace BidByBits.Data.Migrations
             migrationBuilder.DropColumn(
                 name: "UpdatedAt",
                 table: "Orders");
-
-            migrationBuilder.DropColumn(
-                name: "BuyItNowEnabled",
-                table: "Items");
-
-            migrationBuilder.DropColumn(
-                name: "PickupLocation",
-                table: "Items");
-
-            migrationBuilder.RenameColumn(
-                name: "ShippingCostResponsible",
-                table: "Items",
-                newName: "Duration");
         }
     }
 }

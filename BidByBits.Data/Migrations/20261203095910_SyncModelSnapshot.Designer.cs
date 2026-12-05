@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BidByBits.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261201091002_AddBuyItNowEnabledColumn")]
-    partial class AddBuyItNowEnabledColumn
+    [Migration("20261203095910_SyncModelSnapshot")]
+    partial class SyncModelSnapshot
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -23,15 +23,27 @@ namespace BidByBits.Data.Migrations
                 name: "ItemId1",
                 table: "Orders");
 
-            migrationBuilder.RenameColumn(
+            // Replace RenameColumn with DropColumn + AddColumn to avoid PRAGMA foreign_keys issues in SQLite
+            migrationBuilder.DropColumn(
                 name: "ImageUrl",
-                table: "Items",
-                newName: "ShippingDetails");
+                table: "Items");
 
-            migrationBuilder.RenameColumn(
-                name: "BestOffer",
+            migrationBuilder.AddColumn<string>(
+                name: "ShippingDetails",
                 table: "Items",
-                newName: "ShippingType");
+                type: "TEXT",
+                nullable: true);
+
+            migrationBuilder.DropColumn(
+                name: "BestOffer",
+                table: "Items");
+
+            migrationBuilder.AddColumn<int>(
+                name: "ShippingType",
+                table: "Items",
+                type: "INTEGER",
+                nullable: false,
+                defaultValue: 0);
 
             migrationBuilder.AddColumn<bool>(
                 name: "BestOfferEnabled",
@@ -210,15 +222,26 @@ namespace BidByBits.Data.Migrations
                 name: "UpdatedAt",
                 table: "Items");
 
-            migrationBuilder.RenameColumn(
-                name: "ShippingType",
-                table: "Items",
-                newName: "BestOffer");
-
-            migrationBuilder.RenameColumn(
+            migrationBuilder.DropColumn(
                 name: "ShippingDetails",
+                table: "Items");
+
+            migrationBuilder.AddColumn<string>(
+                name: "ImageUrl",
                 table: "Items",
-                newName: "ImageUrl");
+                type: "TEXT",
+                nullable: true);
+
+            migrationBuilder.DropColumn(
+                name: "ShippingType",
+                table: "Items");
+
+            migrationBuilder.AddColumn<int>(
+                name: "BestOffer",
+                table: "Items",
+                type: "INTEGER",
+                nullable: false,
+                defaultValue: 0);
 
             migrationBuilder.AddColumn<int>(
                 name: "ItemId1",

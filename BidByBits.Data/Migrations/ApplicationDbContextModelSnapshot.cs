@@ -39,6 +39,8 @@ namespace BidByBits.Data.Migrations
 
                     b.HasIndex("ItemId");
 
+                    b.HasIndex("PlacedAt");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("Bids");
@@ -114,6 +116,9 @@ namespace BidByBits.Data.Migrations
                     b.Property<bool>("BestOfferEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("BuyItNowEnabled")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal?>("BuyItNowPrice")
                         .HasColumnType("TEXT");
 
@@ -133,14 +138,14 @@ namespace BidByBits.Data.Migrations
                         .IsRequired()
                         .HasColumnType("ntext");
 
-                    b.Property<int>("Duration")
-                        .HasColumnType("INTEGER");
-
                     b.Property<bool>("FreeShipping")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("OwnerId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("PickupLocation")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("PrimaryImageUrl")
                         .HasMaxLength(500)
@@ -160,6 +165,9 @@ namespace BidByBits.Data.Migrations
 
                     b.Property<decimal>("ShippingCost")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("ShippingCostResponsible")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("ShippingDetails")
                         .HasMaxLength(500)
@@ -187,9 +195,20 @@ namespace BidByBits.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AuctionEnd")
+                        .HasFilter("AuctionEnd IS NOT NULL");
+
                     b.HasIndex("CategoryId");
 
+                    b.HasIndex("Condition");
+
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("Type");
 
                     b.ToTable("Items");
                 });
@@ -240,6 +259,9 @@ namespace BidByBits.Data.Migrations
                     b.Property<int>("BuyerId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("FinalPrice")
                         .HasColumnType("TEXT");
 
@@ -261,16 +283,26 @@ namespace BidByBits.Data.Migrations
                     b.Property<bool>("Shipped")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("TrackingNo")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("BuyerId");
 
+                    b.HasIndex("CreatedAt");
+
                     b.HasIndex("ItemId");
 
                     b.HasIndex("SellerId");
+
+                    b.HasIndex("Status");
 
                     b.ToTable("Orders");
                 });
