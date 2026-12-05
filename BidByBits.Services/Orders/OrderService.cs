@@ -1,6 +1,6 @@
 using BidByBits.Data;
-using BidByBits.Models.Dtos;
-using BidByBits.Services.Orders;
+using BidByBits.Data.Models;
+using BidByBits.Data.Models.Dtos;
 using Microsoft.EntityFrameworkCore;
 
 namespace BidByBits.Services.Orders;
@@ -20,7 +20,7 @@ public class OrderService : IOrderService
         {
             var item = await _context.Items
                 .Include(i => i.Owner)
-                .FirstOrDefaultAsync(i => i.Id == itemId && i.Status == Data.Models.ItemStatus.Active);
+                .FirstOrDefaultAsync(i => i.Id == itemId && i.Status == ItemStatus.Active);
 
             if (item == null)
                 return (false, "Item not found or no longer available.", null);
@@ -31,13 +31,13 @@ public class OrderService : IOrderService
             if (!item.BuyItNowPrice.HasValue || item.BuyItNowPrice.Value <= 0)
                 return (false, "This item is not available for Buy Now.", null);
 
-            var order = new Data.Models.Order
+            var order = new Order
             {
                 ItemId = item.Id,
                 BuyerId = buyerId,
                 SellerId = item.OwnerId,
                 FinalPrice = item.BuyItNowPrice.Value,
-                Status = Data.Models.OrderStatus.Pending,
+                Status = OrderStatus.Pending,
                 Paid = false,
                 Shipped = false,
                 CreatedAt = DateTime.UtcNow
@@ -47,11 +47,11 @@ public class OrderService : IOrderService
             await _context.SaveChangesAsync();
 
             // Update item status to Sold
-            item.Status = Data.Models.ItemStatus.Sold;
+            item.Status = ItemStatus.Sold;
             item.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
-            var summary = MapToSummary(order, item.Owner.DisplayName);
+            var summary = MapToSummary(order, order.Seller.DisplayName);
             return (true, null, summary);
         }
         catch (Exception ex)
@@ -156,7 +156,7 @@ public class OrderService : IOrderService
 
             order.Shipped = true;
             order.TrackingNo = trackingNo;
-            order.Status = Data.Models.OrderStatus.Shipped;
+            order.Status = OrderStatus.Shipped;
             await _context.SaveChangesAsync();
 
             return (true, null);
@@ -181,13 +181,13 @@ public class OrderService : IOrderService
             if (order.Shipped)
                 return (false, "Cannot cancel a shipped order.");
 
-            order.Status = Data.Models.OrderStatus.Cancelled;
+            order.Status = OrderStatus.Cancelled;
             await _context.SaveChangesAsync();
 
             // Restore item to Active status
             var item = await _context.Items.FirstOrDefaultAsync(i => i.Id == order.ItemId);
-            if (item != null && item.Status == Data.Models.ItemStatus.Sold)
-                item.Status = Data.Models.ItemStatus.Active;
+            if (item != null && item.Status == ItemStatus.Sold)
+                item.Status = ItemStatus.Active;
 
             return (true, null);
         }
@@ -197,7 +197,7 @@ public class OrderService : IOrderService
         }
     }
 
-    private OrderSummaryDto MapToSummary(Data.Models.Order order, string otherDisplayName)
+    private OrderSummaryDto MapToSummary(Order order, string otherDisplayName)
     {
         var itemImg = order.Item?.Images.FirstOrDefault();
         var imgUrl = !string.IsNullOrEmpty(itemImg?.FilePath) ? $"/uploads/items/{itemImg.FileName}" : null;

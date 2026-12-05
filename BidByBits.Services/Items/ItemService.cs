@@ -1,23 +1,11 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
-using BidByBits.Models.Dtos;
+using BidByBits.Data.Models.Dtos;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
 namespace BidByBits.Services.Items;
-
-public interface IItemService
-{
-    Task<(bool Success, string? Error, ItemDetailDto? Data)> CreateItemAsync(int ownerId, CreateItemDto dto);
-    Task<(bool Success, string? Error, ItemDetailDto? Data)> GetItemAsync(int itemId);
-    Task<(bool Success, string? Error, List<ItemSummaryDto> Data)> GetUserItemsAsync(int userId, string? status = null, int page = 1, int pageSize = 20);
-    Task<(bool Success, string? Error, ItemDetailDto? Data)> UpdateItemAsync(int itemId, int ownerId, UpdateItemDto dto);
-    Task<(bool Success, string? Error)> DeleteItemAsync(int itemId, int ownerId);
-    Task<ImageUploadResultDto> UploadImageAsync(int itemId, int ownerId, IFormFile file, string altText = "", int? displayOrder = null);
-    Task<(bool Success, string? Error)> RemoveImageAsync(int imageId, int itemId, int ownerId);
-    Task<List<CategoryTreeDto>> GetCategoryTreeAsync();
-    Task<List<CategoryFlatDto>> GetAllCategoriesFlatAsync();
-    Task<(bool Success, string? Error, ItemListDto Data)> SearchItemsAsync(string? query, int? categoryId, ItemType? type, ItemCondition? condition, decimal? minPrice, decimal? maxPrice, bool? bestOffer, string? sortBy, int page = 1, int pageSize = 20);
-}
 
 public class ItemService : IItemService
 {
@@ -94,7 +82,12 @@ public class ItemService : IItemService
                 return (false, "Failed to save images.", null);
         }
 
-        var detail = await MapToDetailDtoAsync(item);
+        var detail = MapToDetailDto(await _db.Items
+            .Include(i => i.Owner)
+            .Include(i => i.Category)
+            .Include(i => i.Images)
+            .Include(i => i.Bids)
+            .FirstAsync(i => i.Id == item.Id));
         return (true, null, detail);
     }
 
@@ -104,12 +97,13 @@ public class ItemService : IItemService
             .Include(i => i.Owner)
             .Include(i => i.Category)
             .Include(i => i.Images)
+            .Include(i => i.Bids)
             .FirstOrDefaultAsync(i => i.Id == itemId);
 
         if (item is null)
             return (false, "Item not found.", null);
 
-        return (true, null, await MapToDetailDtoAsync(item));
+        return (true, null, MapToDetailDto(item));
     }
 
     public async Task<(bool Success, string? Error, List<ItemSummaryDto> Data)> GetUserItemsAsync(int userId, string? status = null, int page = 1, int pageSize = 20)
@@ -392,6 +386,7 @@ public class ItemService : IItemService
     {
         var queryable = _db.Items
             .Include(i => i.Category)
+            .Include(i => i.Bids)
             .Where(i => i.Status == ItemStatus.Active);
 
         if (!string.IsNullOrWhiteSpace(query))
@@ -489,23 +484,8 @@ public class ItemService : IItemService
         return saved;
     }
 
-    private async Task<ItemDetailDto> MapToDetailDtoAsync(Item item)
+    private ItemDetailDto MapToDetailDto(Item item)
     {
-        var bidCount = await _db.Bids.Where(b => b.ItemId == item.Id).CountAsync();
-        var images = await _db.ItemImages.Where(i => i.ItemId == item.Id).ToListAsync();
-        var bidHistory = await _db.Bids
-            .Where(b => b.ItemId == item.Id)
-            .OrderByDescending(b => b.PlacedAt)
-            .Take(50)
-            .Select(b => new BidHistoryDto
-            {
-                Id = b.Id,
-                UserName = b.User.DisplayName,
-                Amount = b.Amount,
-                PlacedAt = b.PlacedAt
-            })
-            .ToListAsync();
-
         return new ItemDetailDto
         {
             Id = item.Id,
@@ -527,7 +507,7 @@ public class ItemService : IItemService
             AuctionStart = item.AuctionStart,
             AuctionEnd = item.AuctionEnd,
             CurrentHighestBid = item.CurrentHighestBid,
-            BidCount = bidCount,
+            BidCount = item.Bids.Count,
             ShippingType = item.ShippingType,
             ShippingCost = item.ShippingCost,
             FreeShipping = item.FreeShipping,
@@ -539,7 +519,7 @@ public class ItemService : IItemService
             Status = item.Status,
             CreatedAt = item.CreatedAt,
             UpdatedAt = item.UpdatedAt,
-            Images = images.Select(i => new ItemImageDto
+            Images = item.Images.Select(i => new ItemImageDto
             {
                 Id = i.Id,
                 FileName = i.FileName,
@@ -547,7 +527,17 @@ public class ItemService : IItemService
                 AltText = i.AltText,
                 DisplayOrder = i.DisplayOrder
             }).ToList(),
-            BidHistory = bidHistory
+            BidHistory = item.Bids
+                .OrderByDescending(b => b.PlacedAt)
+                .Take(50)
+                .Select(b => new BidHistoryDto
+                {
+                    Id = b.Id,
+                    UserName = b.User.DisplayName,
+                    Amount = b.Amount,
+                    PlacedAt = b.PlacedAt
+                })
+                .ToList()
         };
     }
 

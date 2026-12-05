@@ -1,19 +1,14 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
-using BidByBits.Models;
-using BidByBits.Models.Dtos;
+using BidByBits.Data.Models.Dtos;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 
 namespace BidByBits.Services.Auth;
-
-public interface IAuthService
-{
-    Task<(bool Success, string? Error, AuthResponseDto? Data)> RegisterAsync(RegisterRequestDto request);
-    Task<(bool Success, string? Error, AuthResponseDto? Data)> LoginAsync(LoginRequestDto request);
-}
 
 public class AuthService : IAuthService
 {
