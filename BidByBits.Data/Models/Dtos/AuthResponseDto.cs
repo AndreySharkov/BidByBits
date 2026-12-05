@@ -1,4 +1,4 @@
-namespace BidByBits.Models.Dtos;
+namespace BidByBits.Data.Models.Dtos;
 
 public class AuthResponseDto
 {

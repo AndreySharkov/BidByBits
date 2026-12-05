@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace BidByBits.Models.Dtos;
+namespace BidByBits.Data.Models.Dtos;
 
 public class LoginRequestDto
 {

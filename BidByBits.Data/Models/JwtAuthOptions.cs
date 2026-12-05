@@ -1,4 +1,4 @@
-namespace BidByBits.Models;
+namespace BidByBits.Data.Models;
 
 public class JwtAuthOptions
 {
