@@ -43,6 +43,14 @@ public class ItemsController : Controller
         ViewBag.BestOfferOnly = bestOffer;
         ViewBag.SortBy = sortBy;
 
+        // Pagination metadata (previously discarded, which hid totals and paging)
+        ViewBag.TotalCount = data?.TotalCount ?? 0;
+        ViewBag.Page = data?.Page ?? page;
+        ViewBag.TotalPages = data?.TotalPages ?? 0;
+
+        // Categories for the filter sidebar
+        ViewBag.Categories = await _itemService.GetAllCategoriesFlatAsync();
+
         return View(data?.Items ?? new List<ItemSummaryDto>());
     }
 
@@ -130,14 +138,16 @@ public class ItemsController : Controller
             ShippingCostResponsible = data.ShippingCostResponsible,
             ReturnPolicy = data.ReturnPolicy,
             ReturnDays = data.ReturnDays,
-            ShippingDetails = data.ShippingDetails
+            ShippingDetails = data.ShippingDetails,
+            PrimaryImageUrl = data.PrimaryImageUrl,
+            ExistingImages = data.Images
         });
     }
 
     // POST: /items/edit/{id}
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, EditItemViewModel model)
+    public async Task<IActionResult> Edit(int id, EditItemViewModel model, IFormFileCollection? images)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
         if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
@@ -161,19 +171,44 @@ public class ItemsController : Controller
             ShippingCostResponsible = model.ShippingCostResponsible,
             ReturnPolicy = model.ReturnPolicy,
             ReturnDays = model.ReturnDays,
-            ShippingDetails = model.ShippingDetails
+            ShippingDetails = model.ShippingDetails,
+            RemoveImageIds = model.RemoveImageIds,
+            Images = images
         };
 
         var (success, error, data) = await _itemService.UpdateItemAsync(id, userId, dto);
         if (!success)
         {
             TempData["Error"] = error;
-            var categories = await _itemService.GetAllCategoriesFlatAsync();
-            ViewBag.Categories = categories;
+            ViewBag.Categories = await _itemService.GetAllCategoriesFlatAsync();
+            ViewBag.ItemId = id;
+
+            // Reload current images so the owner can retry
+            var (_, _, current) = await _itemService.GetItemAsync(id);
+            model.PrimaryImageUrl = current?.PrimaryImageUrl;
+            model.ExistingImages = current?.Images ?? new();
             return View(model);
         }
 
         TempData["Success"] = "Item updated successfully!";
         return RedirectToAction("Detail", new { id });
+    }
+
+    // POST: /items/delete/{id}
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        var userId = int.Parse(userIdStr);
+
+        var (success, error) = await _itemService.DeleteItemAsync(id, userId);
+        if (success)
+            TempData["Success"] = "Listing deleted.";
+        else
+            TempData["Error"] = error;
+
+        return RedirectToAction("MyItems", "Dashboard");
     }
 }

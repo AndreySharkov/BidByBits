@@ -8,7 +8,7 @@
     <a asp-controller="Items" asp-action="Detail" asp-route-id="@ViewBag.ItemId" class="btn btn-outline-secondary btn-sm fw-semibold">&larr; Back to Item</a>
 </div>
 
-<form asp-controller="Items" asp-action="Edit" asp-route-id="@ViewBag.ItemId" method="post">
+<form asp-controller="Items" asp-action="Edit" asp-route-id="@ViewBag.ItemId" method="post" enctype="multipart/form-data">
     @Html.AntiForgeryToken()
     <div class="row g-4">
         <div class="col-lg-8">
@@ -50,6 +50,39 @@
                             </select>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Photos -->
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header py-3 d-flex align-items-center gap-2">
+                    &#128247; <span>Photos</span>
+                </div>
+                <div class="card-body p-4">
+                    @if (Model?.ExistingImages != null && Model.ExistingImages.Any())
+                    {
+                        <p class="text-muted small mb-2">Tick an image to remove it when you save.</p>
+                        <div class="d-flex flex-wrap gap-3 mb-3">
+                            @foreach (var img in Model.ExistingImages)
+                            {
+                                <div class="text-center" style="width:120px;">
+                                    <img src="@img.Url" alt="@img.AltText" style="width:120px;height:90px;object-fit:cover;border-radius:8px;" />
+                                    <div class="form-check justify-content-center d-flex mt-1">
+                                        <input class="form-check-input me-1" type="checkbox" name="RemoveImageIds" value="@img.Id" id="remove_@img.Id" />
+                                        <label class="form-check-label small text-danger" for="remove_@img.Id">Remove</label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted small mb-3">No photos yet.</p>
+                    }
+
+                    <label for="images" class="form-label">Add more photos</label>
+                    <input type="file" class="form-control" id="images" name="Images"
+                           accept="image/jpeg,image/png,image/webp,image/gif" multiple />
                 </div>
             </div>
 

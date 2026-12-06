@@ -71,6 +71,10 @@ public class AuthController : Controller
         return RedirectToAction("Index", "Home");
     }
 
+    // GET: /Auth/ForgotPassword
+    [HttpGet("Auth/ForgotPassword")]
+    public IActionResult ForgotPassword() => View();
+
     // POST: /Auth/Logout
     [HttpPost("Auth/Logout")]
     public IActionResult Logout()

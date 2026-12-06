@@ -1,4 +1,5 @@
 using BidByBits.Data.Models;
+using BidByBits.Data.Models.Dtos;
 
 namespace BidByBits.Models.ViewModels;
 
@@ -21,4 +22,9 @@ public class EditItemViewModel
     public ReturnPolicyType? ReturnPolicy { get; set; }
     public int? ReturnDays { get; set; }
     public string? ShippingDetails { get; set; }
+
+    // Image management
+    public string? PrimaryImageUrl { get; set; }
+    public List<ItemImageDto> ExistingImages { get; set; } = new();
+    public List<int> RemoveImageIds { get; set; } = new();
 }

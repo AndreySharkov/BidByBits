@@ -81,12 +81,25 @@
                                     @if (item.Status == ItemStatus.Active)
                                     {
                                         <a asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary">Edit</a>
+                                        @if (item.Type == ItemType.Auction && item.AuctionEnd.HasValue && item.AuctionEnd.Value <= DateTime.UtcNow)
+                                        {
+                                            <form asp-controller="Dashboard" asp-action="MarkSold" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id">
+                                                <button type="submit" class="btn btn-outline-success" onclick="return confirm('Mark this auction as sold?')">Mark Sold</button>
+                                            </form>
+                                        }
                                         <form asp-controller="Dashboard" asp-action="CancelItem" method="post" class="d-inline">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.Id">
                                             <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Cancel this listing?')">Cancel</button>
                                         </form>
                                     }
+                                    <form asp-controller="Items" asp-action="Delete" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id">
+                                        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Delete this listing permanently? This cannot be undone.')">Delete</button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

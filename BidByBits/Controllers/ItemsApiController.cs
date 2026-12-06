@@ -69,9 +69,9 @@ public class ItemsApiController : ControllerBase
 
     // GET: /api/items/user/{userId}
     [HttpGet("user/{userId}")]
-    public async Task<IActionResult> GetUserItems(int userId, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetUserItems(int userId, [FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
-        var (success, error, data) = await _itemService.GetUserItemsAsync(userId, status: null, page, pageSize);
+        var (success, error, data) = await _itemService.GetUserItemsAsync(userId, status, page, pageSize);
         if (!success)
             return BadRequest(new { error });
 
