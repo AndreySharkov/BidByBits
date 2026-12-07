@@ -197,6 +197,56 @@ public class OrderService : IOrderService
         }
     }
 
+    public async Task<(bool success, string? error)> MarkPaidAsync(int orderId, int sellerId)
+    {
+        try
+        {
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.SellerId == sellerId);
+            if (order == null)
+                return (false, "Order not found.");
+
+            order.Paid = true;
+            order.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            return (true, null);
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Failed to mark order as paid: {ex.Message}");
+        }
+    }
+
+    public async Task<(bool success, string? error)> RefuseOrderAsync(int orderId, int buyerId, string? returnProofUrl)
+    {
+        try
+        {
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.BuyerId == buyerId);
+            if (order == null)
+                return (false, "Order not found.");
+
+            if (order.Status != OrderStatus.Delivered && order.Status != OrderStatus.Completed)
+                return (false, "Can only refuse delivered orders.");
+
+            order.Refused = true;
+            order.ReturnProofUrl = returnProofUrl;
+            order.Status = OrderStatus.Refunded;
+            order.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            // Restore item to Active status
+            var item = await _context.Items.FirstOrDefaultAsync(i => i.Id == order.ItemId);
+            if (item != null && item.Status == ItemStatus.Sold)
+                item.Status = ItemStatus.Active;
+
+            return (true, null);
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Failed to refuse order: {ex.Message}");
+        }
+    }
+
     private OrderSummaryDto MapToSummary(Order order, string otherDisplayName)
     {
         var itemImg = order.Item?.Images.FirstOrDefault();

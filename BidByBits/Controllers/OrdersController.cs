@@ -177,4 +177,79 @@ public class OrdersController : Controller
 
         return RedirectToAction("MyOrders");
     }
+
+    // POST: /orders/mark-paid/{id}
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarkPaid(int id)
+    {
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
+
+        var (success, error) = await _orderService.MarkPaidAsync(id, userId);
+
+        if (!success)
+            TempData["Error"] = error;
+
+        return RedirectToAction("Detail", new { id });
+    }
+
+    // GET: /orders/refuse/{id}
+    [HttpGet]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Refuse(int id)
+    {
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
+
+        var (success, error, order) = await _orderService.GetOrderAsync(id, userId);
+
+        if (!success || order == null)
+        {
+            TempData["Error"] = "Order not found.";
+            return RedirectToAction("MyOrders");
+        }
+
+        if (order.BuyerDisplayName != null && order.Status != BidByBits.Data.Models.OrderStatus.Delivered && order.Status != BidByBits.Data.Models.OrderStatus.Completed)
+        {
+            TempData["Error"] = "Can only refuse delivered orders.";
+            return RedirectToAction("Detail", new { id });
+        }
+
+        ViewBag.OrderId = id;
+        return View("RefuseOrder");
+    }
+
+    // POST: /orders/refuse/{id}
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Refuse(int id, IFormFile? returnProof)
+    {
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
+
+        string? proofUrl = null;
+        if (returnProof != null && returnProof.Length > 0)
+        {
+            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "returns");
+            Directory.CreateDirectory(uploadsFolder);
+            var fileName = $"{userId}_{id}_{Guid.NewGuid()}{Path.GetExtension(returnProof.FileName)}";
+            var filePath = Path.Combine(uploadsFolder, fileName);
+            await using var fileStream = new FileStream(filePath, FileMode.Create);
+            await returnProof.CopyToAsync(fileStream);
+            proofUrl = $"/uploads/returns/{fileName}";
+        }
+
+        var (success, error) = await _orderService.RefuseOrderAsync(id, userId, proofUrl);
+
+        if (!success)
+            TempData["Error"] = error;
+        else
+            TempData["Success"] = "Order refused. Return proof has been recorded.";
+
+        return RedirectToAction("MyOrders");
+    }
 }

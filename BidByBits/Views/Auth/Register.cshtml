@@ -20,7 +20,19 @@
 
                         <form asp-action="Register" method="post">
                             @Html.AntiForgeryToken()
-                            <input type="hidden" name="Role" value="Buyer" />
+                            <div class="mb-3">
+                                <label class="form-label">I want to</label>
+                                <div class="d-flex gap-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="Role" id="roleBuyer" value="Buyer" checked />
+                                        <label class="form-check-label" for="roleBuyer">Buy items</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="Role" id="roleSeller" value="Seller" />
+                                        <label class="form-check-label" for="roleSeller">Sell items</label>
+                                    </div>
+                                </div>
+                            </div>
 
                             <div class="mb-3">
                                 <label for="DisplayName" class="form-label">Display Name</label>
