@@ -14,7 +14,7 @@ public class OrderService : IOrderService
         _context = context;
     }
 
-    public async Task<(bool success, string? error, OrderSummaryDto? order)> BuyNowAsync(int itemId, int buyerId)
+    public async Task<(bool success, string? error, OrderSummaryDto? order)> BuyNowAsync(int itemId, int buyerId, CheckoutRequestDto? checkout = null)
     {
         try
         {
@@ -42,6 +42,30 @@ public class OrderService : IOrderService
                 Shipped = false,
                 CreatedAt = DateTime.UtcNow
             };
+
+            // Shipping & payment details chosen at checkout
+            if (checkout != null)
+            {
+                order.ShippingName = checkout.ShippingName?.Trim();
+                order.ShippingPhone = checkout.ShippingPhone?.Trim();
+                order.ShippingCity = checkout.ShippingCity?.Trim();
+                order.ShippingAddress = checkout.ShippingAddress?.Trim();
+                order.CourierPreference = checkout.CourierPreference;
+                order.PaymentMethod = checkout.PaymentMethod;
+
+                // Cash on delivery: courier collects payment, so mark as paid on delivery
+                if (order.PaymentMethod == PaymentMethod.CashOnDelivery)
+                    order.Paid = false;
+
+                // Validate: courier shipments need contact details
+                if (order.CourierPreference != CourierPreference.Pickup)
+                {
+                    if (string.IsNullOrWhiteSpace(order.ShippingPhone))
+                        return (false, "Phone number is required for courier delivery.", null);
+                    if (string.IsNullOrWhiteSpace(order.ShippingCity) || string.IsNullOrWhiteSpace(order.ShippingAddress))
+                        return (false, "City and address are required for courier delivery.", null);
+                }
+            }
 
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
@@ -135,6 +159,12 @@ public class OrderService : IOrderService
                 Paid = order.Paid,
                 Shipped = order.Shipped,
                 TrackingNo = order.TrackingNo,
+                ShippingName = order.ShippingName,
+                ShippingPhone = order.ShippingPhone,
+                ShippingCity = order.ShippingCity,
+                ShippingAddress = order.ShippingAddress,
+                CourierPreference = order.CourierPreference,
+                PaymentMethod = order.PaymentMethod,
                 CreatedAt = order.CreatedAt,
                 BuyerDisplayName = order.Buyer?.DisplayName ?? "Unknown",
                 SellerDisplayName = order.Seller?.DisplayName ?? "Unknown"
@@ -169,7 +199,30 @@ public class OrderService : IOrderService
         }
     }
 
-    public async Task<(bool success, string? error)> CancelOrderAsync(int orderId, int userId, bool isBuyer)
+    public async Task<(bool success, string? error)> MarkDeliveredAsync(int orderId, int buyerId)
+    {
+        try
+        {
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.BuyerId == buyerId);
+            if (order == null)
+                return (false, "Order not found.");
+
+            if (order.Status != OrderStatus.Shipped)
+                return (false, "Only shipped orders can be marked as delivered.");
+
+            order.Status = OrderStatus.Delivered;
+            order.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            return (true, null);
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Failed to mark order as delivered: {ex.Message}");
+        }
+    }
+
+    public async Task<(bool success, string? error)> CancelOrderAsync(int orderId, int userId)
     {
         try
         {
@@ -177,8 +230,11 @@ public class OrderService : IOrderService
             if (order == null)
                 return (false, "Order not found.");
 
-            if (!isBuyer && order.SellerId != userId)
+            if (order.BuyerId != userId && order.SellerId != userId)
                 return (false, "Access denied.");
+
+            if (order.Status == OrderStatus.Cancelled || order.Status == OrderStatus.Refunded)
+                return (false, "Order is already cancelled or refunded.");
 
             if (order.Shipped)
                 return (false, "Cannot cancel a shipped order.");

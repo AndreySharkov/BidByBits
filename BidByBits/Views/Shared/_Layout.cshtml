@@ -44,6 +44,9 @@
                             <li class="nav-item">
                                 <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyOrders" ? "active" : "")" asp-area="" asp-controller="Orders" asp-action="MyOrders">My Orders</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "SellerOrders" ? "active" : "")" asp-area="" asp-controller="Orders" asp-action="SellerOrders">Sales</a>
+                            </li>
                         }
                     </ul>
 

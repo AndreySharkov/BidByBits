@@ -61,7 +61,11 @@ public class UserProfileController : Controller
         return View(new EditProfileViewModel
         {
             DisplayName = user.DisplayName,
-            Email = user.Email
+            Email = user.Email,
+            ShippingName = user.ShippingName,
+            ShippingPhone = user.ShippingPhone,
+            ShippingCity = user.ShippingCity,
+            ShippingAddress = user.ShippingAddress
         });
     }
 
@@ -80,6 +84,10 @@ public class UserProfileController : Controller
 
         user.DisplayName = model.DisplayName.Trim();
         user.Email = model.Email.Trim();
+        user.ShippingName = model.ShippingName?.Trim();
+        user.ShippingPhone = model.ShippingPhone?.Trim();
+        user.ShippingCity = model.ShippingCity?.Trim();
+        user.ShippingAddress = model.ShippingAddress?.Trim();
         await _db.SaveChangesAsync();
 
         TempData["Success"] = "Profile updated successfully!";

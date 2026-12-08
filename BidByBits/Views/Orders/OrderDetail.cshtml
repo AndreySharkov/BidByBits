@@ -1,6 +1,9 @@
 @{
     ViewData["Title"] = "Order Details - BidByBits";
     var order = ViewBag.Order as BidByBits.Data.Models.Dtos.OrderDetailDto;
+    var sessionUserIdStr = ViewContext.HttpContext.Session.GetString("UserId");
+    int.TryParse(sessionUserIdStr, out var sessionUserId);
+    var isSellerView = order != null && order.SellerId == sessionUserId;
 }
 
 <div class="row justify-content-center">
@@ -44,6 +47,65 @@
                 </div>
             </div>
 
+            <!-- Shipping Details -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header py-3 fw-semibold d-flex align-items-center gap-2">
+                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> Delivery
+                </div>
+                <div class="card-body p-4">
+                    @if (order.CourierPreference == BidByBits.Data.Models.CourierPreference.Pickup)
+                    {
+                        <p class="mb-0"><span class="badge bg-secondary">Personal pickup</span>
+                            <span class="text-muted small ms-2">The buyer will arrange pickup with you directly.</span></p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-2" id="shippingTable">
+                                <tbody>
+                                    <tr>
+                                        <td class="text-muted" style="width:120px;">Courier</td>
+                                        <td class="fw-semibold">@order.CourierPreference</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Recipient</td>
+                                        <td>@(string.IsNullOrEmpty(order.ShippingName) ? order.BuyerDisplayName : order.ShippingName)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Phone</td>
+                                        <td class="fw-semibold">@order.ShippingPhone</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">City</td>
+                                        <td>@order.ShippingCity</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-muted">Address</td>
+                                        <td>@order.ShippingAddress</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (isSellerView)
+                        {
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyShipping()">
+                                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span> Copy address
+                            </button>
+                            <p class="text-muted small mt-2 mb-0">
+                                Take this to an @order.CourierPreference office, or book a pickup. The buyer will get an SMS
+                                from the courier to arrange delivery — a tracking number is optional.
+                            </p>
+                        }
+                    }
+                    @if (order.PaymentMethod == BidByBits.Data.Models.PaymentMethod.CashOnDelivery)
+                    {
+                        <div class="alert alert-warning py-2 px-3 mt-3 mb-0" style="font-size:0.85rem;">
+                            <strong>Cash on delivery:</strong> the courier collects @(order.FinalPrice.ToString("F2")) from the buyer on delivery.
+                        </div>
+                    }
+                </div>
+            </div>
+
             <!-- Price Summary -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header py-3 fw-semibold">Order Summary</div>
@@ -62,14 +124,22 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Payment</td>
+                                    <td class="text-muted">Payment Method</td>
+                                    <td>
+                                        @if (order.PaymentMethod == BidByBits.Data.Models.PaymentMethod.CashOnDelivery)
+                                        { <span class="badge bg-warning text-dark">Cash on delivery</span> }
+                                        else { <span>Prepaid</span> }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Payment Status</td>
                                     <td>
                                         @if (order.Paid) { <span class="badge bg-success">Paid</span> }
                                         else { <span class="badge bg-warning text-dark">Unpaid</span> }
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Total Paid</td>
+                                    <td class="text-muted">Total</td>
                                     <td class="fw-bold fs-5 text-primary">$@order.FinalPrice.ToString("F2")</td>
                                 </tr>
                             </tbody>
@@ -95,12 +165,21 @@
                         </button>
                     </form>
                 }
-                @if (isSeller && !order.Paid && !isFinal)
+                @if (isSeller && order.PaymentMethod == BidByBits.Data.Models.PaymentMethod.Prepaid && !order.Paid && !isFinal)
                 {
                     <form asp-controller="Orders" asp-action="MarkPaid" asp-route-id="@order.Id" method="post">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-success fw-semibold px-4">
                             <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Mark as Paid
+                        </button>
+                    </form>
+                }
+                @if (isBuyer && order.Status == BidByBits.Data.Models.OrderStatus.Shipped)
+                {
+                    <form asp-controller="Orders" asp-action="MarkDelivered" asp-route-id="@order.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success fw-semibold px-4">
+                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Confirm Delivery
                         </button>
                     </form>
                 }
@@ -114,5 +193,21 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function copyShipping() {
+            var rows = document.querySelectorAll('#shippingTable tbody tr');
+            var lines = [];
+            rows.forEach(function (row) {
+                var cells = row.querySelectorAll('td');
+                if (cells.length === 2) lines.push(cells[1].textContent.trim());
+            });
+            navigator.clipboard.writeText(lines.join('\n')).then(function () {
+                alert('Shipping details copied to clipboard.');
+            });
+        }
+    </script>
+}
 
 @using BidByBits.Data.Models

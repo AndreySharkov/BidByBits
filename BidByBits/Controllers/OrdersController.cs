@@ -48,16 +48,24 @@ public class OrdersController : Controller
             return RedirectToAction("Detail", "Items", new { id });
         }
 
-        // Show confirmation page
+        // Show confirmation page, pre-filled with the buyer's saved shipping address
+        var user = await HttpContext.RequestServices
+            .GetRequiredService<BidByBits.Data.ApplicationDbContext>()
+            .Users.FindAsync(userId);
+
         ViewBag.Item = item;
         ViewBag.Price = item.BuyItNowPrice.Value.ToString("F2");
+        ViewBag.SavedShippingName = user?.ShippingName;
+        ViewBag.SavedShippingPhone = user?.ShippingPhone;
+        ViewBag.SavedShippingCity = user?.ShippingCity;
+        ViewBag.SavedShippingAddress = user?.ShippingAddress;
         return View("ConfirmPurchase");
     }
 
     // POST: /orders/purchase/{id}
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Purchase(int id)
+    public async Task<IActionResult> Purchase(int id, CheckoutRequestDto checkout)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
         if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
@@ -66,7 +74,7 @@ public class OrdersController : Controller
             return RedirectToAction("Login", "Auth");
         }
 
-        var (success, error, order) = await _orderService.BuyNowAsync(id, userId);
+        var (success, error, order) = await _orderService.BuyNowAsync(id, userId, checkout);
 
         if (!success)
         {
@@ -74,7 +82,7 @@ public class OrdersController : Controller
             return RedirectToAction("BuyNow", new { id });
         }
 
-        TempData["Success"] = $"Purchase successful! Order #${order?.Id} created.";
+        TempData["Success"] = $"Purchase successful! Order #{order?.Id} created.";
         return RedirectToAction("MyOrders");
     }
 
@@ -159,23 +167,33 @@ public class OrdersController : Controller
         if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
             return RedirectToAction("Login", "Auth");
 
-        // Determine if user is buyer or seller
-        var orderService2 = HttpContext.RequestServices.GetRequiredService<IOrderService>();
-        var (success, error, order) = await orderService2.GetOrderAsync(id, userId);
+        var (success, error) = await _orderService.CancelOrderAsync(id, userId);
 
-        if (!success || order == null)
-        {
-            TempData["Error"] = "Order not found.";
-            return RedirectToAction("MyOrders");
-        }
-
-        var isBuyer = order.BuyerDisplayName != null; // We'll check properly below
-        var (resultSuccess, resultError) = await _orderService.CancelOrderAsync(id, userId, true);
-
-        if (!resultSuccess)
-            TempData["Error"] = resultError;
+        if (!success)
+            TempData["Error"] = error;
+        else
+            TempData["Success"] = "Order cancelled.";
 
         return RedirectToAction("MyOrders");
+    }
+
+    // POST: /orders/mark-delivered/{id}
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarkDelivered(int id)
+    {
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
+
+        var (success, error) = await _orderService.MarkDeliveredAsync(id, userId);
+
+        if (!success)
+            TempData["Error"] = error;
+        else
+            TempData["Success"] = "Order marked as delivered. You can now refuse it if there is a problem.";
+
+        return RedirectToAction("Detail", new { id });
     }
 
     // POST: /Orders/MarkPaid/{id}

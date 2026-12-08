@@ -1,6 +1,11 @@
 @{
     ViewData["Title"] = "Confirm Purchase - BidByBits";
     var item = ViewBag.Item as BidByBits.Data.Models.Dtos.ItemDetailDto;
+    var savedName = ViewBag.SavedShippingName as string;
+    var savedPhone = ViewBag.SavedShippingPhone as string;
+    var savedCity = ViewBag.SavedShippingCity as string;
+    var savedAddress = ViewBag.SavedShippingAddress as string;
+    var hasSavedAddress = !string.IsNullOrWhiteSpace(savedPhone) && !string.IsNullOrWhiteSpace(savedAddress);
 }
 
 <div class="row justify-content-center">
@@ -73,12 +78,89 @@
                 <!-- Confirm Form -->
                 <form asp-controller="Orders" asp-action="Purchase" asp-route-id="@item.Id" method="post">
                     @Html.AntiForgeryToken()
+
+                    <!-- Shipping Details -->
+                    <h6 class="fs-6 fw-bold mb-3">Delivery Details</h6>
+
+                    <div class="mb-3">
+                        <label class="form-label">How would you like to receive it?</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="CourierPreference" id="courierEcont" value="Econt" checked>
+                                <label class="form-check-label" for="courierEcont">Econt</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="CourierPreference" id="courierSpeedy" value="Speedy">
+                                <label class="form-check-label" for="courierSpeedy">Speedy</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="CourierPreference" id="courierPickup" value="Pickup">
+                                <label class="form-check-label" for="courierPickup">Personal pickup</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="courierAddressFields">
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label for="shippingName" class="form-label">Recipient name</label>
+                                <input type="text" class="form-control" id="shippingName" name="ShippingName"
+                                       value="@savedName" maxlength="100" placeholder="Full name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="shippingPhone" class="form-label">Phone number <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="shippingPhone" name="ShippingPhone"
+                                       value="@savedPhone" maxlength="20" placeholder="e.g. 0888 123 456" required>
+                                <div class="form-text">The courier will text you to arrange delivery.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="shippingCity" class="form-label">City</label>
+                                <input type="text" class="form-control" id="shippingCity" name="ShippingCity"
+                                       value="@savedCity" maxlength="100" placeholder="e.g. Sofia">
+                            </div>
+                            <div class="col-12">
+                                <label for="shippingAddress" class="form-label">Address</label>
+                                <input type="text" class="form-control" id="shippingAddress" name="ShippingAddress"
+                                       value="@savedAddress" maxlength="250" placeholder="Street, number, entrance, floor, apartment">
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (hasSavedAddress)
+                    {
+                        <p class="form-text mb-3">Pre-filled from your saved address. You can change it for this order or
+                            <a asp-controller="UserProfile" asp-action="Edit">update your profile</a>.</p>
+                    }
+
+                    <!-- Payment Method -->
+                    <h6 class="fs-6 fw-bold mb-3">Payment Method</h6>
+
+                    <div class="mb-3">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="PaymentMethod" id="payPrepaid" value="Prepaid" checked>
+                            <label class="form-check-label" for="payPrepaid">
+                                Prepaid <span class="text-muted small">(pay the seller directly, then confirm)</span>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="PaymentMethod" id="payCod" value="CashOnDelivery">
+                            <label class="form-check-label" for="payCod">
+                                Cash on delivery <span class="text-muted small">(pay the courier when you receive the parcel)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning py-2 px-3 mb-3 d-none" id="codDisclaimer" style="font-size:0.85rem;">
+                        <strong>Heads up:</strong> with cash on delivery, payment is collected by the courier and
+                        BidByBits cannot mediate payment disputes. Only use this option with trusted sellers.
+                    </div>
+
                     <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size:0.85rem;">
                         <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
                         By confirming, you agree to purchase this item at the listed price. The seller will be notified and will arrange shipping.
                     </div>
                     <button type="submit" class="btn btn-success btn-lg w-100 fw-semibold">
-                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> Confirm &amp; Pay $@((item.BuyItNowPrice.Value + (item.FreeShipping ? 0 : item.ShippingCost)).ToString("F2"))
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> Confirm Purchase
                     </button>
                 </form>
 
@@ -87,5 +169,39 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var addressFields = document.getElementById('courierAddressFields');
+            var codDisclaimer = document.getElementById('codDisclaimer');
+            var cityInput = document.getElementById('shippingCity');
+            var addressInput = document.getElementById('shippingAddress');
+
+            function updateCourierFields() {
+                var pickup = document.getElementById('courierPickup').checked;
+                addressFields.classList.toggle('d-none', pickup);
+                // Address fields are only required for courier delivery
+                cityInput.required = !pickup;
+                addressInput.required = !pickup;
+            }
+
+            function updateCodDisclaimer() {
+                var cod = document.getElementById('payCod').checked;
+                codDisclaimer.classList.toggle('d-none', !cod);
+            }
+
+            document.querySelectorAll('input[name="CourierPreference"]').forEach(function (el) {
+                el.addEventListener('change', updateCourierFields);
+            });
+            document.querySelectorAll('input[name="PaymentMethod"]').forEach(function (el) {
+                el.addEventListener('change', updateCodDisclaimer);
+            });
+
+            updateCourierFields();
+            updateCodDisclaimer();
+        })();
+    </script>
+}
 
 @using BidByBits.Data.Models

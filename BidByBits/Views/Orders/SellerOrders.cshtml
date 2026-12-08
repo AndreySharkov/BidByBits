@@ -85,13 +85,16 @@
 
                     <!-- Actions -->
                     <div class="col-md-3 text-end">
-                        @if (order.Status == OrderStatus.Pending || order.Status == OrderStatus.Completed)
+                        @if (order.Status == OrderStatus.Pending)
                         {
                             <form asp-action="MarkShipped" asp-route-id="@order.Id" method="post" class="d-inline">
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-outline-primary btn-sm fw-semibold">
-                                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> Mark Shipped
-                                </button>
+                                <div class="input-group input-group-sm mb-1" style="max-width:230px;margin-left:auto;">
+                                    <input type="text" class="form-control" name="trackingNo" placeholder="Tracking # (optional)">
+                                    <button type="submit" class="btn btn-outline-primary fw-semibold" title="Mark as shipped">
+                                        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> Ship
+                                    </button>
+                                </div>
                             </form>
                         }
                         <a asp-action="Detail" asp-route-id="@order.Id" class="btn btn-outline-secondary btn-sm fw-semibold ms-1">Details</a>
