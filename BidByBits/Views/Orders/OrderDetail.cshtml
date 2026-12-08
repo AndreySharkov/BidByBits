@@ -62,6 +62,13 @@
                                     </td>
                                 </tr>
                                 <tr>
+                                    <td class="text-muted">Payment</td>
+                                    <td>
+                                        @if (order.Paid) { <span class="badge bg-success">Paid</span> }
+                                        else { <span class="badge bg-warning text-dark">Unpaid</span> }
+                                    </td>
+                                </tr>
+                                <tr>
                                     <td class="text-muted">Total Paid</td>
                                     <td class="fw-bold fs-5 text-primary">$@order.FinalPrice.ToString("F2")</td>
                                 </tr>
@@ -72,15 +79,38 @@
             </div>
 
             <!-- Actions -->
-            @if (order.Status == BidByBits.Data.Models.OrderStatus.Pending)
-            {
-                <form asp-controller="Orders" asp-action="Cancel" asp-route-id="@order.Id" method="post" onsubmit="return confirm('Are you sure you want to cancel this order?');">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-outline-danger fw-semibold px-4">
-                        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span> Cancel Order
-                    </button>
-                </form>
-            }
+            var currentUserIdStr = ViewContext.HttpContext.Session.GetString("UserId");
+            int.TryParse(currentUserIdStr, out var currentUserId);
+            var isBuyer = order.BuyerId == currentUserId;
+            var isSeller = order.SellerId == currentUserId;
+            var isFinal = order.Status == BidByBits.Data.Models.OrderStatus.Cancelled
+                || order.Status == BidByBits.Data.Models.OrderStatus.Refunded;
+            <div class="d-flex flex-wrap gap-2">
+                @if (order.Status == BidByBits.Data.Models.OrderStatus.Pending)
+                {
+                    <form asp-controller="Orders" asp-action="Cancel" asp-route-id="@order.Id" method="post" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-danger fw-semibold px-4">
+                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span> Cancel Order
+                        </button>
+                    </form>
+                }
+                @if (isSeller && !order.Paid && !isFinal)
+                {
+                    <form asp-controller="Orders" asp-action="MarkPaid" asp-route-id="@order.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success fw-semibold px-4">
+                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Mark as Paid
+                        </button>
+                    </form>
+                }
+                @if (isBuyer && !isFinal && (order.Status == BidByBits.Data.Models.OrderStatus.Delivered || order.Status == BidByBits.Data.Models.OrderStatus.Completed))
+                {
+                    <a asp-controller="Orders" asp-action="Refuse" asp-route-id="@order.Id" class="btn btn-outline-danger fw-semibold px-4">
+                        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span> Refuse Order
+                    </a>
+                }
+            </div>
         }
     </div>
 </div>

@@ -130,6 +130,8 @@ public class OrderService : IOrderService
                 ItemImageUrl = imgUrl,
                 FinalPrice = order.FinalPrice,
                 Status = order.Status,
+                BuyerId = order.BuyerId,
+                SellerId = order.SellerId,
                 Paid = order.Paid,
                 Shipped = order.Shipped,
                 TrackingNo = order.TrackingNo,
@@ -204,6 +206,9 @@ public class OrderService : IOrderService
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.SellerId == sellerId);
             if (order == null)
                 return (false, "Order not found.");
+
+            if (order.Status == OrderStatus.Cancelled || order.Status == OrderStatus.Refunded)
+                return (false, "Cannot mark a cancelled or refunded order as paid.");
 
             order.Paid = true;
             order.UpdatedAt = DateTime.UtcNow;

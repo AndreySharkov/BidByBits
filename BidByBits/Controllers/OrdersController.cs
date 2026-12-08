@@ -178,7 +178,7 @@ public class OrdersController : Controller
         return RedirectToAction("MyOrders");
     }
 
-    // POST: /orders/mark-paid/{id}
+    // POST: /Orders/MarkPaid/{id}
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkPaid(int id)
@@ -191,13 +191,14 @@ public class OrdersController : Controller
 
         if (!success)
             TempData["Error"] = error;
+        else
+            TempData["Success"] = "Order marked as paid.";
 
         return RedirectToAction("Detail", new { id });
     }
 
     // GET: /orders/refuse/{id}
     [HttpGet]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Refuse(int id)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
@@ -212,13 +213,19 @@ public class OrdersController : Controller
             return RedirectToAction("MyOrders");
         }
 
-        if (order.BuyerDisplayName != null && order.Status != BidByBits.Data.Models.OrderStatus.Delivered && order.Status != BidByBits.Data.Models.OrderStatus.Completed)
+        if (order.BuyerId != userId)
+        {
+            TempData["Error"] = "Only the buyer can refuse an order.";
+            return RedirectToAction("Detail", new { id });
+        }
+
+        if (order.Status != OrderStatus.Delivered && order.Status != OrderStatus.Completed)
         {
             TempData["Error"] = "Can only refuse delivered orders.";
             return RedirectToAction("Detail", new { id });
         }
 
-        ViewBag.OrderId = id;
+        ViewBag.Order = order;
         return View("RefuseOrder");
     }
 
@@ -234,6 +241,14 @@ public class OrdersController : Controller
         string? proofUrl = null;
         if (returnProof != null && returnProof.Length > 0)
         {
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+            var ext = Path.GetExtension(returnProof.FileName).ToLowerInvariant();
+            if (!allowedExtensions.Contains(ext))
+            {
+                TempData["Error"] = "Return proof must be an image (jpg, png, webp or gif).";
+                return RedirectToAction("Refuse", new { id });
+            }
+
             var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "returns");
             Directory.CreateDirectory(uploadsFolder);
             var fileName = $"{userId}_{id}_{Guid.NewGuid()}{Path.GetExtension(returnProof.FileName)}";

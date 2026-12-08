@@ -1,0 +1,42 @@
+@{
+    ViewData["Title"] = "Refuse Order - BidByBits";
+    var order = ViewBag.Order as BidByBits.Data.Models.Dtos.OrderDetailDto;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="fs-4 fw-bold mb-3">Refuse Order #@(order?.Id)</h2>
+                <p class="text-muted">
+                    You are refusing the order for <strong>@order?.ItemTitle</strong>.
+                    The item will be relisted and the order marked as refunded.
+                </p>
+
+                @if (order != null)
+                {
+                    <form asp-controller="Orders" asp-action="Refuse" asp-route-id="@order.Id" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="returnProof" class="form-label">Return proof (optional)</label>
+                            <input type="file" class="form-control" id="returnProof" name="returnProof"
+                                   accept="image/jpeg,image/png,image/webp,image/gif" />
+                            <div class="form-text">Attach a photo or receipt as evidence for the return, if available.</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger fw-semibold px-4"
+                                    onclick="return confirm('Are you sure you want to refuse this order?');">
+                                Refuse Order
+                            </button>
+                            <a asp-controller="Orders" asp-action="Detail" asp-route-id="@order.Id" class="btn btn-outline-secondary px-4">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

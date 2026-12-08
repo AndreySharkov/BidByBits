@@ -17,6 +17,8 @@ public class OrderSummaryDto
 
 public class OrderDetailDto : OrderSummaryDto
 {
+    public int BuyerId { get; set; }
+    public int SellerId { get; set; }
     public bool Paid { get; set; }
     public bool Shipped { get; set; }
     public string? TrackingNo { get; set; }
