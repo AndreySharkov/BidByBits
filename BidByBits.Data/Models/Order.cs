@@ -13,6 +13,15 @@ public class Order
     public string? TrackingNo { get; set; }
     public bool Refused { get; set; } = false;
     public string? ReturnProofUrl { get; set; }
+
+    // Shipping (chosen by buyer at checkout)
+    public string? ShippingName { get; set; }
+    public string? ShippingPhone { get; set; }
+    public string? ShippingCity { get; set; }
+    public string? ShippingAddress { get; set; }
+    public CourierPreference CourierPreference { get; set; } = CourierPreference.Econt;
+    public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Prepaid;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 

@@ -259,6 +259,9 @@ namespace BidByBits.Data.Migrations
                     b.Property<int>("BuyerId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("CourierPreference")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
@@ -269,6 +272,9 @@ namespace BidByBits.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("Paid")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PaymentMethod")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("Refused")
@@ -282,6 +288,18 @@ namespace BidByBits.Data.Migrations
 
                     b.Property<bool>("Shipped")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("ShippingAddress")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShippingCity")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShippingName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShippingPhone")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
@@ -371,6 +389,18 @@ namespace BidByBits.Data.Migrations
 
                     b.Property<int>("Role")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("ShippingAddress")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShippingCity")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShippingName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShippingPhone")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 

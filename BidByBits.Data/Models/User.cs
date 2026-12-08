@@ -11,6 +11,12 @@ public class User
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public bool IsActive { get; set; } = true;
 
+    // Saved default shipping address (pre-fills checkout)
+    public string? ShippingName { get; set; }
+    public string? ShippingPhone { get; set; }
+    public string? ShippingCity { get; set; }
+    public string? ShippingAddress { get; set; }
+
     // Navigation
     public ICollection<Item> OwnedItems { get; set; } = new List<Item>();
     public ICollection<Bid> Bids { get; set; } = new List<Bid>();

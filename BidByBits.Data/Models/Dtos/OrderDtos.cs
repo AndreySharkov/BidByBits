@@ -22,4 +22,22 @@ public class OrderDetailDto : OrderSummaryDto
     public bool Paid { get; set; }
     public bool Shipped { get; set; }
     public string? TrackingNo { get; set; }
+
+    // Shipping & payment (chosen by buyer at checkout)
+    public string? ShippingName { get; set; }
+    public string? ShippingPhone { get; set; }
+    public string? ShippingCity { get; set; }
+    public string? ShippingAddress { get; set; }
+    public CourierPreference CourierPreference { get; set; }
+    public PaymentMethod PaymentMethod { get; set; }
+}
+
+public class CheckoutRequestDto
+{
+    public string? ShippingName { get; set; }
+    public string? ShippingPhone { get; set; }
+    public string? ShippingCity { get; set; }
+    public string? ShippingAddress { get; set; }
+    public CourierPreference CourierPreference { get; set; } = CourierPreference.Econt;
+    public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Prepaid;
 }
