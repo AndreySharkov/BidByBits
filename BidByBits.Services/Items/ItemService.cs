@@ -86,7 +86,7 @@ public class ItemService : IItemService
             .Include(i => i.Owner)
             .Include(i => i.Category)
             .Include(i => i.Images)
-            .Include(i => i.Bids)
+            .Include(i => i.Bids).ThenInclude(b => b.User)
             .FirstAsync(i => i.Id == item.Id));
         return (true, null, detail);
     }
@@ -97,7 +97,7 @@ public class ItemService : IItemService
             .Include(i => i.Owner)
             .Include(i => i.Category)
             .Include(i => i.Images)
-            .Include(i => i.Bids)
+            .Include(i => i.Bids).ThenInclude(b => b.User)
             .FirstOrDefaultAsync(i => i.Id == itemId);
 
         if (item is null)
@@ -533,7 +533,7 @@ public class ItemService : IItemService
                 .Select(b => new BidHistoryDto
                 {
                     Id = b.Id,
-                    UserName = b.User.DisplayName,
+                    UserName = b.User?.DisplayName ?? "Unknown",
                     Amount = b.Amount,
                     PlacedAt = b.PlacedAt
                 })

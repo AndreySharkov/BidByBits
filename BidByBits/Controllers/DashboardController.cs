@@ -34,7 +34,8 @@ public class DashboardController : Controller
         ViewBag.PageSize = pageSize;
         ViewBag.TotalPages = (int)Math.Ceiling((data?.Count ?? 0) / (double)pageSize);
 
-        return View();
+        // SoldItems reuses the MyItems view (it just pre-filters to Sold)
+        return View("MyItems");
     }
 
     // GET: /dashboard/sold-items

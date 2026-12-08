@@ -98,15 +98,23 @@ public class UserProfileController : Controller
     public async Task<IActionResult> View(int id)
     {
         var user = await _db.Users
-            .Include(u => u.ReceivedRatings.OrderBy(r => r.CreatedAt).Take(10))
             .FirstOrDefaultAsync(u => u.Id == id && u.IsActive);
 
         if (user is null) return NotFound();
 
+        // Load recent ratings with rater names (separate query: SQLite can't
+        // translate Include(...).ThenInclude(...) over a filtered collection)
+        var ratings = await _db.Ratings
+            .Where(r => r.ToUserId == id)
+            .Include(r => r.FromUser)
+            .OrderByDescending(r => r.CreatedAt)
+            .Take(10)
+            .ToListAsync();
+
         // Get stats
         var totalListings = await _db.Items.CountAsync(i => i.OwnerId == id && i.Status != ItemStatus.Cancelled);
         var totalSold = await _db.Items.CountAsync(i => i.OwnerId == id && i.Status == ItemStatus.Sold);
-        var totalRatings = user.ReceivedRatings.Count;
+        var totalRatings = await _db.Ratings.CountAsync(r => r.ToUserId == id);
 
         var viewModel = new PublicProfileViewModel
         {
@@ -117,11 +125,11 @@ public class UserProfileController : Controller
             TotalListings = totalListings,
             TotalSold = totalSold,
             MemberSince = user.CreatedAt,
-            Ratings = user.ReceivedRatings.Select(r => new RatingSummaryDto
+            Ratings = ratings.Select(r => new RatingSummaryDto
             {
                 Score = r.Score,
                 Comment = r.Comment,
-                FromUser = r.FromUser.DisplayName,
+                FromUser = r.FromUser?.DisplayName ?? "Unknown",
                 CreatedAt = r.CreatedAt
             }).ToList()
         };
@@ -170,15 +178,18 @@ public class UserProfileController : Controller
             });
         }
 
-        // Recalculate average score for the rated user
+        // Save the rating first so the recalculation below sees it
+        await _db.SaveChangesAsync();
+
+        // Recalculate average score for the rated user (now includes the saved rating)
         var allRatings = await _db.Ratings.Where(r => r.ToUserId == userId).ToListAsync();
         var user = await _db.Users.FindAsync(userId);
         if (user != null && allRatings.Count > 0)
         {
             user.AverageScore = Math.Round((decimal)allRatings.Average(r => r.Score), 2);
+            await _db.SaveChangesAsync();
         }
 
-        await _db.SaveChangesAsync();
         TempData["Success"] = "Rating submitted!";
         return RedirectToAction("View", new { id = userId });
     }

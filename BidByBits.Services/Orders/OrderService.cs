@@ -245,7 +245,10 @@ public class OrderService : IOrderService
             // Restore item to Active status
             var item = await _context.Items.FirstOrDefaultAsync(i => i.Id == order.ItemId);
             if (item != null && item.Status == ItemStatus.Sold)
+            {
                 item.Status = ItemStatus.Active;
+                await _context.SaveChangesAsync();
+            }
 
             return (true, null);
         }
@@ -298,7 +301,10 @@ public class OrderService : IOrderService
             // Restore item to Active status
             var item = await _context.Items.FirstOrDefaultAsync(i => i.Id == order.ItemId);
             if (item != null && item.Status == ItemStatus.Sold)
+            {
                 item.Status = ItemStatus.Active;
+                await _context.SaveChangesAsync();
+            }
 
             return (true, null);
         }
