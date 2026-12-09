@@ -1,6 +1,7 @@
+@inject IHtmlLocalizer<SharedResource> Localizer
 @model BidByBits.Models.ViewModels.PlaceBidViewModel
 @{
-    ViewData["Title"] = "Place Bid - " + ViewBag.ItemTitle;
+    ViewData["Title"] = Localizer["PlaceBid_TitlePrefix"] + ViewBag.ItemTitle;
 }
 
 <div class="row justify-content-center">
@@ -8,30 +9,30 @@
         <!-- Item Summary -->
         <div class="card mb-4 border-0 shadow-sm">
             <div class="card-body p-4 text-center">
-                <p class="text-muted small text-uppercase fw-semibold mb-1" style="font-size:0.7rem;letter-spacing:0.05em;">Item</p>
+                <p class="text-muted small text-uppercase fw-semibold mb-1" style="font-size:0.7rem;letter-spacing:0.05em;">@Localizer["PlaceBid_Item"]</p>
                 <h3 class="fw-bold mb-3">@ViewBag.ItemTitle</h3>
                 <table class="table table-sm justify-content-center mb-0">
                     <tr>
-                        <th class="text-muted small" style="width:160px;">Current Highest Bid:</th>
+                        <th class="text-muted small" style="width:160px;">@Localizer["PlaceBid_CurrentHighestBid"]</th>
                         <td class="fw-bold text-primary fs-5">$@((ViewBag.CurrentHighestBid ?? 0m).ToString("F2"))</td>
                     </tr>
                     <tr>
-                        <th class="text-muted small">Minimum Bid:</th>
+                        <th class="text-muted small">@Localizer["PlaceBid_MinimumBid"]</th>
                         <td class="fw-bold">$@ViewBag.MinBid.ToString("F2")</td>
                     </tr>
                     @if (ViewBag.AuctionEnd != null)
                     {
                         var timeLeft = ((DateTime)ViewBag.AuctionEnd) - DateTime.UtcNow;
                         <tr>
-                            <th class="text-muted small">Auction Ends:</th>
+                            <th class="text-muted small">@Localizer["PlaceBid_AuctionEnds"]</th>
                             <td>
                                 @if (timeLeft.TotalSeconds > 0)
                                 {
-                                    <span class="fw-semibold">@($"{timeLeft.Days}d {timeLeft.Hours}h {timeLeft.Minutes}m {timeLeft.Seconds}s") remaining</span>
+                                    <span class="fw-semibold">@($"{timeLeft.Days}{Localizer["PlaceBid_DaysSuffix"].Value} {timeLeft.Hours}{Localizer["PlaceBid_HoursSuffix"].Value} {timeLeft.Minutes}{Localizer["PlaceBid_MinutesSuffix"].Value} {timeLeft.Seconds}{Localizer["PlaceBid_SecondsSuffix"].Value}") @Localizer["PlaceBid_Remaining"]</span>
                                 }
                                 else
                                 {
-                                    <span class="text-danger fw-semibold">Auction has ended</span>
+                                    <span class="text-danger fw-semibold">@Localizer["PlaceBid_AuctionEnded"]</span>
                                 }
                             </td>
                         </tr>
@@ -44,14 +45,14 @@
         <div class="card border-0 shadow-sm" style="border-radius:16px;">
             <div class="card-header text-center py-3" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:16px 16px 0 0;">
                 <h4 class="mb-0 fw-bold">
-                    <span class="icon icon-md" style="color:#fff;"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> Place Your Bid
+                    <span class="icon icon-md" style="color:#fff;"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> @Localizer["PlaceBid_PlaceYourBid"]
                 </h4>
             </div>
             <div class="card-body p-4 p-md-5">
                 <form asp-action="PlaceBid" asp-route-id="@Model.ItemId" method="post">
                     @Html.AntiForgeryToken()
                     <div class="mb-4">
-                        <label for="amount" class="form-label text-center d-block fw-semibold">Your Bid Amount ($)</label>
+                        <label for="amount" class="form-label text-center d-block fw-semibold">@Localizer["PlaceBid_YourBidAmount"]</label>
                         <input type="number" class="form-control form-control-lg text-center @(ViewData.ModelState.IsValid == false ? "is-invalid" : "")" 
                                id="amount" name="Amount" value="@Model.Amount" step="0.01" min="@ViewBag.MinBid">
                         @if (ViewData.ModelState.ContainsKey("Amount") && ViewData.ModelState["Amount"]?.Errors.Count > 0)
@@ -60,12 +61,12 @@
                         }
                     </div>
                     <button type="submit" class="btn btn-warning btn-lg w-100 fw-semibold py-2">
-                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> Place Bid
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> @Localizer["PlaceBid_PlaceBid"]
                     </button>
                 </form>
 
                 <a asp-controller="Items" asp-action="Detail" asp-route-id="@Model.ItemId" class="btn btn-outline-secondary w-100 mt-3 fw-semibold">
-                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> Back to Item
+                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> @Localizer["PlaceBid_BackToItem"]
                 </a>
             </div>
         </div>

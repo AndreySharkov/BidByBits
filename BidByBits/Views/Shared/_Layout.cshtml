@@ -1,5 +1,12 @@
+@using BidByBits.Resources
+@using System.Globalization
+@inject IHtmlLocalizer<SharedResource> Localizer
+@{
+    var currentCulture = CultureInfo.CurrentUICulture.Name;
+    var returnUrl = ViewContext.HttpContext.Request.Path + ViewContext.HttpContext.Request.QueryString;
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@currentCulture">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -28,10 +35,10 @@
                     <!-- Nav links -->
                     <ul class="navbar-nav me-3 flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">@Localizer["Nav_Home"]</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Browse" ? "active" : "")" asp-area="" asp-controller="Items" asp-action="Browse">Browse</a>
+                            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Browse" ? "active" : "")" asp-area="" asp-controller="Items" asp-action="Browse">@Localizer["Nav_Browse"]</a>
                         </li>
                         @{
                             var userIdStr = ViewContext.HttpContext.Session.GetString("UserId");
@@ -39,13 +46,13 @@
                         @if (!string.IsNullOrEmpty(userIdStr))
                         {
                             <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyItems" ? "active" : "")" asp-area="" asp-controller="Dashboard" asp-action="MyItems">My Items</a>
+                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyItems" ? "active" : "")" asp-area="" asp-controller="Dashboard" asp-action="MyItems">@Localizer["Nav_MyItems"]</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyOrders" ? "active" : "")" asp-area="" asp-controller="Orders" asp-action="MyOrders">My Orders</a>
+                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyOrders" ? "active" : "")" asp-area="" asp-controller="Orders" asp-action="MyOrders">@Localizer["Nav_MyOrders"]</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "SellerOrders" ? "active" : "")" asp-area="" asp-controller="Orders" asp-action="SellerOrders">Sales</a>
+                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "SellerOrders" ? "active" : "")" asp-area="" asp-controller="Orders" asp-action="SellerOrders">@Localizer["Nav_Sales"]</a>
                             </li>
                         }
                     </ul>
@@ -53,25 +60,34 @@
                     <!-- Search bar (desktop) -->
                     <form asp-controller="Items" asp-action="Browse" method="get" class="navbar-search d-none d-md-flex">
                         <span class="search-icon icon icon-lg"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-                        <input type="text" name="q" placeholder="Search items..." value="">
+                        <input type="text" name="q" placeholder="@Localizer["Search_Placeholder"]" value="">
                     </form>
+
+                    <!-- Language switcher -->
+                    <div class="lang-switcher d-flex align-items-center gap-1 me-2">
+                        <span class="text-muted small d-none d-lg-inline">@Localizer["Lang_Label"]:</span>
+                        <a class="btn btn-sm @(currentCulture.StartsWith("bg") ? "btn-primary" : "btn-outline-secondary")"
+                           asp-controller="Language" asp-action="Set" asp-route-culture="bg-BG" asp-route-returnUrl="@returnUrl">БГ</a>
+                        <a class="btn btn-sm @(currentCulture.StartsWith("en") ? "btn-primary" : "btn-outline-secondary")"
+                           asp-controller="Language" asp-action="Set" asp-route-culture="en-US" asp-route-returnUrl="@returnUrl">EN</a>
+                    </div>
 
                     <!-- Auth buttons -->
                     <div class="auth-buttons d-flex gap-2 align-items-center">
                         @if (!string.IsNullOrEmpty(userIdStr))
                         {
                             var displayName = ViewContext.HttpContext.Session.GetString("DisplayName") ?? "User";
-                            <span class="text-muted small d-none d-lg-inline">Hi, <strong>@displayName</strong></span>
-                            <a asp-controller="UserProfile" asp-action="Me" class="btn btn-sm btn-outline-primary">Profile</a>
+                            <span class="text-muted small d-none d-lg-inline">@Localizer["Nav_Hi"] <strong>@displayName</strong></span>
+                            <a asp-controller="UserProfile" asp-action="Me" class="btn btn-sm btn-outline-primary">@Localizer["Nav_Profile"]</a>
                             <form method="post" asp-controller="Auth" asp-action="Logout" class="d-inline">
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">@Localizer["Nav_Logout"]</button>
                             </form>
                         }
                         else
                         {
-                            <a asp-controller="Auth" asp-action="Login" class="btn btn-sm btn-outline-secondary">Log in</a>
-                            <a asp-controller="Auth" asp-action="Register" class="btn btn-sm btn-accent">Register</a>
+                            <a asp-controller="Auth" asp-action="Login" class="btn btn-sm btn-outline-secondary">@Localizer["Nav_Login"]</a>
+                            <a asp-controller="Auth" asp-action="Register" class="btn btn-sm btn-accent">@Localizer["Nav_Register"]</a>
                         }
                     </div>
                 </div>
@@ -103,11 +119,11 @@
     <!-- Footer -->
     <footer>
         <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span class="text-muted small">&copy; @(DateTime.UtcNow.Year) BidByBits — Buy, Sell & Bid</span>
+            <span class="text-muted small">&copy; @(DateTime.UtcNow.Year) BidByBits — @Localizer["Footer_Tagline"]</span>
             <div class="d-flex gap-3">
-                <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted small">Privacy Policy</a>
-                <a href="#" class="text-muted small">Terms</a>
-                <a href="#" class="text-muted small">Help</a>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted small">@Localizer["Footer_Privacy"]</a>
+                <a href="#" class="text-muted small">@Localizer["Footer_Terms"]</a>
+                <a href="#" class="text-muted small">@Localizer["Footer_Help"]</a>
             </div>
         </div>
     </footer>

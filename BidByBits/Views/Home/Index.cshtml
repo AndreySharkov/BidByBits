@@ -1,43 +1,44 @@
+@inject IHtmlLocalizer<SharedResource> Localizer
 @{
-    ViewData["Title"] = "BidByBits - Buy, Sell & Bid Online";
+    ViewData["Title"] = Localizer["Home_Title"];
 }
 
 <!-- Hero Section -->
 <div class="hero-section text-center mb-4 fade-in-up">
-    <h1 class="mb-2">Buy, Sell &amp; Bid Online</h1>
-    <p class="mb-4">Discover amazing deals or turn your treasures into cash</p>
+    <h1 class="mb-2">@Localizer["Home_HeroTitle"]</h1>
+    <p class="mb-4">@Localizer["Home_HeroSubtitle"]</p>
 
     <!-- Main Search Bar -->
     <form asp-controller="Items" asp-action="Browse" method="get" class="search-bar-main mx-auto" style="max-width:640px;">
-        <input type="text" class="search-input" name="q" placeholder="Search for anything..." value="">
+        <input type="text" class="search-input" name="q" placeholder="@Localizer["Home_SearchPlaceholder"]" value="">
         <select name="type" style="min-width:130px;border-left:1px solid var(--border);">
-            <option value="">All Types</option>
-            <option value="Auction">Auctions</option>
-            <option value="FixedPrice">Fixed Price</option>
+            <option value="">@Localizer["Home_AllTypes"]</option>
+            <option value="Auction">@Localizer["Home_Auctions"]</option>
+            <option value="FixedPrice">@Localizer["Home_FixedPrice"]</option>
         </select>
         <button type="submit" class="search-btn">
             <span class="icon icon-md"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-            Search
+            @Localizer["Home_Search"]
         </button>
     </form>
 </div>
 
 <!-- Category Pills -->
 <div class="category-pills mb-4 fade-in-up" style="animation-delay:0.05s;">
-    <a asp-controller="Items" asp-action="Browse" class="category-pill active">All</a>
-    <a asp-controller="Items" asp-action="Browse" asp-route-type="Auction" class="category-pill">Auctions</a>
-    <a asp-controller="Items" asp-action="Browse" asp-route-type="FixedPrice" class="category-pill">Fixed Price</a>
-    <a asp-controller="Items" asp-action="Browse" asp-route-condition="New" class="category-pill">New</a>
-    <a asp-controller="Items" asp-action="Browse" asp-route-condition="LikeNew" class="category-pill">Like New</a>
-    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Good" class="category-pill">Good</a>
-    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Fair" class="category-pill">Fair</a>
+    <a asp-controller="Items" asp-action="Browse" class="category-pill active">@Localizer["Home_All"]</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-type="Auction" class="category-pill">@Localizer["Home_Auctions"]</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-type="FixedPrice" class="category-pill">@Localizer["Home_FixedPrice"]</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="New" class="category-pill">@Localizer["Home_New"]</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="LikeNew" class="category-pill">@Localizer["Home_LikeNew"]</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Good" class="category-pill">@Localizer["Home_Good"]</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Fair" class="category-pill">@Localizer["Home_Fair"]</a>
 </div>
 
 <!-- Latest Listings -->
 <div class="mb-5 fade-in-up" style="animation-delay:0.1s;">
     <div class="page-heading">
-        Latest Listings
-        <a asp-controller="Items" asp-action="Browse" class="btn btn-sm btn-outline-primary">View All <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></a>
+        @Localizer["Home_LatestListings"]
+        <a asp-controller="Items" asp-action="Browse" class="btn btn-sm btn-outline-primary">@Localizer["Home_ViewAll"] <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></a>
     </div>
     @{ var items = ViewBag.LatestItems as System.Collections.Generic.IEnumerable<BidByBits.Data.Models.Dtos.ItemSummaryDto>; }
     @if (items != null && items.Any())
@@ -59,19 +60,19 @@
                                 </div>
                             }
                             <span class="item-badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "badge-auction" : "badge-fixed")">
-                                @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "Auction" : "Fixed")
+                                @(item.Type == BidByBits.Data.Models.ItemType.Auction ? Localizer["Home_AuctionBadge"].Value : Localizer["Home_FixedBadge"].Value)
                             </span>
                         </div>
                         <div class="item-body">
                             <div class="item-title">@item.Title</div>
-                            <div class="item-meta">@(item.CategoryName ?? "Uncategorized") · @(item.Condition.ToString())</div>
+                            <div class="item-meta">@(item.CategoryName ?? Localizer["Home_Uncategorized"].Value) · @(item.Condition.ToString())</div>
                             <div class="item-price">$@item.StartPrice.ToString("F2")</div>
                             @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.BidCount > 0)
                             {
                                 <div class="item-stats">
                                     <span class="stat">
                                         <span class="icon icon-sm"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-                                        @item.BidCount bid@(item.BidCount != 1 ? "s" : "")
+                                        @item.BidCount @(item.BidCount != 1 ? Localizer["Home_Bids"].Value : Localizer["Home_Bid"].Value)
                                     </span>
                                 </div>
                             }
@@ -83,15 +84,15 @@
                                     <div class="item-time-left">
                                         @if (timeLeft.TotalHours > 1)
                                         {
-                                            @( $"{timeLeft.Hours}h {timeLeft.Minutes}m left" )
+                                            @( $"{timeLeft.Hours}{Localizer["Home_HoursSuffix"].Value} {timeLeft.Minutes}{Localizer["Home_MinutesSuffix"].Value} {Localizer["Home_Left"].Value}" )
                                         }
                                         else if (timeLeft.TotalMinutes > 1)
                                         {
-                                            @( $"{timeLeft.Minutes}m left" )
+                                            @( $"{timeLeft.Minutes}{Localizer["Home_MinutesSuffix"].Value} {Localizer["Home_Left"].Value}" )
                                         }
                                         else
                                         {
-                                            <span class="pulse">@($"{timeLeft.Seconds}s left")</span>
+                                            <span class="pulse">@($"{timeLeft.Seconds}{Localizer["Home_SecondsSuffix"].Value} {Localizer["Home_Left"].Value}")</span>
                                         }
                                     </div>
                                 }
@@ -108,36 +109,36 @@
             <div class="empty-state-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
             </div>
-            <h3>No items listed yet</h3>
-            <p class="text-muted mb-3">Be the first to list something amazing!</p>
-            <a asp-controller="Auth" asp-action="Register" class="btn btn-accent">Start Selling</a>
+            <h3>@Localizer["Home_NoItemsYet"]</h3>
+            <p class="text-muted mb-3">@Localizer["Home_BeFirst"]</p>
+            <a asp-controller="Auth" asp-action="Register" class="btn btn-accent">@Localizer["Home_StartSelling"]</a>
         </div>
     }
 </div>
 
 <!-- How It Works -->
 <div class="how-it-works mb-5 fade-in-up" style="animation-delay:0.15s;">
-    <h2 class="text-center mb-4" style="font-size:1.35rem;font-weight:800;">How It Works</h2>
+    <h2 class="text-center mb-4" style="font-size:1.35rem;font-weight:800;">@Localizer["Home_HowItWorks"]</h2>
     <div class="row g-3">
         <div class="col-md-4">
             <div class="step-card">
                 <div class="step-icon">1</div>
-                <h5 class="fs-6 fw-bold mb-2">Browse &amp; Discover</h5>
-                <p class="text-muted small mb-0">Search thousands of unique items across all categories.</p>
+                <h5 class="fs-6 fw-bold mb-2">@Localizer["Home_BrowseDiscover"]</h5>
+                <p class="text-muted small mb-0">@Localizer["Home_BrowseDiscoverDesc"]</p>
             </div>
         </div>
         <div class="col-md-4">
             <div class="step-card">
                 <div class="step-icon">2</div>
-                <h5 class="fs-6 fw-bold mb-2">Bid or Buy Now</h5>
-                <p class="text-muted small mb-0">Place your bid on auctions or grab items at fixed price.</p>
+                <h5 class="fs-6 fw-bold mb-2">@Localizer["Home_BidOrBuy"]</h5>
+                <p class="text-muted small mb-0">@Localizer["Home_BidOrBuyDesc"]</p>
             </div>
         </div>
         <div class="col-md-4">
             <div class="step-card">
                 <div class="step-icon">3</div>
-                <h5 class="fs-6 fw-bold mb-2">Sell Your Items</h5>
-                <p class="text-muted small mb-0">List your items and reach buyers worldwide.</p>
+                <h5 class="fs-6 fw-bold mb-2">@Localizer["Home_SellYourItems"]</h5>
+                <p class="text-muted small mb-0">@Localizer["Home_SellYourItemsDesc"]</p>
             </div>
         </div>
     </div>

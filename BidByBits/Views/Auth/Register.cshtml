@@ -1,6 +1,7 @@
+@inject IHtmlLocalizer<SharedResource> Localizer
 @model BidByBits.Data.Models.Dtos.RegisterRequestDto
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = Localizer["Register_Title"];
 }
 
 <div class="auth-page-bg">
@@ -9,8 +10,8 @@
             <div class="col-md-6 col-lg-5">
                 <div class="card auth-card">
                     <div class="auth-header">
-                        <h2>Join BidByBits</h2>
-                        <p>Create your account and start buying & selling</p>
+                        <h2>@Localizer["Register_Join"]</h2>
+                        <p>@Localizer["Register_Subtitle"]</p>
                     </div>
                     <div class="card-body p-4">
                         @if (TempData["Error"] != null)
@@ -21,42 +22,42 @@
                         <form asp-action="Register" method="post">
                             @Html.AntiForgeryToken()
                             <div class="mb-3">
-                                <label class="form-label">I want to</label>
+                                <label class="form-label">@Localizer["Register_IWantTo"]</label>
                                 <div class="d-flex gap-3">
                                     <div class="form-check">
                                         <input class="form-check-input" type="radio" name="Role" id="roleBuyer" value="Buyer" checked />
-                                        <label class="form-check-label" for="roleBuyer">Buy items</label>
+                                        <label class="form-check-label" for="roleBuyer">@Localizer["Register_BuyItems"]</label>
                                     </div>
                                     <div class="form-check">
                                         <input class="form-check-input" type="radio" name="Role" id="roleSeller" value="Seller" />
-                                        <label class="form-check-label" for="roleSeller">Sell items</label>
+                                        <label class="form-check-label" for="roleSeller">@Localizer["Register_SellItems"]</label>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="DisplayName" class="form-label">Display Name</label>
-                                <input type="text" class="form-control form-control-lg" id="DisplayName" name="DisplayName" asp-for="DisplayName" maxlength="50" placeholder="Your display name" required />
+                                <label for="DisplayName" class="form-label">@Localizer["Register_DisplayName"]</label>
+                                <input type="text" class="form-control form-control-lg" id="DisplayName" name="DisplayName" asp-for="DisplayName" maxlength="50" placeholder="@Localizer["Register_DisplayNamePlaceholder"]" required />
                             </div>
 
                             <div class="mb-3">
-                                <label for="Email" class="form-label">Email</label>
+                                <label for="Email" class="form-label">@Localizer["Register_Email"]</label>
                                 <input type="email" class="form-control form-control-lg" id="Email" name="Email" asp-for="Email" placeholder="you@example.com" required />
                             </div>
 
                             <div class="mb-3">
-                                <label for="Password" class="form-label">Password</label>
-                                <input type="password" class="form-control form-control-lg" id="Password" name="Password" asp-for="Password" placeholder="Min 8 characters" required />
-                                <small class="text-muted">At least 8 characters</small>
+                                <label for="Password" class="form-label">@Localizer["Register_Password"]</label>
+                                <input type="password" class="form-control form-control-lg" id="Password" name="Password" asp-for="Password" placeholder="@Localizer["Register_MinCharsPlaceholder"]" required />
+                                <small class="text-muted">@Localizer["Register_AtLeast8"]</small>
                             </div>
 
-                            <button type="submit" class="btn btn-accent w-100 btn-lg fw-bold">Create Account</button>
+                            <button type="submit" class="btn btn-accent w-100 btn-lg fw-bold">@Localizer["Register_CreateAccount"]</button>
                         </form>
 
                         <hr class="my-4" />
 
                         <div class="text-center">
-                            <p class="text-muted small mb-0">Already have an account? <a asp-action="Login" class="fw-semibold">Log in</a></p>
+                            <p class="text-muted small mb-0">@Localizer["Register_HaveAccount"] <a asp-action="Login" class="fw-semibold">@Localizer["Register_LogIn"]</a></p>
                         </div>
                     </div>
                 </div>

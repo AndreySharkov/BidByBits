@@ -1,7 +1,8 @@
+@inject IHtmlLocalizer<SharedResource> Localizer
 @model BidByBits.Data.Models.Dtos.LoginRequestDto
 
 @{
-    ViewData["Title"] = "Log In";
+    ViewData["Title"] = Localizer["Login_Title"];
 }
 
 <div class="auth-page-bg">
@@ -10,34 +11,34 @@
             <div class="col-md-6 col-lg-5">
                 <div class="card auth-card">
                     <div class="auth-header">
-                        <h2>Welcome Back</h2>
-                        <p>Log in to your BidByBits account</p>
+                        <h2>@Localizer["Login_WelcomeBack"]</h2>
+                        <p>@Localizer["Login_Subtitle"]</p>
                     </div>
                     <div class="card-body p-4">
                         <form asp-action="Login" method="post">
                             @Html.AntiForgeryToken()
 
                             <div class="mb-3">
-                                <label for="Email" class="form-label">Email</label>
+                                <label for="Email" class="form-label">@Localizer["Login_Email"]</label>
                                 <input type="email" class="form-control form-control-lg" id="Email" name="Email" asp-for="Email" placeholder="you@example.com" required />
                             </div>
 
                             <div class="mb-3">
-                                <label for="Password" class="form-label">Password</label>
+                                <label for="Password" class="form-label">@Localizer["Login_Password"]</label>
                                 <input type="password" class="form-control form-control-lg" id="Password" name="Password" asp-for="Password" placeholder="••••••••" required />
                             </div>
 
-                            <button type="submit" class="btn btn-primary w-100 btn-lg fw-bold">Log In</button>
+                            <button type="submit" class="btn btn-primary w-100 btn-lg fw-bold">@Localizer["Login_LogIn"]</button>
 
                             <div class="text-center mt-3">
-                                <a asp-action="ForgotPassword" class="text-muted small">Forgot your password?</a>
+                                <a asp-action="ForgotPassword" class="text-muted small">@Localizer["Login_ForgotPassword"]</a>
                             </div>
                         </form>
 
                         <hr class="my-4" />
 
                         <div class="text-center">
-                            <p class="text-muted small mb-0">Don't have an account? <a asp-action="Register" class="fw-semibold">Register now</a></p>
+                            <p class="text-muted small mb-0">@Localizer["Login_NoAccount"] <a asp-action="Register" class="fw-semibold">@Localizer["Login_RegisterNow"]</a></p>
                         </div>
                     </div>
                 </div>

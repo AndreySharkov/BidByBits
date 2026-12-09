@@ -1,23 +1,24 @@
+@inject IHtmlLocalizer<SharedResource> Localizer
 @using BidByBits.Data.Models.Dtos
 @using BidByBits.Data.Models
 @{
-    ViewData["Title"] = "My Items - BidByBits";
+    ViewData["Title"] = Localizer["MyItems_PageTitle"];
     var itemsList = ViewBag.Items as System.Collections.Generic.IEnumerable<ItemSummaryDto> ?? new List<ItemSummaryDto>();
 }
 
 <div class="page-heading">
-    <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span> My Listings
+    <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span> @Localizer["MyItems_MyListings"]
     <a asp-controller="Items" asp-action="Create" class="btn btn-accent">
-        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> New Listing
+        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> @Localizer["MyItems_NewListing"]
     </a>
 </div>
 
 <!-- Status Filter Tabs -->
 <div class="d-flex gap-2 mb-4 flex-wrap">
-    <a class="category-pill @(ViewBag.StatusFilter == null ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems">All (@(ViewBag.TotalCount ?? 0))</a>
-    <a class="category-pill @(ViewBag.StatusFilter == "Active" ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Active">Active</a>
-    <a class="category-pill @(ViewBag.StatusFilter == "Sold" ? "active" : "")" asp-controller="Dashboard" asp-action="SoldItems">Sold</a>
-    <a class="category-pill @(ViewBag.StatusFilter == "Cancelled" ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Cancelled">Cancelled</a>
+    <a class="category-pill @(ViewBag.StatusFilter == null ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems">@Localizer["MyItems_All"] (@(ViewBag.TotalCount ?? 0))</a>
+    <a class="category-pill @(ViewBag.StatusFilter == "Active" ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Active">@Localizer["MyItems_Active"]</a>
+    <a class="category-pill @(ViewBag.StatusFilter == "Sold" ? "active" : "")" asp-controller="Dashboard" asp-action="SoldItems">@Localizer["MyItems_Sold"]</a>
+    <a class="category-pill @(ViewBag.StatusFilter == "Cancelled" ? "active" : "")" asp-controller="Dashboard" asp-action="MyItems" asp-route-status="Cancelled">@Localizer["MyItems_Cancelled"]</a>
 </div>
 
 @if (itemsList.Any())
@@ -28,12 +29,12 @@
                 <thead class="table-light">
                     <tr>
                         <th style="width:80px;"></th>
-                        <th>Title</th>
-                        <th>Type</th>
-                        <th>Price</th>
-                        <th>Status</th>
-                        <th>Bids</th>
-                        <th class="text-end" style="width:180px;">Actions</th>
+                        <th>@Localizer["MyItems_Title"]</th>
+                        <th>@Localizer["MyItems_Type"]</th>
+                        <th>@Localizer["MyItems_Price"]</th>
+                        <th>@Localizer["MyItems_Status"]</th>
+                        <th>@Localizer["MyItems_Bids"]</th>
+                        <th class="text-end" style="width:180px;">@Localizer["MyItems_Actions"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -58,7 +59,7 @@
                             </td>
                             <td>
                                 <span class="badge @(item.Type == ItemType.Auction ? "badge-auction" : "badge-fixed")">
-                                    @(item.Type == ItemType.Auction ? "Auction" : "Fixed")
+                                    @(item.Type == ItemType.Auction ? Localizer["MyItems_Auction"] : Localizer["MyItems_Fixed"])
                                 </span>
                             </td>
                             <td class="fw-bold">$@item.StartPrice.ToString("F2")</td>
@@ -77,28 +78,28 @@
                             <td><span class="fw-semibold">@item.BidCount</span></td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
-                                    <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-primary">View</a>
+                                    <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="btn btn-outline-primary">@Localizer["MyItems_View"]</a>
                                     @if (item.Status == ItemStatus.Active)
                                     {
-                                        <a asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary">Edit</a>
+                                        <a asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-secondary">@Localizer["MyItems_Edit"]</a>
                                         @if (item.Type == ItemType.Auction && item.AuctionEnd.HasValue && item.AuctionEnd.Value <= DateTime.UtcNow)
                                         {
                                             <form asp-controller="Dashboard" asp-action="MarkSold" method="post" class="d-inline">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@item.Id">
-                                                <button type="submit" class="btn btn-outline-success" onclick="return confirm('Mark this auction as sold?')">Mark Sold</button>
+                                                <button type="submit" class="btn btn-outline-success" onclick="return confirm('@Localizer["MyItems_MarkSoldConfirm"]')">@Localizer["MyItems_MarkSold"]</button>
                                             </form>
                                         }
                                         <form asp-controller="Dashboard" asp-action="CancelItem" method="post" class="d-inline">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.Id">
-                                            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Cancel this listing?')">Cancel</button>
+                                            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('@Localizer["MyItems_CancelConfirm"]')">@Localizer["MyItems_Cancel"]</button>
                                         </form>
                                     }
                                     <form asp-controller="Items" asp-action="Delete" method="post" class="d-inline">
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@item.Id">
-                                        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Delete this listing permanently? This cannot be undone.')">Delete</button>
+                                        <button type="submit" class="btn btn-outline-danger" onclick="return confirm('@Localizer["MyItems_DeleteConfirm"]')">@Localizer["MyItems_Delete"]</button>
                                     </form>
                                 </div>
                             </td>
@@ -112,7 +113,7 @@
     <!-- Pagination -->
     @if ((ViewBag.TotalPages ?? 0) > 1)
     {
-        <nav aria-label="Page navigation" class="mt-4">
+        <nav aria-label="@Localizer["MyItems_PageNavigation"]" class="mt-4">
             <ul class="pagination justify-content-center">
                 @{ var totalPages = ViewBag.TotalPages ?? 0; }
                 @for (int i = 1; i <= totalPages; i++)
@@ -131,8 +132,8 @@ else
         <div class="empty-state-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
         </div>
-        <h3>No listings yet</h3>
-        <p class="text-muted mb-3">Start selling by creating your first listing!</p>
-        <a asp-controller="Items" asp-action="Create" class="btn btn-accent btn-lg">Create Your First Listing</a>
+        <h3>@Localizer["MyItems_NoListings"]</h3>
+        <p class="text-muted mb-3">@Localizer["MyItems_NoListingsHint"]</p>
+        <a asp-controller="Items" asp-action="Create" class="btn btn-accent btn-lg">@Localizer["MyItems_CreateFirst"]</a>
     </div>
 }

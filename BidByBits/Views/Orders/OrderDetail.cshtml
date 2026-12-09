@@ -1,5 +1,6 @@
+@inject IHtmlLocalizer<SharedResource> Localizer
 @{
-    ViewData["Title"] = "Order Details - BidByBits";
+    ViewData["Title"] = Localizer["OrderDetail_PageTitle"];
     var order = ViewBag.Order as BidByBits.Data.Models.Dtos.OrderDetailDto;
     var sessionUserIdStr = ViewContext.HttpContext.Session.GetString("UserId");
     int.TryParse(sessionUserIdStr, out var sessionUserId);
@@ -10,9 +11,9 @@
     <div class="col-lg-8">
         <div class="d-flex align-items-center mb-4">
             <a asp-controller="Orders" asp-action="MyOrders" class="btn btn-outline-secondary btn-sm me-3">
-                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> Back
+                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> @Localizer["OrderDetail_Back"]
             </a>
-            <h2 class="mb-0 fs-4">Order #@(order?.Id)</h2>
+            <h2 class="mb-0 fs-4">@Localizer["OrderDetail_OrderNo"]@(order?.Id)</h2>
         </div>
 
         @if (order != null)
@@ -33,7 +34,7 @@
                         }
                         <div>
                             <h5 class="mb-1 fw-semibold">@order.ItemTitle</h5>
-                            <p class="text-muted small mb-0">Order placed @(order.CreatedAt.ToString("MMM dd, yyyy 'at' hh:mm tt"))</p>
+                            <p class="text-muted small mb-0">@Localizer["OrderDetail_OrderPlaced"] @(order.CreatedAt.ToString("MMM dd, yyyy 'at' hh:mm tt"))</p>
                         </div>
                     </div>
 
@@ -41,7 +42,7 @@
                     {
                         <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size:0.85rem;">
                             <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
-                            Tracking: <strong>@order.TrackingNo</strong>
+                            @Localizer["OrderDetail_Tracking"]: <strong>@order.TrackingNo</strong>
                         </div>
                     }
                 </div>
@@ -50,13 +51,13 @@
             <!-- Shipping Details -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header py-3 fw-semibold d-flex align-items-center gap-2">
-                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> Delivery
+                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> @Localizer["OrderDetail_Delivery"]
                 </div>
                 <div class="card-body p-4">
                     @if (order.CourierPreference == BidByBits.Data.Models.CourierPreference.Pickup)
                     {
-                        <p class="mb-0"><span class="badge bg-secondary">Personal pickup</span>
-                            <span class="text-muted small ms-2">The buyer will arrange pickup with you directly.</span></p>
+                        <p class="mb-0"><span class="badge bg-secondary">@Localizer["OrderDetail_PersonalPickup"]</span>
+                            <span class="text-muted small ms-2">@Localizer["OrderDetail_BuyerArrangesPickup"]</span></p>
                     }
                     else
                     {
@@ -64,23 +65,23 @@
                             <table class="table table-sm mb-2" id="shippingTable">
                                 <tbody>
                                     <tr>
-                                        <td class="text-muted" style="width:120px;">Courier</td>
+                                        <td class="text-muted" style="width:120px;">@Localizer["OrderDetail_Courier"]</td>
                                         <td class="fw-semibold">@order.CourierPreference</td>
                                     </tr>
                                     <tr>
-                                        <td class="text-muted">Recipient</td>
+                                        <td class="text-muted">@Localizer["OrderDetail_Recipient"]</td>
                                         <td>@(string.IsNullOrEmpty(order.ShippingName) ? order.BuyerDisplayName : order.ShippingName)</td>
                                     </tr>
                                     <tr>
-                                        <td class="text-muted">Phone</td>
+                                        <td class="text-muted">@Localizer["OrderDetail_Phone"]</td>
                                         <td class="fw-semibold">@order.ShippingPhone</td>
                                     </tr>
                                     <tr>
-                                        <td class="text-muted">City</td>
+                                        <td class="text-muted">@Localizer["OrderDetail_City"]</td>
                                         <td>@order.ShippingCity</td>
                                     </tr>
                                     <tr>
-                                        <td class="text-muted">Address</td>
+                                        <td class="text-muted">@Localizer["OrderDetail_Address"]</td>
                                         <td>@order.ShippingAddress</td>
                                     </tr>
                                 </tbody>
@@ -89,18 +90,17 @@
                         @if (isSellerView)
                         {
                             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyShipping()">
-                                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span> Copy address
+                                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span> @Localizer["OrderDetail_CopyAddress"]
                             </button>
                             <p class="text-muted small mt-2 mb-0">
-                                Take this to an @order.CourierPreference office, or book a pickup. The buyer will get an SMS
-                                from the courier to arrange delivery — a tracking number is optional.
+                                @Localizer["OrderDetail_TakeToOffice"] @order.CourierPreference @Localizer["OrderDetail_OfficeSuffix"]
                             </p>
                         }
                     }
                     @if (order.PaymentMethod == BidByBits.Data.Models.PaymentMethod.CashOnDelivery)
                     {
                         <div class="alert alert-warning py-2 px-3 mt-3 mb-0" style="font-size:0.85rem;">
-                            <strong>Cash on delivery:</strong> the courier collects @(order.FinalPrice.ToString("F2")) from the buyer on delivery.
+                            <strong>@Localizer["OrderDetail_Cod"]: </strong>@Localizer["OrderDetail_CourierCollects"] @(order.FinalPrice.ToString("F2")) @Localizer["OrderDetail_CollectsFromBuyer"]
                         </div>
                     }
                 </div>
@@ -108,38 +108,38 @@
 
             <!-- Price Summary -->
             <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header py-3 fw-semibold">Order Summary</div>
+                <div class="card-header py-3 fw-semibold">@Localizer["OrderDetail_OrderSummary"]</div>
                 <div class="card-body p-4">
                     <div class="table-responsive">
                         <table class="table table-sm">
                             <tbody>
                                 <tr>
-                                    <td class="text-muted">Order Status</td>
+                                    <td class="text-muted">@Localizer["OrderDetail_OrderStatus"]</td>
                                     <td>
-                                        @if (order.Status == BidByBits.Data.Models.OrderStatus.Pending) { <span class="badge bg-warning text-dark">Pending</span> }
-                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Shipped) { <span class="badge bg-info">Shipped</span> }
-                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Completed || order.Status == BidByBits.Data.Models.OrderStatus.Delivered) { <span class="badge bg-success">Completed</span> }
-                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Cancelled) { <span class="badge bg-secondary">Cancelled</span> }
-                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Refunded) { <span class="badge bg-danger">Refunded</span> }
+                                        @if (order.Status == BidByBits.Data.Models.OrderStatus.Pending) { <span class="badge bg-warning text-dark">@Localizer["OrderDetail_Pending"]</span> }
+                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Shipped) { <span class="badge bg-info">@Localizer["OrderDetail_Shipped"]</span> }
+                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Completed || order.Status == BidByBits.Data.Models.OrderStatus.Delivered) { <span class="badge bg-success">@Localizer["OrderDetail_Completed"]</span> }
+                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Cancelled) { <span class="badge bg-secondary">@Localizer["OrderDetail_Cancelled"]</span> }
+                                        else if (order.Status == BidByBits.Data.Models.OrderStatus.Refunded) { <span class="badge bg-danger">@Localizer["OrderDetail_Refunded"]</span> }
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Payment Method</td>
+                                    <td class="text-muted">@Localizer["OrderDetail_PaymentMethod"]</td>
                                     <td>
                                         @if (order.PaymentMethod == BidByBits.Data.Models.PaymentMethod.CashOnDelivery)
-                                        { <span class="badge bg-warning text-dark">Cash on delivery</span> }
-                                        else { <span>Prepaid</span> }
+                                        { <span class="badge bg-warning text-dark">@Localizer["OrderDetail_Cod"]</span> }
+                                        else { <span>@Localizer["OrderDetail_Prepaid"]</span> }
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Payment Status</td>
+                                    <td class="text-muted">@Localizer["OrderDetail_PaymentStatus"]</td>
                                     <td>
-                                        @if (order.Paid) { <span class="badge bg-success">Paid</span> }
-                                        else { <span class="badge bg-warning text-dark">Unpaid</span> }
+                                        @if (order.Paid) { <span class="badge bg-success">@Localizer["OrderDetail_Paid"]</span> }
+                                        else { <span class="badge bg-warning text-dark">@Localizer["OrderDetail_Unpaid"]</span> }
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="text-muted">Total</td>
+                                    <td class="text-muted">@Localizer["OrderDetail_Total"]</td>
                                     <td class="fw-bold fs-5 text-primary">$@order.FinalPrice.ToString("F2")</td>
                                 </tr>
                             </tbody>
@@ -158,10 +158,10 @@
             <div class="d-flex flex-wrap gap-2">
                 @if (order.Status == BidByBits.Data.Models.OrderStatus.Pending)
                 {
-                    <form asp-controller="Orders" asp-action="Cancel" asp-route-id="@order.Id" method="post" onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                    <form asp-controller="Orders" asp-action="Cancel" asp-route-id="@order.Id" method="post" onsubmit="return confirm('@Localizer["OrderDetail_ConfirmCancel"]');">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-outline-danger fw-semibold px-4">
-                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span> Cancel Order
+                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span> @Localizer["OrderDetail_CancelOrder"]
                         </button>
                     </form>
                 }
@@ -170,7 +170,7 @@
                     <form asp-controller="Orders" asp-action="MarkPaid" asp-route-id="@order.Id" method="post">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-success fw-semibold px-4">
-                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Mark as Paid
+                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> @Localizer["OrderDetail_MarkAsPaid"]
                         </button>
                     </form>
                 }
@@ -179,14 +179,14 @@
                     <form asp-controller="Orders" asp-action="MarkDelivered" asp-route-id="@order.Id" method="post">
                         @Html.AntiForgeryToken()
                         <button type="submit" class="btn btn-success fw-semibold px-4">
-                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> Confirm Delivery
+                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span> @Localizer["OrderDetail_ConfirmDelivery"]
                         </button>
                     </form>
                 }
                 @if (isBuyer && !isFinal && (order.Status == BidByBits.Data.Models.OrderStatus.Delivered || order.Status == BidByBits.Data.Models.OrderStatus.Completed))
                 {
                     <a asp-controller="Orders" asp-action="Refuse" asp-route-id="@order.Id" class="btn btn-outline-danger fw-semibold px-4">
-                        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span> Refuse Order
+                        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span> @Localizer["OrderDetail_RefuseOrder"]
                     </a>
                 }
             </div>
@@ -204,7 +204,7 @@
                 if (cells.length === 2) lines.push(cells[1].textContent.trim());
             });
             navigator.clipboard.writeText(lines.join('\n')).then(function () {
-                alert('Shipping details copied to clipboard.');
+                alert('@Localizer["OrderDetail_Copied"]');
             });
         }
     </script>
