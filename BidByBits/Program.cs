@@ -1,5 +1,6 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
+using BidByBits.Localization;
 using BidByBits.Middleware;
 using BidByBits.Models;
 using BidByBits.Services.Auth;
@@ -7,15 +8,43 @@ using BidByBits.Services.Bids;
 using BidByBits.Services.Items;
 using BidByBits.Services.Orders;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using System.Globalization;
 
 var options = new WebApplicationOptions { WebRootPath = "wwwroot" };
 var builder = WebApplication.CreateBuilder(options);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews().AddViewLocalization();
+
+// Localization: Bulgarian is the default UI language, English is the alternative.
+// Only the UI culture (display language) is localized. The data/working culture
+// is kept invariant so decimal parsing, model binding and JSON stay culture-safe
+// (bg-BG uses "," as the decimal separator, which would otherwise break numeric
+// form inputs like "49.99").
+builder.Services.AddLocalization();
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var uiCultures = new[] { "bg-BG", "en-US" };
+    // Default: Bulgarian UI, invariant data culture.
+    options.DefaultRequestCulture = new RequestCulture(
+        culture: CultureInfo.InvariantCulture.Name,
+        uiCulture: "bg-BG");
+    // Data cultures: invariant only, so number/date parsing never depends on UI language.
+    options.SupportedCultures = new List<CultureInfo> { CultureInfo.InvariantCulture };
+    // UI cultures: the languages the user can switch between.
+    options.SupportedUICultures = uiCultures.Select(c => new CultureInfo(c)).ToList();
+    // Only the user's explicit cookie choice overrides the Bulgarian default.
+    // (No Accept-Language fallback: a Bulgarian marketplace should not flip to
+    // English just because the visitor's device happens to be in English.)
+    options.RequestCultureProviders = new IRequestCultureProvider[]
+    {
+        new CultureCookieProvider()
+    };
+});
 
 // Enable session for MVC auth
 builder.Services.AddDistributedMemoryCache();
@@ -95,6 +124,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseRequestLocalization();
 app.UseHttpsRedirection();
 app.UseCors("AllowAll");
 app.UseSession();

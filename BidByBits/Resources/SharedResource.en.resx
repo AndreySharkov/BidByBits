@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Nav_Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Nav_Browse" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="Nav_MyItems" xml:space="preserve">
+    <value>My Items</value>
+  </data>
+  <data name="Nav_MyOrders" xml:space="preserve">
+    <value>My Orders</value>
+  </data>
+  <data name="Nav_Sales" xml:space="preserve">
+    <value>Sales</value>
+  </data>
+  <data name="Nav_Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Nav_Login" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Nav_Register" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="Nav_Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="Lang_Label" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Search items...</value>
+  </data>
+  <data name="Nav_Hi" xml:space="preserve">
+    <value>Hi,</value>
+  </data>
+  <data name="Footer_Tagline" xml:space="preserve">
+    <value>Buy, Sell &amp; Bid</value>
+  </data>
+  <data name="Footer_Privacy" xml:space="preserve">
+    <value>Privacy Policy</value>
+  </data>
+  <data name="Footer_Terms" xml:space="preserve">
+    <value>Terms</value>
+  </data>
+  <data name="Footer_Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+    <data name="Login_Title" xml:space="preserve"><value>Log In</value></data>
+    <data name="Login_WelcomeBack" xml:space="preserve"><value>Welcome Back</value></data>
+    <data name="Login_Subtitle" xml:space="preserve"><value>Log in to your BidByBits account</value></data>
+    <data name="Login_Email" xml:space="preserve"><value>Email</value></data>
+    <data name="Login_Password" xml:space="preserve"><value>Password</value></data>
+    <data name="Login_LogIn" xml:space="preserve"><value>Log In</value></data>
+    <data name="Login_ForgotPassword" xml:space="preserve"><value>Forgot your password?</value></data>
+    <data name="Login_NoAccount" xml:space="preserve"><value>Don't have an account?</value></data>
+    <data name="Login_RegisterNow" xml:space="preserve"><value>Register now</value></data>
+    <data name="Register_Title" xml:space="preserve"><value>Register</value></data>
+    <data name="Register_Join" xml:space="preserve"><value>Join BidByBits</value></data>
+    <data name="Register_Subtitle" xml:space="preserve"><value>Create your account and start buying &amp; selling</value></data>
+    <data name="Register_IWantTo" xml:space="preserve"><value>I want to</value></data>
+    <data name="Register_BuyItems" xml:space="preserve"><value>Buy items</value></data>
+    <data name="Register_SellItems" xml:space="preserve"><value>Sell items</value></data>
+    <data name="Register_DisplayName" xml:space="preserve"><value>Display Name</value></data>
+    <data name="Register_DisplayNamePlaceholder" xml:space="preserve"><value>Your display name</value></data>
+    <data name="Register_Email" xml:space="preserve"><value>Email</value></data>
+    <data name="Register_Password" xml:space="preserve"><value>Password</value></data>
+    <data name="Register_MinCharsPlaceholder" xml:space="preserve"><value>Min 8 characters</value></data>
+    <data name="Register_AtLeast8" xml:space="preserve"><value>At least 8 characters</value></data>
+    <data name="Register_CreateAccount" xml:space="preserve"><value>Create Account</value></data>
+    <data name="Register_HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
+    <data name="Register_LogIn" xml:space="preserve"><value>Log in</value></data>
+    <data name="Forgot_Title" xml:space="preserve"><value>Forgot Password - BidByBits</value></data>
+    <data name="Forgot_Heading" xml:space="preserve"><value>Forgot your password?</value></data>
+    <data name="Forgot_Message" xml:space="preserve"><value>Password reset by email isn't available yet. Please contact support and we'll help you regain access to your account.</value></data>
+    <data name="Forgot_BackToLogin" xml:space="preserve"><value>Back to Log In</value></data>
+    <data name="Home_Title" xml:space="preserve"><value>BidByBits - Buy, Sell &amp; Bid Online</value></data>
+    <data name="Home_HeroTitle" xml:space="preserve"><value>Buy, Sell &amp; Bid Online</value></data>
+    <data name="Home_HeroSubtitle" xml:space="preserve"><value>Discover amazing deals or turn your treasures into cash</value></data>
+    <data name="Home_SearchPlaceholder" xml:space="preserve"><value>Search for anything...</value></data>
+    <data name="Home_AllTypes" xml:space="preserve"><value>All Types</value></data>
+    <data name="Home_Auctions" xml:space="preserve"><value>Auctions</value></data>
+    <data name="Home_FixedPrice" xml:space="preserve"><value>Fixed Price</value></data>
+    <data name="Home_Search" xml:space="preserve"><value>Search</value></data>
+    <data name="Home_All" xml:space="preserve"><value>All</value></data>
+    <data name="Home_New" xml:space="preserve"><value>New</value></data>
+    <data name="Home_LikeNew" xml:space="preserve"><value>Like New</value></data>
+    <data name="Home_Good" xml:space="preserve"><value>Good</value></data>
+    <data name="Home_Fair" xml:space="preserve"><value>Fair</value></data>
+    <data name="Home_LatestListings" xml:space="preserve"><value>Latest Listings</value></data>
+    <data name="Home_ViewAll" xml:space="preserve"><value>View All</value></data>
+    <data name="Home_AuctionBadge" xml:space="preserve"><value>Auction</value></data>
+    <data name="Home_FixedBadge" xml:space="preserve"><value>Fixed</value></data>
+    <data name="Home_Uncategorized" xml:space="preserve"><value>Uncategorized</value></data>
+    <data name="Home_Bid" xml:space="preserve"><value>bid</value></data>
+    <data name="Home_Bids" xml:space="preserve"><value>bids</value></data>
+    <data name="Home_HoursSuffix" xml:space="preserve"><value>h</value></data>
+    <data name="Home_MinutesSuffix" xml:space="preserve"><value>m</value></data>
+    <data name="Home_SecondsSuffix" xml:space="preserve"><value>s</value></data>
+    <data name="Home_Left" xml:space="preserve"><value>left</value></data>
+    <data name="Home_NoItemsYet" xml:space="preserve"><value>No items listed yet</value></data>
+    <data name="Home_BeFirst" xml:space="preserve"><value>Be the first to list something amazing!</value></data>
+    <data name="Home_StartSelling" xml:space="preserve"><value>Start Selling</value></data>
+    <data name="Home_HowItWorks" xml:space="preserve"><value>How It Works</value></data>
+    <data name="Home_BrowseDiscover" xml:space="preserve"><value>Browse &amp; Discover</value></data>
+    <data name="Home_BrowseDiscoverDesc" xml:space="preserve"><value>Search thousands of unique items across all categories.</value></data>
+    <data name="Home_BidOrBuy" xml:space="preserve"><value>Bid or Buy Now</value></data>
+    <data name="Home_BidOrBuyDesc" xml:space="preserve"><value>Place your bid on auctions or grab items at fixed price.</value></data>
+    <data name="Home_SellYourItems" xml:space="preserve"><value>Sell Your Items</value></data>
+    <data name="Home_SellYourItemsDesc" xml:space="preserve"><value>List your items and reach buyers worldwide.</value></data>
+    <data name="Privacy_Title" xml:space="preserve"><value>Privacy Policy</value></data>
+    <data name="Privacy_Policy" xml:space="preserve"><value>Privacy Policy</value></data>
+    <data name="Privacy_LastUpdated" xml:space="preserve"><value>Last updated:</value></data>
+    <data name="Privacy_Section1" xml:space="preserve"><value>1. Information We Collect</value></data>
+    <data name="Privacy_Section1Text" xml:space="preserve"><value>We collect information you provide directly, such as your name, email address, and listing details when you create an account or list an item on BidByBits.</value></data>
+    <data name="Privacy_Section2" xml:space="preserve"><value>2. How We Use Your Information</value></data>
+    <data name="Privacy_Section2Text" xml:space="preserve"><value>We use the information to operate, maintain, and improve our services. This includes displaying your listings, processing bids, and communicating with you about your account.</value></data>
+    <data name="Privacy_Section3" xml:space="preserve"><value>3. Information Sharing</value></data>
+    <data name="Privacy_Section3Text" xml:space="preserve"><value>We do not sell your personal information. Your display name and items may be visible to other users of the platform as necessary for the marketplace to function.</value></data>
+    <data name="Privacy_Section4" xml:space="preserve"><value>4. Data Security</value></data>
+    <data name="Privacy_Section4Text" xml:space="preserve"><value>We implement reasonable security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction.</value></data>
+    <data name="Privacy_Section5" xml:space="preserve"><value>5. Your Rights</value></data>
+    <data name="Privacy_Section5Text" xml:space="preserve"><value>You may request access to, correction of, or deletion of your personal data at any time by contacting us.</value></data>
+    <data name="Privacy_Section6" xml:space="preserve"><value>6. Contact</value></data>
+    <data name="Privacy_Section6Text" xml:space="preserve"><value>If you have questions about this Privacy Policy, please contact us through the platform.</value></data>
+    <data name="Privacy_BackToHome" xml:space="preserve"><value>Back to Home</value></data>
+    <data name="Error_Title" xml:space="preserve"><value>Error</value></data>
+    <data name="Error_SomethingWrong" xml:space="preserve"><value>Something went wrong</value></data>
+    <data name="Error_Occurred" xml:space="preserve"><value>An error occurred while processing your request.</value></data>
+    <data name="Error_RequestId" xml:space="preserve"><value>Request ID:</value></data>
+    <data name="Error_DevMode" xml:space="preserve"><value>Development Mode</value></data>
+    <data name="Error_DevModeMessage" xml:space="preserve"><value>The Development environment is enabled. Detailed error information is shown here. For production, set</value></data>
+    <data name="Error_DevModeTo" xml:space="preserve"><value>to</value></data>
+    <data name="Error_BackToHome" xml:space="preserve"><value>Back to Home</value></data>
+    <data name="PlaceBid_TitlePrefix" xml:space="preserve"><value>Place Bid - </value></data>
+    <data name="PlaceBid_Item" xml:space="preserve"><value>Item</value></data>
+    <data name="PlaceBid_CurrentHighestBid" xml:space="preserve"><value>Current Highest Bid:</value></data>
+    <data name="PlaceBid_MinimumBid" xml:space="preserve"><value>Minimum Bid:</value></data>
+    <data name="PlaceBid_AuctionEnds" xml:space="preserve"><value>Auction Ends:</value></data>
+    <data name="PlaceBid_DaysSuffix" xml:space="preserve"><value>d</value></data>
+    <data name="PlaceBid_HoursSuffix" xml:space="preserve"><value>h</value></data>
+    <data name="PlaceBid_MinutesSuffix" xml:space="preserve"><value>m</value></data>
+    <data name="PlaceBid_SecondsSuffix" xml:space="preserve"><value>s</value></data>
+    <data name="PlaceBid_Remaining" xml:space="preserve"><value>remaining</value></data>
+    <data name="PlaceBid_AuctionEnded" xml:space="preserve"><value>Auction has ended</value></data>
+    <data name="PlaceBid_PlaceYourBid" xml:space="preserve"><value>Place Your Bid</value></data>
+    <data name="PlaceBid_YourBidAmount" xml:space="preserve"><value>Your Bid Amount ($)</value></data>
+    <data name="PlaceBid_PlaceBid" xml:space="preserve"><value>Place Bid</value></data>
+    <data name="PlaceBid_BackToItem" xml:space="preserve"><value>Back to Item</value></data>
+    <data name="Browse_Title" xml:space="preserve"><value>Browse Items - BidByBits</value></data>
+    <data name="Browse_Heading" xml:space="preserve"><value>Browse Items</value></data>
+    <data name="Browse_Results" xml:space="preserve"><value>results</value></data>
+    <data name="Browse_Filters" xml:space="preserve"><value>Filters</value></data>
+    <data name="Browse_Search" xml:space="preserve"><value>Search</value></data>
+    <data name="Browse_Keywords" xml:space="preserve"><value>Keywords...</value></data>
+    <data name="Browse_Type" xml:space="preserve"><value>Type</value></data>
+    <data name="Browse_All" xml:space="preserve"><value>All</value></data>
+    <data name="Browse_Auction" xml:space="preserve"><value>Auction</value></data>
+    <data name="Browse_FixedPrice" xml:space="preserve"><value>Fixed Price</value></data>
+    <data name="Browse_Condition" xml:space="preserve"><value>Condition</value></data>
+    <data name="Browse_Any" xml:space="preserve"><value>Any</value></data>
+    <data name="Browse_New" xml:space="preserve"><value>New</value></data>
+    <data name="Browse_LikeNew" xml:space="preserve"><value>Like New</value></data>
+    <data name="Browse_Good" xml:space="preserve"><value>Good</value></data>
+    <data name="Browse_Fair" xml:space="preserve"><value>Fair</value></data>
+    <data name="Browse_Category" xml:space="preserve"><value>Category</value></data>
+    <data name="Browse_AllCategories" xml:space="preserve"><value>All Categories</value></data>
+    <data name="Browse_PriceRange" xml:space="preserve"><value>Price Range</value></data>
+    <data name="Browse_Min" xml:space="preserve"><value>Min</value></data>
+    <data name="Browse_Max" xml:space="preserve"><value>Max</value></data>
+    <data name="Browse_BestOfferOnly" xml:space="preserve"><value>Best Offer only</value></data>
+    <data name="Browse_SortBy" xml:space="preserve"><value>Sort By</value></data>
+    <data name="Browse_NewestFirst" xml:space="preserve"><value>Newest First</value></data>
+    <data name="Browse_EndingSoon" xml:space="preserve"><value>Ending Soon</value></data>
+    <data name="Browse_PriceLowHigh" xml:space="preserve"><value>Price: Low to High</value></data>
+    <data name="Browse_PriceHighLow" xml:space="preserve"><value>Price: High to Low</value></data>
+    <data name="Browse_ApplyFilters" xml:space="preserve"><value>Apply Filters</value></data>
+    <data name="Browse_ClearAll" xml:space="preserve"><value>Clear All</value></data>
+    <data name="Browse_Fixed" xml:space="preserve"><value>Fixed</value></data>
+    <data name="Browse_Uncategorized" xml:space="preserve"><value>Uncategorized</value></data>
+    <data name="Browse_Bid" xml:space="preserve"><value>bid</value></data>
+    <data name="Browse_Bids" xml:space="preserve"><value>bids</value></data>
+    <data name="Browse_TimeLeftHours" xml:space="preserve"><value>{0}h {1}m left</value></data>
+    <data name="Browse_TimeLeftMinutes" xml:space="preserve"><value>{0}m left</value></data>
+    <data name="Browse_TimeLeftSeconds" xml:space="preserve"><value>{0}s left</value></data>
+    <data name="Browse_Ended" xml:space="preserve"><value>Ended</value></data>
+    <data name="Browse_PageNav" xml:space="preserve"><value>Page navigation</value></data>
+    <data name="Browse_Prev" xml:space="preserve"><value>Prev</value></data>
+    <data name="Browse_Next" xml:space="preserve"><value>Next</value></data>
+    <data name="Browse_NoItemsFound" xml:space="preserve"><value>No items found</value></data>
+    <data name="Browse_AdjustFilters" xml:space="preserve"><value>Try adjusting your filters or search terms</value></data>
+    <data name="Browse_ClearFilters" xml:space="preserve"><value>Clear Filters</value></data>
+    <data name="Detail_Browse" xml:space="preserve"><value>Browse</value></data>
+    <data name="Detail_BreadcrumbNav" xml:space="preserve"><value>Breadcrumb</value></data>
+    <data name="Detail_Seller" xml:space="preserve"><value>Seller:</value></data>
+    <data name="Detail_Condition" xml:space="preserve"><value>Condition:</value></data>
+    <data name="Detail_CurrentHighestBid" xml:space="preserve"><value>Current Highest Bid</value></data>
+    <data name="Detail_Bid" xml:space="preserve"><value>bid</value></data>
+    <data name="Detail_Bids" xml:space="preserve"><value>bids</value></data>
+    <data name="Detail_Placed" xml:space="preserve"><value>placed</value></data>
+    <data name="Detail_ReserveMet" xml:space="preserve"><value>Reserve Met</value></data>
+    <data name="Detail_Hrs" xml:space="preserve"><value>Hrs</value></data>
+    <data name="Detail_Min" xml:space="preserve"><value>Min</value></data>
+    <data name="Detail_Sec" xml:space="preserve"><value>Sec</value></data>
+    <data name="Detail_AuctionEnded" xml:space="preserve"><value>This auction has ended.</value></data>
+    <data name="Detail_YourBid" xml:space="preserve"><value>Your bid</value></data>
+    <data name="Detail_PlaceBid" xml:space="preserve"><value>Place Bid</value></data>
+    <data name="Detail_BuyNow" xml:space="preserve"><value>Buy Now</value></data>
+    <data name="Detail_FixedPrice" xml:space="preserve"><value>Fixed Price</value></data>
+    <data name="Detail_OrBuyItNow" xml:space="preserve"><value>or Buy It Now for</value></data>
+    <data name="Detail_Shipping" xml:space="preserve"><value>Shipping</value></data>
+    <data name="Detail_FreeShipping" xml:space="preserve"><value>Free shipping</value></data>
+    <data name="Detail_ShippingCost" xml:space="preserve"><value>${0} shipping</value></data>
+    <data name="Detail_Returns" xml:space="preserve"><value>Returns</value></data>
+    <data name="Detail_DayReturns" xml:space="preserve"><value>{0}-day returns</value></data>
+    <data name="Detail_NoReturns" xml:space="preserve"><value>No returns</value></data>
+    <data name="Detail_Category" xml:space="preserve"><value>Category</value></data>
+    <data name="Detail_BestOfferAccepted" xml:space="preserve"><value>Best offer accepted!</value></data>
+    <data name="Detail_Login" xml:space="preserve"><value>Log in</value></data>
+    <data name="Detail_ToMakeOffer" xml:space="preserve"><value>to make an offer.</value></data>
+    <data name="Detail_EditItem" xml:space="preserve"><value>Edit Item</value></data>
+    <data name="Detail_CancelConfirm" xml:space="preserve"><value>Cancel this listing?</value></data>
+    <data name="Detail_Cancel" xml:space="preserve"><value>Cancel</value></data>
+    <data name="Detail_LoginToBid" xml:space="preserve"><value>Log in to bid</value></data>
+    <data name="Detail_SellerCannotBid" xml:space="preserve"><value>You are the seller and cannot bid on your own item.</value></data>
+    <data name="Detail_Description" xml:space="preserve"><value>Description</value></data>
+    <data name="Detail_BidHistory" xml:space="preserve"><value>Bid History</value></data>
+    <data name="Detail_Bidder" xml:space="preserve"><value>Bidder</value></data>
+    <data name="Detail_Amount" xml:space="preserve"><value>Amount</value></data>
+    <data name="Detail_Time" xml:space="preserve"><value>Time</value></data>
+    <data name="Detail_NoBidsYet" xml:space="preserve"><value>No bids yet. Be the first!</value></data>
+    <data name="Detail_CurrentBid" xml:space="preserve"><value>Current Bid</value></data>
+    <data name="Detail_BidAction" xml:space="preserve"><value>Bid</value></data>
+    <data name="Detail_PlaceYourBid" xml:space="preserve"><value>Place Your Bid</value></data>
+    <data name="Detail_YourBidAmount" xml:space="preserve"><value>Your Bid ($)</value></data>
+    <data name="Detail_MinimumBid" xml:space="preserve"><value>Minimum bid:</value></data>
+    <data name="Create_Title" xml:space="preserve"><value>Create New Item</value></data>
+    <data name="Create_Heading" xml:space="preserve"><value>Create New Listing</value></data>
+    <data name="Create_ListingDetails" xml:space="preserve"><value>Listing Details</value></data>
+    <data name="Create_TitleLabel" xml:space="preserve"><value>Title</value></data>
+    <data name="Create_TitlePlaceholder" xml:space="preserve"><value>e.g. Vintage Camera Lens — Canon FD 50mm f/1.4</value></data>
+    <data name="Create_TitleHint" xml:space="preserve"><value>Max 80 characters — be specific!</value></data>
+    <data name="Create_CategoryLabel" xml:space="preserve"><value>Category</value></data>
+    <data name="Create_CategoryPlaceholder" xml:space="preserve"><value>Type to search categories...</value></data>
+    <data name="Create_CategoryHint" xml:space="preserve"><value>Type to search, then select from the dropdown</value></data>
+    <data name="Create_ConditionLabel" xml:space="preserve"><value>Condition</value></data>
+    <data name="Create_ConditionSelect" xml:space="preserve"><value>Select condition...</value></data>
+    <data name="Create_ConditionOther" xml:space="preserve"><value>Other</value></data>
+    <data name="Create_ConditionNew" xml:space="preserve"><value>New</value></data>
+    <data name="Create_ConditionUsed" xml:space="preserve"><value>Used</value></data>
+    <data name="Create_ConditionRefurbished" xml:space="preserve"><value>Refurbished</value></data>
+    <data name="Create_DescriptionLabel" xml:space="preserve"><value>Description</value></data>
+    <data name="Create_DescriptionPlaceholder" xml:space="preserve"><value>Describe your item in detail — condition, features, any flaws...</value></data>
+    <data name="Create_DescriptionHint" xml:space="preserve"><value>The more detail, the better your chances of selling!</value></data>
+    <data name="Create_Photos" xml:space="preserve"><value>Photos</value></data>
+    <data name="Create_PhotosHint" xml:space="preserve"><value>Max 5MB per image. JPG, PNG, WebP, GIF accepted. Up to 5 photos.</value></data>
+    <data name="Create_Pricing" xml:space="preserve"><value>Pricing</value></data>
+    <data name="Create_ListingType" xml:space="preserve"><value>Listing Type</value></data>
+    <data name="Create_Auction" xml:space="preserve"><value>Auction</value></data>
+    <data name="Create_DefaultFixedPrice" xml:space="preserve"><value>(Default: Fixed Price)</value></data>
+    <data name="Create_StartPrice" xml:space="preserve"><value>Starting Price ($)</value></data>
+    <data name="Create_EnableBuyItNow" xml:space="preserve"><value>Enable Buy It Now</value></data>
+    <data name="Create_BuyItNowPrice" xml:space="preserve"><value>Buy It Now Price ($)</value></data>
+    <data name="Create_BuyItNowHint" xml:space="preserve"><value>Must be equal to or higher than starting price</value></data>
+    <data name="Create_AcceptBestOffer" xml:space="preserve"><value>Accept Best Offer</value></data>
+    <data name="Create_ReservePrice" xml:space="preserve"><value>Reserve Price ($) — Optional</value></data>
+    <data name="Create_ReservePriceHint" xml:space="preserve"><value>Item will not sell unless bidding reaches this amount</value></data>
+    <data name="Create_Shipping" xml:space="preserve"><value>Shipping</value></data>
+    <data name="Create_ShippingMethod" xml:space="preserve"><value>Shipping Method</value></data>
+    <data name="Create_ShippingSelfPickup" xml:space="preserve"><value>Self Pickup Only</value></data>
+    <data name="Create_ShippingFree" xml:space="preserve"><value>Free Shipping</value></data>
+    <data name="Create_ShippingFlatRate" xml:space="preserve"><value>Flat Rate Shipping</value></data>
+    <data name="Create_ShippingCalculated" xml:space="preserve"><value>Calculated Shipping</value></data>
+    <data name="Create_PickupLocation" xml:space="preserve"><value>Pickup Location</value></data>
+    <data name="Create_PickupLocationPlaceholder" xml:space="preserve"><value>e.g. Downtown, Main St</value></data>
+    <data name="Create_WhoCoversShipping" xml:space="preserve"><value>Who Covers Shipping?</value></data>
+    <data name="Create_BuyerPays" xml:space="preserve"><value>Buyer Pays</value></data>
+    <data name="Create_SellerPays" xml:space="preserve"><value>Seller Pays</value></data>
+    <data name="Create_ShippingCost" xml:space="preserve"><value>Shipping Cost ($)</value></data>
+    <data name="Create_OfferFreeShipping" xml:space="preserve"><value>Offer Free Shipping</value></data>
+    <data name="Create_ReturnPolicy" xml:space="preserve"><value>Return Policy</value></data>
+    <data name="Create_ReturnNoReturns" xml:space="preserve"><value>No Returns</value></data>
+    <data name="Create_ReturnMoneyBack" xml:space="preserve"><value>Money Back (30 Days)</value></data>
+    <data name="Create_ReturnReplacement" xml:space="preserve"><value>Replacement (30 Days)</value></data>
+    <data name="Create_ReturnSellerDiscretion" xml:space="preserve"><value>Seller Discretion</value></data>
+    <data name="Create_ReturnPeriod" xml:space="preserve"><value>Return Period (Days)</value></data>
+    <data name="Create_CreateListing" xml:space="preserve"><value>Create Listing</value></data>
+    <data name="Create_Cancel" xml:space="preserve"><value>Cancel</value></data>
+    <data name="ItemEdit_Title" xml:space="preserve"><value>Edit Listing - BidByBits</value></data>
+    <data name="ItemEdit_Heading" xml:space="preserve"><value>Edit Listing</value></data>
+    <data name="ItemEdit_BackToItem" xml:space="preserve"><value>Back to Item</value></data>
+    <data name="ItemEdit_BasicInformation" xml:space="preserve"><value>Basic Information</value></data>
+    <data name="ItemEdit_Description" xml:space="preserve"><value>Description</value></data>
+    <data name="ItemEdit_Category" xml:space="preserve"><value>Category</value></data>
+    <data name="ItemEdit_SelectCategory" xml:space="preserve"><value>Select Category...</value></data>
+    <data name="ItemEdit_Condition" xml:space="preserve"><value>Condition</value></data>
+    <data name="ItemEdit_Photos" xml:space="preserve"><value>Photos</value></data>
+    <data name="ItemEdit_TickToRemove" xml:space="preserve"><value>Tick an image to remove it when you save.</value></data>
+    <data name="ItemEdit_Remove" xml:space="preserve"><value>Remove</value></data>
+    <data name="ItemEdit_NoPhotos" xml:space="preserve"><value>No photos yet.</value></data>
+    <data name="ItemEdit_AddMorePhotos" xml:space="preserve"><value>Add more photos</value></data>
+    <data name="ItemEdit_Pricing" xml:space="preserve"><value>Pricing</value></data>
+    <data name="ItemEdit_StartPrice" xml:space="preserve"><value>Starting Price ($)</value></data>
+    <data name="ItemEdit_BuyItNowPrice" xml:space="preserve"><value>Buy It Now Price ($)</value></data>
+    <data name="ItemEdit_ReservePrice" xml:space="preserve"><value>Reserve Price ($)</value></data>
+    <data name="ItemEdit_AcceptBestOffers" xml:space="preserve"><value>Accept Best Offers</value></data>
+    <data name="ItemEdit_ShippingReturns" xml:space="preserve"><value>Shipping &amp; Returns</value></data>
+    <data name="ItemEdit_ShippingType" xml:space="preserve"><value>Shipping Type</value></data>
+    <data name="ItemEdit_ShippingCost" xml:space="preserve"><value>Shipping Cost ($)</value></data>
+    <data name="ItemEdit_FreeShipping" xml:space="preserve"><value>Free Shipping</value></data>
+    <data name="ItemEdit_ReturnPolicy" xml:space="preserve"><value>Return Policy</value></data>
+    <data name="ItemEdit_ReturnWindow" xml:space="preserve"><value>Return Window (days)</value></data>
+    <data name="ItemEdit_ShippingDetails" xml:space="preserve"><value>Shipping Details</value></data>
+    <data name="ItemEdit_ShippingCostResponsibility" xml:space="preserve"><value>Shipping Cost Responsibility</value></data>
+    <data name="ItemEdit_WhoPaysShipping" xml:space="preserve"><value>Who pays shipping?</value></data>
+    <data name="ItemEdit_SaveChanges" xml:space="preserve"><value>Save Changes</value></data>
+    <data name="ItemEdit_Cancel" xml:space="preserve"><value>Cancel</value></data>
+    <data name="Confirm_PageTitle" xml:space="preserve"><value>Confirm Purchase - BidByBits</value></data>
+    <data name="Confirm_Back" xml:space="preserve"><value>Back</value></data>
+    <data name="Confirm_Purchase" xml:space="preserve"><value>Confirm Purchase</value></data>
+    <data name="Confirm_Seller" xml:space="preserve"><value>Seller</value></data>
+    <data name="Confirm_Condition" xml:space="preserve"><value>Condition</value></data>
+    <data name="Confirm_PriceSummary" xml:space="preserve"><value>Price Summary</value></data>
+    <data name="Confirm_BuyItNowPrice" xml:space="preserve"><value>Buy It Now Price</value></data>
+    <data name="Confirm_Shipping" xml:space="preserve"><value>Shipping</value></data>
+    <data name="Confirm_Free" xml:space="preserve"><value>FREE</value></data>
+    <data name="Confirm_Total" xml:space="preserve"><value>Total</value></data>
+    <data name="Confirm_ShippingDetails" xml:space="preserve"><value>Shipping Details</value></data>
+    <data name="Confirm_ReturnPolicy" xml:space="preserve"><value>Return Policy</value></data>
+    <data name="Confirm_DayReturn" xml:space="preserve"><value>{0}-day return</value></data>
+    <data name="Confirm_NoReturns" xml:space="preserve"><value>No returns</value></data>
+    <data name="Confirm_DeliveryDetails" xml:space="preserve"><value>Delivery Details</value></data>
+    <data name="Confirm_HowReceive" xml:space="preserve"><value>How would you like to receive it?</value></data>
+    <data name="Confirm_PersonalPickup" xml:space="preserve"><value>Personal pickup</value></data>
+    <data name="Confirm_RecipientName" xml:space="preserve"><value>Recipient name</value></data>
+    <data name="Confirm_FullName" xml:space="preserve"><value>Full name</value></data>
+    <data name="Confirm_PhoneNumber" xml:space="preserve"><value>Phone number</value></data>
+    <data name="Confirm_PhonePlaceholder" xml:space="preserve"><value>e.g. 0888 123 456</value></data>
+    <data name="Confirm_CourierText" xml:space="preserve"><value>The courier will text you to arrange delivery.</value></data>
+    <data name="Confirm_City" xml:space="preserve"><value>City</value></data>
+    <data name="Confirm_CityPlaceholder" xml:space="preserve"><value>e.g. Sofia</value></data>
+    <data name="Confirm_Address" xml:space="preserve"><value>Address</value></data>
+    <data name="Confirm_AddressPlaceholder" xml:space="preserve"><value>Street, number, entrance, floor, apartment</value></data>
+    <data name="Confirm_PreFilled" xml:space="preserve"><value>Pre-filled from your saved address. You can change it for this order or</value></data>
+    <data name="Confirm_UpdateProfile" xml:space="preserve"><value>update your profile</value></data>
+    <data name="Confirm_PaymentMethod" xml:space="preserve"><value>Payment Method</value></data>
+    <data name="Confirm_Prepaid" xml:space="preserve"><value>Prepaid</value></data>
+    <data name="Confirm_PrepaidHint" xml:space="preserve"><value>pay the seller directly, then confirm</value></data>
+    <data name="Confirm_Cod" xml:space="preserve"><value>Cash on delivery</value></data>
+    <data name="Confirm_CodHint" xml:space="preserve"><value>pay the courier when you receive the parcel</value></data>
+    <data name="Confirm_HeadsUp" xml:space="preserve"><value>Heads up:</value></data>
+    <data name="Confirm_CodDisclaimer1" xml:space="preserve"><value>with cash on delivery, payment is collected by the courier and</value></data>
+    <data name="Confirm_CodDisclaimer2" xml:space="preserve"><value>BidByBits cannot mediate payment disputes. Only use this option with trusted sellers.</value></data>
+    <data name="Confirm_Agree" xml:space="preserve"><value>By confirming, you agree to purchase this item at the listed price. The seller will be notified and will arrange shipping.</value></data>
+    <data name="Confirm_Cancel" xml:space="preserve"><value>Cancel</value></data>
+    <data name="MyOrders_PageTitle" xml:space="preserve"><value>My Orders - BidByBits</value></data>
+    <data name="MyOrders_Title" xml:space="preserve"><value>My Orders</value></data>
+    <data name="MyOrders_BackToDashboard" xml:space="preserve"><value>Back to Dashboard</value></data>
+    <data name="MyOrders_OrderNo" xml:space="preserve"><value>Order #</value></data>
+    <data name="MyOrders_Pending" xml:space="preserve"><value>Pending</value></data>
+    <data name="MyOrders_Shipped" xml:space="preserve"><value>Shipped</value></data>
+    <data name="MyOrders_Completed" xml:space="preserve"><value>Completed</value></data>
+    <data name="MyOrders_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+    <data name="MyOrders_Refunded" xml:space="preserve"><value>Refunded</value></data>
+    <data name="MyOrders_ViewDetails" xml:space="preserve"><value>View Details</value></data>
+    <data name="MyOrders_NoPurchases" xml:space="preserve"><value>You haven't made any purchases yet.</value></data>
+    <data name="MyOrders_BrowseItems" xml:space="preserve"><value>Browse Items</value></data>
+    <data name="OrderDetail_PageTitle" xml:space="preserve"><value>Order Details - BidByBits</value></data>
+    <data name="OrderDetail_Back" xml:space="preserve"><value>Back</value></data>
+    <data name="OrderDetail_OrderNo" xml:space="preserve"><value>Order #</value></data>
+    <data name="OrderDetail_OrderPlaced" xml:space="preserve"><value>Order placed</value></data>
+    <data name="OrderDetail_Tracking" xml:space="preserve"><value>Tracking</value></data>
+    <data name="OrderDetail_Delivery" xml:space="preserve"><value>Delivery</value></data>
+    <data name="OrderDetail_PersonalPickup" xml:space="preserve"><value>Personal pickup</value></data>
+    <data name="OrderDetail_BuyerArrangesPickup" xml:space="preserve"><value>The buyer will arrange pickup with you directly.</value></data>
+    <data name="OrderDetail_Courier" xml:space="preserve"><value>Courier</value></data>
+    <data name="OrderDetail_Recipient" xml:space="preserve"><value>Recipient</value></data>
+    <data name="OrderDetail_Phone" xml:space="preserve"><value>Phone</value></data>
+    <data name="OrderDetail_City" xml:space="preserve"><value>City</value></data>
+    <data name="OrderDetail_Address" xml:space="preserve"><value>Address</value></data>
+    <data name="OrderDetail_CopyAddress" xml:space="preserve"><value>Copy address</value></data>
+    <data name="OrderDetail_TakeToOffice" xml:space="preserve"><value>Take this to an</value></data>
+    <data name="OrderDetail_OfficeSuffix" xml:space="preserve"><value>office, or book a pickup. The buyer will get an SMS from the courier to arrange delivery — a tracking number is optional.</value></data>
+    <data name="OrderDetail_Cod" xml:space="preserve"><value>Cash on delivery</value></data>
+    <data name="OrderDetail_CourierCollects" xml:space="preserve"><value>the courier collects</value></data>
+    <data name="OrderDetail_CollectsFromBuyer" xml:space="preserve"><value>from the buyer on delivery.</value></data>
+    <data name="OrderDetail_OrderSummary" xml:space="preserve"><value>Order Summary</value></data>
+    <data name="OrderDetail_OrderStatus" xml:space="preserve"><value>Order Status</value></data>
+    <data name="OrderDetail_Pending" xml:space="preserve"><value>Pending</value></data>
+    <data name="OrderDetail_Shipped" xml:space="preserve"><value>Shipped</value></data>
+    <data name="OrderDetail_Completed" xml:space="preserve"><value>Completed</value></data>
+    <data name="OrderDetail_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+    <data name="OrderDetail_Refunded" xml:space="preserve"><value>Refunded</value></data>
+    <data name="OrderDetail_PaymentMethod" xml:space="preserve"><value>Payment Method</value></data>
+    <data name="OrderDetail_Prepaid" xml:space="preserve"><value>Prepaid</value></data>
+    <data name="OrderDetail_PaymentStatus" xml:space="preserve"><value>Payment Status</value></data>
+    <data name="OrderDetail_Paid" xml:space="preserve"><value>Paid</value></data>
+    <data name="OrderDetail_Unpaid" xml:space="preserve"><value>Unpaid</value></data>
+    <data name="OrderDetail_Total" xml:space="preserve"><value>Total</value></data>
+    <data name="OrderDetail_ConfirmCancel" xml:space="preserve"><value>Are you sure you want to cancel this order?</value></data>
+    <data name="OrderDetail_CancelOrder" xml:space="preserve"><value>Cancel Order</value></data>
+    <data name="OrderDetail_MarkAsPaid" xml:space="preserve"><value>Mark as Paid</value></data>
+    <data name="OrderDetail_ConfirmDelivery" xml:space="preserve"><value>Confirm Delivery</value></data>
+    <data name="OrderDetail_RefuseOrder" xml:space="preserve"><value>Refuse Order</value></data>
+    <data name="OrderDetail_Copied" xml:space="preserve"><value>Shipping details copied to clipboard.</value></data>
+    <data name="Refuse_PageTitle" xml:space="preserve"><value>Refuse Order - BidByBits</value></data>
+    <data name="Refuse_RefuseOrderNo" xml:space="preserve"><value>Refuse Order #</value></data>
+    <data name="Refuse_RefusingFor" xml:space="preserve"><value>You are refusing the order for</value></data>
+    <data name="Refuse_WillBeRelisted" xml:space="preserve"><value>The item will be relisted and the order marked as refunded.</value></data>
+    <data name="Refuse_ReturnProof" xml:space="preserve"><value>Return proof (optional)</value></data>
+    <data name="Refuse_AttachHint" xml:space="preserve"><value>Attach a photo or receipt as evidence for the return, if available.</value></data>
+    <data name="Refuse_ConfirmRefuse" xml:space="preserve"><value>Are you sure you want to refuse this order?</value></data>
+    <data name="Refuse_RefuseOrder" xml:space="preserve"><value>Refuse Order</value></data>
+    <data name="Refuse_Cancel" xml:space="preserve"><value>Cancel</value></data>
+    <data name="SellerOrders_PageTitle" xml:space="preserve"><value>Seller Orders - BidByBits</value></data>
+    <data name="SellerOrders_Title" xml:space="preserve"><value>Seller Orders</value></data>
+    <data name="SellerOrders_BackToBrowse" xml:space="preserve"><value>Back to Browse</value></data>
+    <data name="SellerOrders_SoldTo" xml:space="preserve"><value>Sold to:</value></data>
+    <data name="SellerOrders_Pending" xml:space="preserve"><value>Pending</value></data>
+    <data name="SellerOrders_Completed" xml:space="preserve"><value>Completed</value></data>
+    <data name="SellerOrders_Shipped" xml:space="preserve"><value>Shipped</value></data>
+    <data name="SellerOrders_Delivered" xml:space="preserve"><value>Delivered</value></data>
+    <data name="SellerOrders_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+    <data name="SellerOrders_TrackingPlaceholder" xml:space="preserve"><value>Tracking # (optional)</value></data>
+    <data name="SellerOrders_MarkShipped" xml:space="preserve"><value>Mark as shipped</value></data>
+    <data name="SellerOrders_Ship" xml:space="preserve"><value>Ship</value></data>
+    <data name="SellerOrders_Details" xml:space="preserve"><value>Details</value></data>
+    <data name="SellerOrders_NoOrders" xml:space="preserve"><value>No seller orders yet</value></data>
+    <data name="SellerOrders_NoOrdersHint" xml:space="preserve"><value>When someone buys your item, it will appear here.</value></data>
+    <data name="MyItems_PageTitle" xml:space="preserve"><value>My Items - BidByBits</value></data>
+    <data name="MyItems_MyListings" xml:space="preserve"><value>My Listings</value></data>
+    <data name="MyItems_NewListing" xml:space="preserve"><value>New Listing</value></data>
+    <data name="MyItems_All" xml:space="preserve"><value>All</value></data>
+    <data name="MyItems_Active" xml:space="preserve"><value>Active</value></data>
+    <data name="MyItems_Sold" xml:space="preserve"><value>Sold</value></data>
+    <data name="MyItems_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+    <data name="MyItems_Title" xml:space="preserve"><value>Title</value></data>
+    <data name="MyItems_Type" xml:space="preserve"><value>Type</value></data>
+    <data name="MyItems_Price" xml:space="preserve"><value>Price</value></data>
+    <data name="MyItems_Status" xml:space="preserve"><value>Status</value></data>
+    <data name="MyItems_Bids" xml:space="preserve"><value>Bids</value></data>
+    <data name="MyItems_Actions" xml:space="preserve"><value>Actions</value></data>
+    <data name="MyItems_Auction" xml:space="preserve"><value>Auction</value></data>
+    <data name="MyItems_Fixed" xml:space="preserve"><value>Fixed</value></data>
+    <data name="MyItems_View" xml:space="preserve"><value>View</value></data>
+    <data name="MyItems_Edit" xml:space="preserve"><value>Edit</value></data>
+    <data name="MyItems_MarkSoldConfirm" xml:space="preserve"><value>Mark this auction as sold?</value></data>
+    <data name="MyItems_MarkSold" xml:space="preserve"><value>Mark Sold</value></data>
+    <data name="MyItems_CancelConfirm" xml:space="preserve"><value>Cancel this listing?</value></data>
+    <data name="MyItems_Cancel" xml:space="preserve"><value>Cancel</value></data>
+    <data name="MyItems_DeleteConfirm" xml:space="preserve"><value>Delete this listing permanently? This cannot be undone.</value></data>
+    <data name="MyItems_Delete" xml:space="preserve"><value>Delete</value></data>
+    <data name="MyItems_PageNavigation" xml:space="preserve"><value>Page navigation</value></data>
+    <data name="MyItems_NoListings" xml:space="preserve"><value>No listings yet</value></data>
+    <data name="MyItems_NoListingsHint" xml:space="preserve"><value>Start selling by creating your first listing!</value></data>
+    <data name="MyItems_CreateFirst" xml:space="preserve"><value>Create Your First Listing</value></data>
+    <data name="ProfileMe_PageTitle" xml:space="preserve"><value>My Profile - BidByBits</value></data>
+    <data name="ProfileMe_MemberSince" xml:space="preserve"><value>Member since</value></data>
+    <data name="ProfileMe_Listings" xml:space="preserve"><value>Listings</value></data>
+    <data name="ProfileMe_Sold" xml:space="preserve"><value>Sold</value></data>
+    <data name="ProfileMe_Reviews" xml:space="preserve"><value>Reviews</value></data>
+    <data name="ProfileMe_Rating" xml:space="preserve"><value>Rating</value></data>
+    <data name="ProfileMe_EditProfile" xml:space="preserve"><value>Edit Profile</value></data>
+    <data name="ProfileMe_MyListings" xml:space="preserve"><value>My Listings</value></data>
+    <data name="ProfileMe_MyListingsHint" xml:space="preserve"><value>View and manage your items</value></data>
+    <data name="ProfileMe_MyOrders" xml:space="preserve"><value>My Orders</value></data>
+    <data name="ProfileMe_MyOrdersHint" xml:space="preserve"><value>View your purchase history</value></data>
+    <data name="ProfileMe_Sales" xml:space="preserve"><value>Sales</value></data>
+    <data name="ProfileMe_SalesHint" xml:space="preserve"><value>Orders you need to ship</value></data>
+    <data name="ProfileEdit_PageTitle" xml:space="preserve"><value>Edit Profile - BidByBits</value></data>
+    <data name="ProfileEdit_EditProfile" xml:space="preserve"><value>Edit Profile</value></data>
+    <data name="ProfileEdit_BackToProfile" xml:space="preserve"><value>Back to Profile</value></data>
+    <data name="ProfileEdit_DisplayName" xml:space="preserve"><value>Display Name</value></data>
+    <data name="ProfileEdit_DisplayNameRequired" xml:space="preserve"><value>Display name is required.</value></data>
+    <data name="ProfileEdit_Email" xml:space="preserve"><value>Email</value></data>
+    <data name="ProfileEdit_EmailRequired" xml:space="preserve"><value>Email is required.</value></data>
+    <data name="ProfileEdit_DefaultShippingAddress" xml:space="preserve"><value>Default Shipping Address</value></data>
+    <data name="ProfileEdit_SavedAddressHint" xml:space="preserve"><value>Saved to pre-fill the delivery details when you buy something. You can still change it per order.</value></data>
+    <data name="ProfileEdit_RecipientName" xml:space="preserve"><value>Recipient name</value></data>
+    <data name="ProfileEdit_FullName" xml:space="preserve"><value>Full name</value></data>
+    <data name="ProfileEdit_PhoneNumber" xml:space="preserve"><value>Phone number</value></data>
+    <data name="ProfileEdit_PhonePlaceholder" xml:space="preserve"><value>e.g. 0888 123 456</value></data>
+    <data name="ProfileEdit_City" xml:space="preserve"><value>City</value></data>
+    <data name="ProfileEdit_CityPlaceholder" xml:space="preserve"><value>e.g. Sofia</value></data>
+    <data name="ProfileEdit_Address" xml:space="preserve"><value>Address</value></data>
+    <data name="ProfileEdit_AddressPlaceholder" xml:space="preserve"><value>Street, number, entrance, floor, apartment</value></data>
+    <data name="ProfileEdit_SaveChanges" xml:space="preserve"><value>Save Changes</value></data>
+    <data name="ProfileView_MemberSince" xml:space="preserve"><value>Member since</value></data>
+    <data name="ProfileView_Listings" xml:space="preserve"><value>Listings</value></data>
+    <data name="ProfileView_Sold" xml:space="preserve"><value>Sold</value></data>
+    <data name="ProfileView_Reviews" xml:space="preserve"><value>Reviews</value></data>
+    <data name="ProfileView_Rating" xml:space="preserve"><value>Rating</value></data>
+    <data name="ProfileView_RateThisUser" xml:space="preserve"><value>Rate This User</value></data>
+    <data name="ProfileView_NoReviews" xml:space="preserve"><value>No reviews yet.</value></data>
+    <data name="ProfileView_Rate" xml:space="preserve"><value>Rate</value></data>
+    <data name="ProfileView_Score" xml:space="preserve"><value>Score</value></data>
+    <data name="ProfileView_Score5" xml:space="preserve"><value>5 - Excellent</value></data>
+    <data name="ProfileView_Score4" xml:space="preserve"><value>4 - Good</value></data>
+    <data name="ProfileView_Score3" xml:space="preserve"><value>3 - Average</value></data>
+    <data name="ProfileView_Score2" xml:space="preserve"><value>2 - Poor</value></data>
+    <data name="ProfileView_Score1" xml:space="preserve"><value>1 - Terrible</value></data>
+    <data name="ProfileView_CommentOptional" xml:space="preserve"><value>Comment (optional)</value></data>
+    <data name="ProfileView_ShareExperience" xml:space="preserve"><value>Share your experience...</value></data>
+    <data name="ProfileView_Cancel" xml:space="preserve"><value>Cancel</value></data>
+    <data name="ProfileView_SubmitRating" xml:space="preserve"><value>Submit Rating</value></data>
+</root>

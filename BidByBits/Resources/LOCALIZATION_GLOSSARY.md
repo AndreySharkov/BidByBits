@@ -1,0 +1,383 @@
+# BidByBits Localization Glossary (EN → BG)
+
+Use these exact Bulgarian translations for consistency across all views.
+
+## Core marketplace terms
+- Buy, Sell & Bid → Купувай, Продавай и Наддавай
+- Browse → Разглеждане
+- Browse Items → Разглеждане на артикули
+- Item → Артикул
+- Items → Артикули
+- Listing → Обява
+- Listings → Обяви
+- Create Listing → Създай обява
+- Create New Listing → Създай нова обява
+- My Listings → Моите обяви
+- New Listing → Нова обява
+- Auction → Наддаване (plural: Наддавания)
+- Fixed Price → Твърда цена
+- Fixed → Твърда цена (badge: Фиксирана)
+- Bid → Оферта
+- Place Bid → Направи оферта
+- Place Your Bid → Направи своята оферта
+- Bid History → История на офертите
+- Bids → Оферти
+- Bidder → Купувач
+- Current Highest Bid → Текуща най-висока оферта
+- Current Bid → Текуща оферта
+- Minimum Bid → Минимална оферта
+- Buy Now → Купи сега
+- Buy It Now → Купи сега
+- Buy It Now Price → Цена "Купи сега"
+- Best Offer → Най-добра оферта
+- Accept Best Offer → Приеми най-добра оферта
+- Best Offer only → Само с най-добра оферта
+- Reserve Met → Резервна цена постигната
+- Reserve Price → Резервна цена
+- Starting Price → Начална цена
+- Starting Price ($) → Начална цена ($)
+
+## Conditions
+- Condition → Състояние
+- New → Ново
+- Like New → Като ново
+- Good → Добро
+- Fair → Задоволително
+- Used → Употребяван
+- Refurbished → Рециклиран/Възстановен
+- Other → Друго
+- Any → Всички
+
+## Orders & shipping
+- Order → Поръчка
+- Orders → Поръчки
+- My Orders → Моите поръчки
+- Order Details → Детайли за поръчката
+- Order Summary → Обобщение на поръчката
+- Order Status → Статус на поръчката
+- Confirm Purchase → Потвърди покупката
+- Purchase → Покупка
+- Seller → Продавач
+- Seller Orders → Продавнически поръчки
+- Sold to: → Продадено на:
+- Shipping → Доставка
+- Shipping Details → Детайли за доставката
+- Shipping Method → Метод на доставка
+- Shipping Cost → Цена на доставката
+- Shipping Type → Тип доставка
+- Free Shipping → Безплатна доставка
+- Free shipping → Безплатна доставка
+- Flat Rate Shipping → Фиксирана такса доставка
+- Calculated Shipping → Изчислена доставка
+- Self Pickup Only → Само лично вземане
+- Personal pickup → Лично вземане
+- Pickup Location → Място за вземане
+- Delivery → Доставка
+- Delivery Details → Детайли за доставката
+- Courier → Курьер
+- Recipient → Получател
+- Recipient name → Име на получателя
+- Phone → Телефон
+- Phone number → Телефонен номер
+- City → Град
+- Address → Адрес
+- Track/Tracking → Проследяване
+- Tracking # (optional) → Номер за проследяване (по избор)
+- Mark as shipped → Маркирай като изпратено
+- Ship → Изпрати
+- Mark as Paid → Маркирай като платено
+- Confirm Delivery → Потвърди доставката
+- Refuse Order → Откажи поръчката
+- Cancel Order → Откажи поръчката
+- Cash on delivery → Наложен плащане
+- Prepaid → Преплатено
+- Payment Method → Метод на плащане
+- Payment Status → Статус на плащане
+- Paid → Платено
+- Unpaid → Неплатено
+- Total → Общо
+- Price Summary → Обобщение на цената
+- Price → Цена
+
+## Order statuses
+- Pending → В изчакване
+- Shipped → Изпратено
+- Delivered → Доставено
+- Completed → Завършено
+- Cancelled → Отказано
+- Refunded → Върната сума
+
+## Item statuses
+- Active → Активен
+- Sold → Продаден
+- Expired → Изтекъл
+- Cancelled → Отказан
+
+## Auth
+- Log In → Вход
+- Log in → Вход
+- Login → Вход
+- Welcome Back → Добре дошли отново
+- Log in to your BidByBits account → Влезте в акаунта си в BidByBits
+- Email → Имейл
+- Password → Парола
+- Forgot your password? → Забравена парола?
+- Don't have an account? → Нямате акаунт?
+- Register now → Регистрирайте се
+- Register → Регистрация
+- Join BidByBits → Присъединете се към BidByBits
+- Create your account and start buying & selling → Създайте акаунт и започнете да купувате и продавате
+- I want to → Искам да
+- Buy items → Купувам артикули
+- Sell items → Продавам артикули
+- Display Name → Показвано име
+- Your display name → Вашето показвано име
+- Create Account → Създай акаунт
+- Already have an account? → Вече имате акаунт?
+- At least 8 characters → Поне 8 символа
+- Min 8 characters → Мин. 8 символа
+- you@example.com → вие@example.com
+
+## Profile
+- Profile → Профил
+- My Profile → Моят профил
+- Edit Profile → Редактирай профил
+- Back to Profile → Обратно към профила
+- Member since → Член от
+- Listings → Обяви
+- Sold → Продадени
+- Reviews → Отзиви
+- Review → Отзив
+- Rating → Оценка
+- Rate This User → Оцени този потребител
+- Rate → Оцени
+- Score → Оценка
+- Comment → Коментар
+- Comment (optional) → Коментар (по избор)
+- Share your experience... → Споделете преживяването си...
+- Submit Rating → Изпрати оценка
+- 5 - Excellent → 5 - Отлично
+- 4 - Good → 4 - Добро
+- 3 - Average → 3 - Средно
+- 2 - Poor → 2 - Лошо
+- 1 - Terrible → 1 - Ужасно
+- No reviews yet. → Все още няма отзиви.
+- Reviews → Отзиви
+- Edit Profile → Редактирай профил
+- Display Name → Показвано име
+- Display name is required. → Показваното име е задължително.
+- Email is required. → Имейлът е задължителен.
+- Save Changes → Запази промените
+- Default Shipping Address → Адрес по подразбиране за доставка
+- Saved to pre-fill the delivery details when you buy something. You can still change it per order. → Запазен, за да попълни автоматично детайлите за доставка, когато купувате. Може да го промените за всяка поръчка.
+- Full name → Пълно име
+- e.g. 0888 123 456 → напр. 0888 123 456
+- e.g. Sofia → напр. София
+- Street, number, entrance, floor, apartment → Улица, номер, вход, етаж, апартамент
+- View and manage your items → Виж и управлявай артикулите си
+- View your purchase history → Виж историята на покупките си
+- Orders you need to ship → Поръчки, които трябва да изпратиш
+- Sales → Продажби
+
+## Common buttons & actions
+- Search → Търсене
+- Search items... → Търсене на артикули...
+- Search for anything... → Търсене на всичко...
+- Keywords... → Ключови думи...
+- Apply Filters → Приложи филтрите
+- Clear All → Изчисти всички
+- Clear Filters → Изчисти филтрите
+- Filters → Филтри
+- Type → Тип
+- All → Всички
+- All Types → Всички типове
+- All Categories → Всички категории
+- Category → Категория
+- Sort By → Подреди по
+- Newest First → Най-нови първо
+- Ending Soon → Изтичат скоро
+- Price: Low to High → Цена: Ниска към висока
+- Price: High to Low → Цена: Висока към ниска
+- Price Range → Ценови диапазон
+- Min → Мин
+- Max → Макс
+- View → Виж
+- View Details → Виж детайли
+- Details → Детайли
+- Edit → Редактирай
+- Edit Item → Редактирай артикула
+- Edit Listing → Редактирай обява
+- Delete → Изтрий
+- Cancel → Отказ
+- Back → Обратно
+- Back to Item → Обратно към артикула
+- Back to Browse → Обратно към разглеждането
+- Back to Dashboard → Обратно към таблото
+- Back to Home → Обратно към началото
+- Save → Запази
+- Submit → Изпрати
+- Confirm → Потвърди
+- Close → Затвори
+- results → резултата
+- No items found → Не са намерени артикули
+- Try adjusting your filters or search terms → Опитайте да промените филтрите или ключовите думи
+- No items listed yet → Все още няма артикули
+- Be the first to list something amazing! → Бъдете първият, който качи нещо удивително!
+- Start Selling → Започни да продаваш
+- No listings yet → Все още няма обяви
+- Start selling by creating your first listing! → Започнете да продавате, като създадете първата си обява!
+- Create Your First Listing → Създай първата си обява
+- You haven't made any purchases yet. → Все още не сте направили покупки.
+- No seller orders yet → Все още няма продавнически поръчки
+- When someone buys your item, it will appear here. → Когато някой купува вашия артикул, той ще се появи тук.
+- No bids yet. Be the first! → Все още няма оферти. Бъдете първи!
+- This auction has ended. → Това наддаване приключи.
+- Auction has ended → Наддаването приключи
+- Auction Ends: → Наддаването приключва:
+- remaining → оставащи
+- Ended → Приключено
+- left → остава
+- Description → Описание
+- Title → Заглавие
+- Photos → Снимки
+- Pricing → Ценообразуване
+- Basic Information → Основна информация
+- Listing Details → Детайли на обявата
+- Shipping & Returns → Доставка и връщане
+- Shipping Cost Responsibility → Отговорност за цена на доставката
+- Who pays shipping? → Кой плаща доставката?
+- Who Covers Shipping? → Кой покрива доставката?
+- Buyer Pays → Плаща купувачът
+- Seller Pays → Плаща продавачът
+- Return Policy → Политика за връщане
+- Return Period (Days) → Период за връщане (дни)
+- Return Window (days) → Период за връщане (дни)
+- Return proof (optional) → Доказателство за връщане (по избор)
+- Attach a photo or receipt as evidence for the return, if available. → Прикачете снимка или касова бележка като доказателство за връщането, ако е налична.
+- You are refusing the order for → Отказвате поръчката за
+- The item will be relisted and the order marked as refunded. → Артикулът ще бъде прекачен отново и поръчката ще бъде маркирана като възстановена.
+- Are you sure you want to refuse this order? → Сигурни ли сте, че искате да откажете тази поръчка?
+- Are you sure you want to cancel this order? → Сигурни ли сте, че искате да откажете тази поръчка?
+- Mark this auction as sold? → Маркирай това наддаване като продадено?
+- Cancel this listing? → Откажи тази обява?
+- Delete this listing permanently? This cannot be undone. → Изтрий тази обява завинаги? Това не може да бъде отменено.
+- You are the seller and cannot bid on your own item. → Вие сте продавачът и не можете да правите оферти за собствените си артикули.
+- Log in to bid → Влезте, за да правите оферти
+- Best offer accepted! → Най-добра оферта приета!
+- Log in to make an offer. → Влезте, за да направите оферта.
+- or Buy It Now for → или Купи сега за
+- Free → Безплатно
+- FREE → БЕЗПЛАТНО
+- {0}-day returns → {0}-дневно връщане
+- No returns → Без връщане
+- shipping → доставка
+- Uncategorized → Без категория
+- bid → оферта
+- bids → оферти
+- placed → направени
+- Hrs → Ч
+- Min → Мин
+- Sec → Св
+- Your bid → Вашата оферта
+- Your Bid ($) → Вашата оферта ($)
+- Your Bid Amount ($) → Сума на офертата ($)
+- Minimum bid: → Минимална оферта:
+- Item → Артикул
+- Current Highest Bid: → Текуща най-висока оферта:
+- Amount → Сума
+- Time → Час
+- # → #
+- Copy address → Копирай адрес
+- Take this to an → Отнесете това до
+- office, or book a pickup. The buyer will get an SMS → офис, или запазете вземане. Купувачът ще получи SMS
+- from the courier to arrange delivery — a tracking number is optional. → от курьера, за да уреди доставката — номерът за проследяване е по избор.
+- The buyer will arrange pickup with you directly. → Купувачът ще уреди вземането директно с вас.
+- Cash on delivery: the courier collects → Наложен плащане: курьерът събира
+- from the buyer on delivery. → от купувача при доставката.
+- Shipping details copied to clipboard. → Детайлите за доставката са копирани в клипборда.
+- How would you like to receive it? → Как бихте искали да го получите?
+- The courier will text you to arrange delivery. → Курьерът ще ви изпрати SMS, за да уреди доставката.
+- Pre-filled from your saved address. You can change it for this order or → Попълнено автоматично от запазания ви адрес. Може да го промените за тази поръчка или
+- update your profile → да актуализирате профила си
+- pay the seller directly, then confirm → платете директно на продавача, след това потвърдете
+- pay the courier when you receive the parcel → платете на курьера, когато получите пратката
+- Heads up: → Внимание:
+- with cash on delivery, payment is collected by the courier and → при наложен плащане, плащането се събира от курьера и
+- BidByBits cannot mediate payment disputes. Only use this option with trusted sellers. → BidByBits не може да решава спорове по плащане. Използвайте тази опция само с проверени продавачи.
+- By confirming, you agree to purchase this item at the listed price. The seller will be notified and will arrange shipping. → Като потвърдите, вие се съгласявате да купите този артикул на посочената цена. Ще бъде уведомён продавачът и ще уреди доставката.
+- Order placed → Поръчка направена
+- Order # → Поръчка №
+- Refuse Order # → Откажи поръчка №
+- You are refusing the order for → Отказвате поръчката за
+
+## Home page
+- Buy, Sell & Bid Online → Купувай, Продавай и Наддавай онлайн
+- Discover amazing deals or turn your treasures into cash → Разкрийте вълнуващи оферти или превърнете съкровищата си в пари
+- Latest Listings → Последни обяви
+- View All → Виж всички
+- How It Works → Как работи
+- Browse & Discover → Разгледай и разкрий
+- Search thousands of unique items across all categories. → Търсете хиляди уникални артикули във всички категории.
+- Bid or Buy Now → Наддавай или Купи сега
+- Place your bid on auctions or grab items at fixed price. → Правете оферти в наддавания или взимайте артикули на твърда цена.
+- Sell Your Items → Продай артикулите си
+- List your items and reach buyers worldwide. → Качете артикулите си и стигнете до купувачи по целия свят.
+
+## Privacy
+- Privacy Policy → Поверителност
+- Last updated: → Последна актуализация:
+- 1. Information We Collect → 1. Информация, която събираме
+- We collect information you provide directly, such as your name, email address, and listing details when you create an account or list an item on BidByBits. → Ние събираме информация, която предоставяте директно, като вашето име, имейл адрес и детайли на обявите, когато създадете акаунт или качите артикул в BidByBits.
+- 2. How We Use Your Information → 2. Как използваме вашата информация
+- We use the information to operate, maintain, and improve our services. This includes displaying your listings, processing bids, and communicating with you about your account. → Ние използваме информацията, за да поддържаме и усъвършенстваме услугите си. Това включва показване на вашите обяви, обработване на оферти и свързване с вас относно акаунта ви.
+- 3. Information Sharing → 3. Споделяне на информация
+- We do not sell your personal information. Your display name and items may be visible to other users of the platform as necessary for the marketplace to function. → Ние не продаваме вашата лична информация. Вашето показвано име и артикули може да са видими за други потребители на платформата, колкото е необходимо за функционирането на пазара.
+- 4. Data Security → 4. Сигурност на данните
+- We implement reasonable security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. → Ние въвеждаме разумни мерки за сигурност, за да защитим личната си информация от неоторизиран достъп, промяна, разкриване или унищожаване.
+- 5. Your Rights → 5. Вашите права
+- You may request access to, correction of, or deletion of your personal data at any time by contacting us. → Можете да поискате достъп до, коригиране или изтриване на личните си данни по всяко време, като се свържете с нас.
+- 6. Contact → 6. Контак
+- If you have questions about this Privacy Policy, please contact us through the platform. → Ако имате въпроси относно тази Политика за поверителност, моля, свържете се с нас чрез платформата.
+
+## Error page
+- Something went wrong → Нещо се обърка
+- An error occurred while processing your request. → Възникна грешка при обработване на вашата заявка.
+- Request ID: → Заявка №:
+- Development Mode → Режим на разработка
+- The Development environment is enabled. Detailed error information is shown here. For production, set ASPNETCORE_ENVIRONMENT to Production. → Средата за разработка е активирана. Подробна информация за грешките се показва тук. За продукционна среда задайте ASPNETCORE_ENVIRONMENT на Production.
+
+## Create/Edit form specifics
+- Max 80 characters — be specific! → Макс. 80 символа — бъдете конкретни!
+- e.g. Vintage Camera Lens — Canon FD 50mm f/1.4 → напр. Винтилен обектив — Canon FD 50mm f/1.4
+- Type to search categories... → Въведете, за да търсите категории...
+- Type to search, then select from the dropdown → Въведете, за да търсите, след това изберете от падащото меню
+- Select condition... → Изберете състояние...
+- Describe your item in detail — condition, features, any flaws... → Опишете артикула си подробно — състояние, характеристики, всички недостатъци...
+- The more detail, the better your chances of selling! → Колкото повече подробности, толкова по-добри са шансовете ви за продажба!
+- Max 5MB per image. JPG, PNG, WebP, GIF accepted. Up to 5 photos. → Макс. 5MB на снимка. Приети JPG, PNG, WebP, GIF. До 5 снимки.
+- Listing Type → Тип обява
+- (Default: Fixed Price) → (По подразбиране: Твърда цена)
+- Enable Buy It Now → Активирай "Купи сега"
+- Must be equal to or higher than starting price → Трябва да е равна на или по-висока от началната цена
+- Reserve Price ($) — Optional → Резервна цена ($) — По избор
+- Item will not sell unless bidding reaches this amount → Артикулът няма да се продади, освен ако офертите не достигнат тази сума
+- Select Category... → Изберете категория...
+- Tick an image to remove it when you save. → Отбележете снимка, за да я премахнете при запис.
+- No photos yet. → Все още няма снимки.
+- Add more photos → Добавете още снимки
+- Remove → Премахни
+- Accept Best Offers → Приеми най-добрите оферти
+- Shipping Details → Детайли за доставка
+- Save Changes → Запази промените
+
+## Checkout specifics
+- Confirm Purchase → Потвърди покупката
+- Buy It Now Price → Цена "Купи сега"
+- Econt → Еконт
+- Speedy → Спийди
+- (keep brand names Econt/Speedy as-is in BG or transliterate — use Еконт/Спийди)
+
+## Misc
+- Hi, → Здравей,
+- User → Потребител
+- Buy, Sell & Bid → Купувай, Продавай и Наддавай

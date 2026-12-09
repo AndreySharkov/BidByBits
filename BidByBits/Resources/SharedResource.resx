@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Nav_Home" xml:space="preserve">
+    <value>Начало</value>
+  </data>
+  <data name="Nav_Browse" xml:space="preserve">
+    <value>Разглеждане</value>
+  </data>
+  <data name="Nav_MyItems" xml:space="preserve">
+    <value>Моите артикули</value>
+  </data>
+  <data name="Nav_MyOrders" xml:space="preserve">
+    <value>Моите поръчки</value>
+  </data>
+  <data name="Nav_Sales" xml:space="preserve">
+    <value>Продажби</value>
+  </data>
+  <data name="Nav_Profile" xml:space="preserve">
+    <value>Профил</value>
+  </data>
+  <data name="Nav_Login" xml:space="preserve">
+    <value>Вход</value>
+  </data>
+  <data name="Nav_Register" xml:space="preserve">
+    <value>Регистрация</value>
+  </data>
+  <data name="Nav_Logout" xml:space="preserve">
+    <value>Изход</value>
+  </data>
+  <data name="Lang_Label" xml:space="preserve">
+    <value>Език</value>
+  </data>
+  <data name="Search_Placeholder" xml:space="preserve">
+    <value>Търсене на артикули...</value>
+  </data>
+  <data name="Nav_Hi" xml:space="preserve">
+    <value>Здравей,</value>
+  </data>
+  <data name="Footer_Tagline" xml:space="preserve">
+    <value>Купувай, Продавай и Наддавай</value>
+  </data>
+  <data name="Footer_Privacy" xml:space="preserve">
+    <value>Поверителност</value>
+  </data>
+  <data name="Footer_Terms" xml:space="preserve">
+    <value>Условия</value>
+  </data>
+  <data name="Footer_Help" xml:space="preserve">
+    <value>Помощ</value>
+  </data>
+    <data name="Login_Title" xml:space="preserve"><value>Вход</value></data>
+    <data name="Login_WelcomeBack" xml:space="preserve"><value>Добре дошли отново</value></data>
+    <data name="Login_Subtitle" xml:space="preserve"><value>Влезте в акаунта си в BidByBits</value></data>
+    <data name="Login_Email" xml:space="preserve"><value>Имейл</value></data>
+    <data name="Login_Password" xml:space="preserve"><value>Парола</value></data>
+    <data name="Login_LogIn" xml:space="preserve"><value>Вход</value></data>
+    <data name="Login_ForgotPassword" xml:space="preserve"><value>Забравена парола?</value></data>
+    <data name="Login_NoAccount" xml:space="preserve"><value>Нямате акаунт?</value></data>
+    <data name="Login_RegisterNow" xml:space="preserve"><value>Регистрирайте се</value></data>
+    <data name="Register_Title" xml:space="preserve"><value>Регистрация</value></data>
+    <data name="Register_Join" xml:space="preserve"><value>Присъединете се към BidByBits</value></data>
+    <data name="Register_Subtitle" xml:space="preserve"><value>Създайте акаунт и започнете да купувате и продавате</value></data>
+    <data name="Register_IWantTo" xml:space="preserve"><value>Искам да</value></data>
+    <data name="Register_BuyItems" xml:space="preserve"><value>Купувам артикули</value></data>
+    <data name="Register_SellItems" xml:space="preserve"><value>Продавам артикули</value></data>
+    <data name="Register_DisplayName" xml:space="preserve"><value>Показвано име</value></data>
+    <data name="Register_DisplayNamePlaceholder" xml:space="preserve"><value>Вашето показвано име</value></data>
+    <data name="Register_Email" xml:space="preserve"><value>Имейл</value></data>
+    <data name="Register_Password" xml:space="preserve"><value>Парола</value></data>
+    <data name="Register_MinCharsPlaceholder" xml:space="preserve"><value>Мин. 8 символа</value></data>
+    <data name="Register_AtLeast8" xml:space="preserve"><value>Поне 8 символа</value></data>
+    <data name="Register_CreateAccount" xml:space="preserve"><value>Създай акаунт</value></data>
+    <data name="Register_HaveAccount" xml:space="preserve"><value>Вече имате акаунт?</value></data>
+    <data name="Register_LogIn" xml:space="preserve"><value>Вход</value></data>
+    <data name="Forgot_Title" xml:space="preserve"><value>Забравена парола - BidByBits</value></data>
+    <data name="Forgot_Heading" xml:space="preserve"><value>Забравена парола?</value></data>
+    <data name="Forgot_Message" xml:space="preserve"><value>Възстановяване на парола по имейл още не е налично. Моля, свържете се с поддръжката и ще ви помогнем да възстановите достъпа до акаунта си.</value></data>
+    <data name="Forgot_BackToLogin" xml:space="preserve"><value>Обратно към входа</value></data>
+    <data name="Home_Title" xml:space="preserve"><value>BidByBits - Купувай, Продавай и Наддавай онлайн</value></data>
+    <data name="Home_HeroTitle" xml:space="preserve"><value>Купувай, Продавай и Наддавай онлайн</value></data>
+    <data name="Home_HeroSubtitle" xml:space="preserve"><value>Разкрийте вълнуващи оферти или превърнете съкровищата си в пари</value></data>
+    <data name="Home_SearchPlaceholder" xml:space="preserve"><value>Търсене на всичко...</value></data>
+    <data name="Home_AllTypes" xml:space="preserve"><value>Всички типове</value></data>
+    <data name="Home_Auctions" xml:space="preserve"><value>Наддавания</value></data>
+    <data name="Home_FixedPrice" xml:space="preserve"><value>Твърда цена</value></data>
+    <data name="Home_Search" xml:space="preserve"><value>Търсене</value></data>
+    <data name="Home_All" xml:space="preserve"><value>Всички</value></data>
+    <data name="Home_New" xml:space="preserve"><value>Ново</value></data>
+    <data name="Home_LikeNew" xml:space="preserve"><value>Като ново</value></data>
+    <data name="Home_Good" xml:space="preserve"><value>Добро</value></data>
+    <data name="Home_Fair" xml:space="preserve"><value>Задоволително</value></data>
+    <data name="Home_LatestListings" xml:space="preserve"><value>Последни обяви</value></data>
+    <data name="Home_ViewAll" xml:space="preserve"><value>Виж всички</value></data>
+    <data name="Home_AuctionBadge" xml:space="preserve"><value>Наддаване</value></data>
+    <data name="Home_FixedBadge" xml:space="preserve"><value>Фиксирана</value></data>
+    <data name="Home_Uncategorized" xml:space="preserve"><value>Без категория</value></data>
+    <data name="Home_Bid" xml:space="preserve"><value>оферта</value></data>
+    <data name="Home_Bids" xml:space="preserve"><value>оферти</value></data>
+    <data name="Home_HoursSuffix" xml:space="preserve"><value>ч</value></data>
+    <data name="Home_MinutesSuffix" xml:space="preserve"><value>мин</value></data>
+    <data name="Home_SecondsSuffix" xml:space="preserve"><value>св</value></data>
+    <data name="Home_Left" xml:space="preserve"><value>остава</value></data>
+    <data name="Home_NoItemsYet" xml:space="preserve"><value>Все още няма артикули</value></data>
+    <data name="Home_BeFirst" xml:space="preserve"><value>Бъдете първият, който качи нещо удивително!</value></data>
+    <data name="Home_StartSelling" xml:space="preserve"><value>Започни да продаваш</value></data>
+    <data name="Home_HowItWorks" xml:space="preserve"><value>Как работи</value></data>
+    <data name="Home_BrowseDiscover" xml:space="preserve"><value>Разгледай и разкрий</value></data>
+    <data name="Home_BrowseDiscoverDesc" xml:space="preserve"><value>Търсете хиляди уникални артикули във всички категории.</value></data>
+    <data name="Home_BidOrBuy" xml:space="preserve"><value>Наддавай или Купи сега</value></data>
+    <data name="Home_BidOrBuyDesc" xml:space="preserve"><value>Правете оферти в наддавания или взимайте артикули на твърда цена.</value></data>
+    <data name="Home_SellYourItems" xml:space="preserve"><value>Продай артикулите си</value></data>
+    <data name="Home_SellYourItemsDesc" xml:space="preserve"><value>Качете артикулите си и стигнете до купувачи по целия свят.</value></data>
+    <data name="Privacy_Title" xml:space="preserve"><value>Поверителност</value></data>
+    <data name="Privacy_Policy" xml:space="preserve"><value>Поверителност</value></data>
+    <data name="Privacy_LastUpdated" xml:space="preserve"><value>Последна актуализация:</value></data>
+    <data name="Privacy_Section1" xml:space="preserve"><value>1. Информация, която събираме</value></data>
+    <data name="Privacy_Section1Text" xml:space="preserve"><value>Ние събираме информация, която предоставяте директно, като вашето име, имейл адрес и детайли на обявите, когато създадете акаунт или качите артикул в BidByBits.</value></data>
+    <data name="Privacy_Section2" xml:space="preserve"><value>2. Как използваме вашата информация</value></data>
+    <data name="Privacy_Section2Text" xml:space="preserve"><value>Ние използваме информацията, за да поддържаме и усъвършенстваме услугите си. Това включва показване на вашите обяви, обработване на оферти и свързване с вас относно акаунта ви.</value></data>
+    <data name="Privacy_Section3" xml:space="preserve"><value>3. Споделяне на информация</value></data>
+    <data name="Privacy_Section3Text" xml:space="preserve"><value>Ние не продаваме вашата лична информация. Вашето показвано име и артикули може да са видими за други потребители на платформата, колкото е необходимо за функционирането на пазара.</value></data>
+    <data name="Privacy_Section4" xml:space="preserve"><value>4. Сигурност на данните</value></data>
+    <data name="Privacy_Section4Text" xml:space="preserve"><value>Ние въвеждаме разумни мерки за сигурност, за да защитим личната си информация от неоторизиран достъп, промяна, разкриване или унищожаване.</value></data>
+    <data name="Privacy_Section5" xml:space="preserve"><value>5. Вашите права</value></data>
+    <data name="Privacy_Section5Text" xml:space="preserve"><value>Можете да поискате достъп до, коригиране или изтриване на личните си данни по всяко време, като се свържете с нас.</value></data>
+    <data name="Privacy_Section6" xml:space="preserve"><value>6. Контак</value></data>
+    <data name="Privacy_Section6Text" xml:space="preserve"><value>Ако имате въпроси относно тази Политика за поверителност, моля, свържете се с нас чрез платформата.</value></data>
+    <data name="Privacy_BackToHome" xml:space="preserve"><value>Обратно към началото</value></data>
+    <data name="Error_Title" xml:space="preserve"><value>Грешка</value></data>
+    <data name="Error_SomethingWrong" xml:space="preserve"><value>Нещо се обърка</value></data>
+    <data name="Error_Occurred" xml:space="preserve"><value>Възникна грешка при обработване на вашата заявка.</value></data>
+    <data name="Error_RequestId" xml:space="preserve"><value>Заявка №:</value></data>
+    <data name="Error_DevMode" xml:space="preserve"><value>Режим на разработка</value></data>
+    <data name="Error_DevModeMessage" xml:space="preserve"><value>Средата за разработка е активирана. Подробна информация за грешките се показва тук. За продукционна среда задайте</value></data>
+    <data name="Error_DevModeTo" xml:space="preserve"><value>на</value></data>
+    <data name="Error_BackToHome" xml:space="preserve"><value>Обратно към началото</value></data>
+    <data name="PlaceBid_TitlePrefix" xml:space="preserve"><value>Направи оферта - </value></data>
+    <data name="PlaceBid_Item" xml:space="preserve"><value>Артикул</value></data>
+    <data name="PlaceBid_CurrentHighestBid" xml:space="preserve"><value>Текуща най-висока оферта:</value></data>
+    <data name="PlaceBid_MinimumBid" xml:space="preserve"><value>Минимална оферта:</value></data>
+    <data name="PlaceBid_AuctionEnds" xml:space="preserve"><value>Наддаването приключва:</value></data>
+    <data name="PlaceBid_DaysSuffix" xml:space="preserve"><value>д</value></data>
+    <data name="PlaceBid_HoursSuffix" xml:space="preserve"><value>ч</value></data>
+    <data name="PlaceBid_MinutesSuffix" xml:space="preserve"><value>мин</value></data>
+    <data name="PlaceBid_SecondsSuffix" xml:space="preserve"><value>св</value></data>
+    <data name="PlaceBid_Remaining" xml:space="preserve"><value>оставащи</value></data>
+    <data name="PlaceBid_AuctionEnded" xml:space="preserve"><value>Наддаването приключи</value></data>
+    <data name="PlaceBid_PlaceYourBid" xml:space="preserve"><value>Направи своята оферта</value></data>
+    <data name="PlaceBid_YourBidAmount" xml:space="preserve"><value>Сума на офертата ($)</value></data>
+    <data name="PlaceBid_PlaceBid" xml:space="preserve"><value>Направи оферта</value></data>
+    <data name="PlaceBid_BackToItem" xml:space="preserve"><value>Обратно към артикула</value></data>
+    <data name="Browse_Title" xml:space="preserve"><value>Разглеждане на артикули - BidByBits</value></data>
+    <data name="Browse_Heading" xml:space="preserve"><value>Разглеждане на артикули</value></data>
+    <data name="Browse_Results" xml:space="preserve"><value>резултата</value></data>
+    <data name="Browse_Filters" xml:space="preserve"><value>Филтри</value></data>
+    <data name="Browse_Search" xml:space="preserve"><value>Търсене</value></data>
+    <data name="Browse_Keywords" xml:space="preserve"><value>Ключови думи...</value></data>
+    <data name="Browse_Type" xml:space="preserve"><value>Тип</value></data>
+    <data name="Browse_All" xml:space="preserve"><value>Всички</value></data>
+    <data name="Browse_Auction" xml:space="preserve"><value>Наддаване</value></data>
+    <data name="Browse_FixedPrice" xml:space="preserve"><value>Твърда цена</value></data>
+    <data name="Browse_Condition" xml:space="preserve"><value>Състояние</value></data>
+    <data name="Browse_Any" xml:space="preserve"><value>Всички</value></data>
+    <data name="Browse_New" xml:space="preserve"><value>Ново</value></data>
+    <data name="Browse_LikeNew" xml:space="preserve"><value>Като ново</value></data>
+    <data name="Browse_Good" xml:space="preserve"><value>Добро</value></data>
+    <data name="Browse_Fair" xml:space="preserve"><value>Задоволително</value></data>
+    <data name="Browse_Category" xml:space="preserve"><value>Категория</value></data>
+    <data name="Browse_AllCategories" xml:space="preserve"><value>Всички категории</value></data>
+    <data name="Browse_PriceRange" xml:space="preserve"><value>Ценови диапазон</value></data>
+    <data name="Browse_Min" xml:space="preserve"><value>Мин</value></data>
+    <data name="Browse_Max" xml:space="preserve"><value>Макс</value></data>
+    <data name="Browse_BestOfferOnly" xml:space="preserve"><value>Само с най-добра оферта</value></data>
+    <data name="Browse_SortBy" xml:space="preserve"><value>Подреди по</value></data>
+    <data name="Browse_NewestFirst" xml:space="preserve"><value>Най-нови първо</value></data>
+    <data name="Browse_EndingSoon" xml:space="preserve"><value>Изтичат скоро</value></data>
+    <data name="Browse_PriceLowHigh" xml:space="preserve"><value>Цена: Ниска към висока</value></data>
+    <data name="Browse_PriceHighLow" xml:space="preserve"><value>Цена: Висока към ниска</value></data>
+    <data name="Browse_ApplyFilters" xml:space="preserve"><value>Приложи филтрите</value></data>
+    <data name="Browse_ClearAll" xml:space="preserve"><value>Изчисти всички</value></data>
+    <data name="Browse_Fixed" xml:space="preserve"><value>Фиксирана</value></data>
+    <data name="Browse_Uncategorized" xml:space="preserve"><value>Без категория</value></data>
+    <data name="Browse_Bid" xml:space="preserve"><value>оферта</value></data>
+    <data name="Browse_Bids" xml:space="preserve"><value>оферти</value></data>
+    <data name="Browse_TimeLeftHours" xml:space="preserve"><value>{0}Ч {1}Мин остава</value></data>
+    <data name="Browse_TimeLeftMinutes" xml:space="preserve"><value>{0}Мин остава</value></data>
+    <data name="Browse_TimeLeftSeconds" xml:space="preserve"><value>{0}Св остава</value></data>
+    <data name="Browse_Ended" xml:space="preserve"><value>Приключено</value></data>
+    <data name="Browse_PageNav" xml:space="preserve"><value>Навигация по страници</value></data>
+    <data name="Browse_Prev" xml:space="preserve"><value>Назад</value></data>
+    <data name="Browse_Next" xml:space="preserve"><value>Напред</value></data>
+    <data name="Browse_NoItemsFound" xml:space="preserve"><value>Не са намерени артикули</value></data>
+    <data name="Browse_AdjustFilters" xml:space="preserve"><value>Опитайте да промените филтрите или ключовите думи</value></data>
+    <data name="Browse_ClearFilters" xml:space="preserve"><value>Изчисти филтрите</value></data>
+    <data name="Detail_Browse" xml:space="preserve"><value>Разглеждане</value></data>
+    <data name="Detail_BreadcrumbNav" xml:space="preserve"><value>Навигационна верига</value></data>
+    <data name="Detail_Seller" xml:space="preserve"><value>Продавач:</value></data>
+    <data name="Detail_Condition" xml:space="preserve"><value>Състояние:</value></data>
+    <data name="Detail_CurrentHighestBid" xml:space="preserve"><value>Текуща най-висока оферта</value></data>
+    <data name="Detail_Bid" xml:space="preserve"><value>оферта</value></data>
+    <data name="Detail_Bids" xml:space="preserve"><value>оферти</value></data>
+    <data name="Detail_Placed" xml:space="preserve"><value>направени</value></data>
+    <data name="Detail_ReserveMet" xml:space="preserve"><value>Резервна цена постигната</value></data>
+    <data name="Detail_Hrs" xml:space="preserve"><value>Ч</value></data>
+    <data name="Detail_Min" xml:space="preserve"><value>Мин</value></data>
+    <data name="Detail_Sec" xml:space="preserve"><value>Св</value></data>
+    <data name="Detail_AuctionEnded" xml:space="preserve"><value>Това наддаване приключи.</value></data>
+    <data name="Detail_YourBid" xml:space="preserve"><value>Вашата оферта</value></data>
+    <data name="Detail_PlaceBid" xml:space="preserve"><value>Направи оферта</value></data>
+    <data name="Detail_BuyNow" xml:space="preserve"><value>Купи сега</value></data>
+    <data name="Detail_FixedPrice" xml:space="preserve"><value>Твърда цена</value></data>
+    <data name="Detail_OrBuyItNow" xml:space="preserve"><value>или Купи сега за</value></data>
+    <data name="Detail_Shipping" xml:space="preserve"><value>Доставка</value></data>
+    <data name="Detail_FreeShipping" xml:space="preserve"><value>Безплатна доставка</value></data>
+    <data name="Detail_ShippingCost" xml:space="preserve"><value>{0} $ доставка</value></data>
+    <data name="Detail_Returns" xml:space="preserve"><value>Връщания</value></data>
+    <data name="Detail_DayReturns" xml:space="preserve"><value>{0}-дневно връщане</value></data>
+    <data name="Detail_NoReturns" xml:space="preserve"><value>Без връщане</value></data>
+    <data name="Detail_Category" xml:space="preserve"><value>Категория</value></data>
+    <data name="Detail_BestOfferAccepted" xml:space="preserve"><value>Най-добра оферта приета!</value></data>
+    <data name="Detail_Login" xml:space="preserve"><value>Влезте</value></data>
+    <data name="Detail_ToMakeOffer" xml:space="preserve"><value>, за да направите оферта.</value></data>
+    <data name="Detail_EditItem" xml:space="preserve"><value>Редактирай артикула</value></data>
+    <data name="Detail_CancelConfirm" xml:space="preserve"><value>Откажи тази обява?</value></data>
+    <data name="Detail_Cancel" xml:space="preserve"><value>Отказ</value></data>
+    <data name="Detail_LoginToBid" xml:space="preserve"><value>Влезте, за да правите оферти</value></data>
+    <data name="Detail_SellerCannotBid" xml:space="preserve"><value>Вие сте продавачът и не можете да правите оферти за собствените си артикули.</value></data>
+    <data name="Detail_Description" xml:space="preserve"><value>Описание</value></data>
+    <data name="Detail_BidHistory" xml:space="preserve"><value>История на офертите</value></data>
+    <data name="Detail_Bidder" xml:space="preserve"><value>Купувач</value></data>
+    <data name="Detail_Amount" xml:space="preserve"><value>Сума</value></data>
+    <data name="Detail_Time" xml:space="preserve"><value>Час</value></data>
+    <data name="Detail_NoBidsYet" xml:space="preserve"><value>Все още няма оферти. Бъдете първи!</value></data>
+    <data name="Detail_CurrentBid" xml:space="preserve"><value>Текуща оферта</value></data>
+    <data name="Detail_BidAction" xml:space="preserve"><value>Оферта</value></data>
+    <data name="Detail_PlaceYourBid" xml:space="preserve"><value>Направи своята оферта</value></data>
+    <data name="Detail_YourBidAmount" xml:space="preserve"><value>Сума на офертата ($)</value></data>
+    <data name="Detail_MinimumBid" xml:space="preserve"><value>Минимална оферта:</value></data>
+    <data name="Create_Title" xml:space="preserve"><value>Създай нов артикул</value></data>
+    <data name="Create_Heading" xml:space="preserve"><value>Създай нова обява</value></data>
+    <data name="Create_ListingDetails" xml:space="preserve"><value>Детайли на обявата</value></data>
+    <data name="Create_TitleLabel" xml:space="preserve"><value>Заглавие</value></data>
+    <data name="Create_TitlePlaceholder" xml:space="preserve"><value>напр. Винтилен обектив — Canon FD 50mm f/1.4</value></data>
+    <data name="Create_TitleHint" xml:space="preserve"><value>Макс. 80 символа — бъдете конкретни!</value></data>
+    <data name="Create_CategoryLabel" xml:space="preserve"><value>Категория</value></data>
+    <data name="Create_CategoryPlaceholder" xml:space="preserve"><value>Въведете, за да търсите категории...</value></data>
+    <data name="Create_CategoryHint" xml:space="preserve"><value>Въведете, за да търсите, след това изберете от падащото меню</value></data>
+    <data name="Create_ConditionLabel" xml:space="preserve"><value>Състояние</value></data>
+    <data name="Create_ConditionSelect" xml:space="preserve"><value>Изберете състояние...</value></data>
+    <data name="Create_ConditionOther" xml:space="preserve"><value>Друго</value></data>
+    <data name="Create_ConditionNew" xml:space="preserve"><value>Ново</value></data>
+    <data name="Create_ConditionUsed" xml:space="preserve"><value>Употребяван</value></data>
+    <data name="Create_ConditionRefurbished" xml:space="preserve"><value>Рециклиран/Възстановен</value></data>
+    <data name="Create_DescriptionLabel" xml:space="preserve"><value>Описание</value></data>
+    <data name="Create_DescriptionPlaceholder" xml:space="preserve"><value>Опишете артикула си подробно — състояние, характеристики, всички недостатъци...</value></data>
+    <data name="Create_DescriptionHint" xml:space="preserve"><value>Колкото повече подробности, толкова по-добри са шансовете ви за продажба!</value></data>
+    <data name="Create_Photos" xml:space="preserve"><value>Снимки</value></data>
+    <data name="Create_PhotosHint" xml:space="preserve"><value>Макс. 5MB на снимка. Приети JPG, PNG, WebP, GIF. До 5 снимки.</value></data>
+    <data name="Create_Pricing" xml:space="preserve"><value>Ценообразуване</value></data>
+    <data name="Create_ListingType" xml:space="preserve"><value>Тип обява</value></data>
+    <data name="Create_Auction" xml:space="preserve"><value>Надаване</value></data>
+    <data name="Create_DefaultFixedPrice" xml:space="preserve"><value>(По подразбиране: Твърда цена)</value></data>
+    <data name="Create_StartPrice" xml:space="preserve"><value>Начална цена ($)</value></data>
+    <data name="Create_EnableBuyItNow" xml:space="preserve"><value>Активирай "Купи сега"</value></data>
+    <data name="Create_BuyItNowPrice" xml:space="preserve"><value>Цена "Купи сега" ($)</value></data>
+    <data name="Create_BuyItNowHint" xml:space="preserve"><value>Трябва да е равна на или по-висока от началната цена</value></data>
+    <data name="Create_AcceptBestOffer" xml:space="preserve"><value>Приеми най-добра оферта</value></data>
+    <data name="Create_ReservePrice" xml:space="preserve"><value>Резервна цена ($) — По избор</value></data>
+    <data name="Create_ReservePriceHint" xml:space="preserve"><value>Артикулът няма да се продади, освен ако офертите не достигнат тази сума</value></data>
+    <data name="Create_Shipping" xml:space="preserve"><value>Доставка</value></data>
+    <data name="Create_ShippingMethod" xml:space="preserve"><value>Метод на доставка</value></data>
+    <data name="Create_ShippingSelfPickup" xml:space="preserve"><value>Само лично вземане</value></data>
+    <data name="Create_ShippingFree" xml:space="preserve"><value>Безплатна доставка</value></data>
+    <data name="Create_ShippingFlatRate" xml:space="preserve"><value>Фиксирана такса доставка</value></data>
+    <data name="Create_ShippingCalculated" xml:space="preserve"><value>Изчислена доставка</value></data>
+    <data name="Create_PickupLocation" xml:space="preserve"><value>Място за вземане</value></data>
+    <data name="Create_PickupLocationPlaceholder" xml:space="preserve"><value>напр. Център, главна улица</value></data>
+    <data name="Create_WhoCoversShipping" xml:space="preserve"><value>Кой покрива доставката?</value></data>
+    <data name="Create_BuyerPays" xml:space="preserve"><value>Плаща купувачът</value></data>
+    <data name="Create_SellerPays" xml:space="preserve"><value>Плаща продавачът</value></data>
+    <data name="Create_ShippingCost" xml:space="preserve"><value>Цена на доставката ($)</value></data>
+    <data name="Create_OfferFreeShipping" xml:space="preserve"><value>Предложи безплатна доставка</value></data>
+    <data name="Create_ReturnPolicy" xml:space="preserve"><value>Политика за връщане</value></data>
+    <data name="Create_ReturnNoReturns" xml:space="preserve"><value>Без връщане</value></data>
+    <data name="Create_ReturnMoneyBack" xml:space="preserve"><value>Възстановяване на сумата (30 дни)</value></data>
+    <data name="Create_ReturnReplacement" xml:space="preserve"><value>Подмяна (30 дни)</value></data>
+    <data name="Create_ReturnSellerDiscretion" xml:space="preserve"><value>Преценка на продавача</value></data>
+    <data name="Create_ReturnPeriod" xml:space="preserve"><value>Период за връщане (дни)</value></data>
+    <data name="Create_CreateListing" xml:space="preserve"><value>Създай обява</value></data>
+    <data name="Create_Cancel" xml:space="preserve"><value>Отказ</value></data>
+    <data name="ItemEdit_Title" xml:space="preserve"><value>Редактиране на обява - BidByBits</value></data>
+    <data name="ItemEdit_Heading" xml:space="preserve"><value>Редактирай обява</value></data>
+    <data name="ItemEdit_BackToItem" xml:space="preserve"><value>Обратно към артикула</value></data>
+    <data name="ItemEdit_BasicInformation" xml:space="preserve"><value>Основна информация</value></data>
+    <data name="ItemEdit_Description" xml:space="preserve"><value>Описание</value></data>
+    <data name="ItemEdit_Category" xml:space="preserve"><value>Категория</value></data>
+    <data name="ItemEdit_SelectCategory" xml:space="preserve"><value>Изберете категория...</value></data>
+    <data name="ItemEdit_Condition" xml:space="preserve"><value>Състояние</value></data>
+    <data name="ItemEdit_Photos" xml:space="preserve"><value>Снимки</value></data>
+    <data name="ItemEdit_TickToRemove" xml:space="preserve"><value>Отбележете снимка, за да я премахнете при запис.</value></data>
+    <data name="ItemEdit_Remove" xml:space="preserve"><value>Премахни</value></data>
+    <data name="ItemEdit_NoPhotos" xml:space="preserve"><value>Все още няма снимки.</value></data>
+    <data name="ItemEdit_AddMorePhotos" xml:space="preserve"><value>Добавете още снимки</value></data>
+    <data name="ItemEdit_Pricing" xml:space="preserve"><value>Ценообразуване</value></data>
+    <data name="ItemEdit_StartPrice" xml:space="preserve"><value>Начална цена ($)</value></data>
+    <data name="ItemEdit_BuyItNowPrice" xml:space="preserve"><value>Цена "Купи сега" ($)</value></data>
+    <data name="ItemEdit_ReservePrice" xml:space="preserve"><value>Резервна цена ($)</value></data>
+    <data name="ItemEdit_AcceptBestOffers" xml:space="preserve"><value>Приеми най-добрите оферти</value></data>
+    <data name="ItemEdit_ShippingReturns" xml:space="preserve"><value>Доставка и връщане</value></data>
+    <data name="ItemEdit_ShippingType" xml:space="preserve"><value>Тип доставка</value></data>
+    <data name="ItemEdit_ShippingCost" xml:space="preserve"><value>Цена на доставката ($)</value></data>
+    <data name="ItemEdit_FreeShipping" xml:space="preserve"><value>Безплатна доставка</value></data>
+    <data name="ItemEdit_ReturnPolicy" xml:space="preserve"><value>Политика за връщане</value></data>
+    <data name="ItemEdit_ReturnWindow" xml:space="preserve"><value>Период за връщане (дни)</value></data>
+    <data name="ItemEdit_ShippingDetails" xml:space="preserve"><value>Детайли за доставка</value></data>
+    <data name="ItemEdit_ShippingCostResponsibility" xml:space="preserve"><value>Отговорност за цена на доставката</value></data>
+    <data name="ItemEdit_WhoPaysShipping" xml:space="preserve"><value>Кой плаща доставката?</value></data>
+    <data name="ItemEdit_SaveChanges" xml:space="preserve"><value>Запази промените</value></data>
+    <data name="ItemEdit_Cancel" xml:space="preserve"><value>Отказ</value></data>
+    <data name="Confirm_PageTitle" xml:space="preserve"><value>Потвърди покупката - BidByBits</value></data>
+    <data name="Confirm_Back" xml:space="preserve"><value>Обратно</value></data>
+    <data name="Confirm_Purchase" xml:space="preserve"><value>Потвърди покупката</value></data>
+    <data name="Confirm_Seller" xml:space="preserve"><value>Продавач</value></data>
+    <data name="Confirm_Condition" xml:space="preserve"><value>Състояние</value></data>
+    <data name="Confirm_PriceSummary" xml:space="preserve"><value>Обобщение на цената</value></data>
+    <data name="Confirm_BuyItNowPrice" xml:space="preserve"><value>Цена "Купи сега"</value></data>
+    <data name="Confirm_Shipping" xml:space="preserve"><value>Доставка</value></data>
+    <data name="Confirm_Free" xml:space="preserve"><value>БЕЗПЛАТНО</value></data>
+    <data name="Confirm_Total" xml:space="preserve"><value>Общо</value></data>
+    <data name="Confirm_ShippingDetails" xml:space="preserve"><value>Детайли за доставката</value></data>
+    <data name="Confirm_ReturnPolicy" xml:space="preserve"><value>Политика за връщане</value></data>
+    <data name="Confirm_DayReturn" xml:space="preserve"><value>{0}-дневно връщане</value></data>
+    <data name="Confirm_NoReturns" xml:space="preserve"><value>Без връщане</value></data>
+    <data name="Confirm_DeliveryDetails" xml:space="preserve"><value>Детайли за доставката</value></data>
+    <data name="Confirm_HowReceive" xml:space="preserve"><value>Как бихте искали да го получите?</value></data>
+    <data name="Confirm_PersonalPickup" xml:space="preserve"><value>Лично вземане</value></data>
+    <data name="Confirm_RecipientName" xml:space="preserve"><value>Име на получателя</value></data>
+    <data name="Confirm_FullName" xml:space="preserve"><value>Пълно име</value></data>
+    <data name="Confirm_PhoneNumber" xml:space="preserve"><value>Телефонен номер</value></data>
+    <data name="Confirm_PhonePlaceholder" xml:space="preserve"><value>напр. 0888 123 456</value></data>
+    <data name="Confirm_CourierText" xml:space="preserve"><value>Курьерът ще ви изпрати SMS, за да уреди доставката.</value></data>
+    <data name="Confirm_City" xml:space="preserve"><value>Град</value></data>
+    <data name="Confirm_CityPlaceholder" xml:space="preserve"><value>напр. София</value></data>
+    <data name="Confirm_Address" xml:space="preserve"><value>Адрес</value></data>
+    <data name="Confirm_AddressPlaceholder" xml:space="preserve"><value>Улица, номер, вход, етаж, апартамент</value></data>
+    <data name="Confirm_PreFilled" xml:space="preserve"><value>Попълнено автоматично от запазания ви адрес. Може да го промените за тази поръчка или</value></data>
+    <data name="Confirm_UpdateProfile" xml:space="preserve"><value>да актуализирате профила си</value></data>
+    <data name="Confirm_PaymentMethod" xml:space="preserve"><value>Метод на плащане</value></data>
+    <data name="Confirm_Prepaid" xml:space="preserve"><value>Преплатено</value></data>
+    <data name="Confirm_PrepaidHint" xml:space="preserve"><value>платете директно на продавача, след това потвърдете</value></data>
+    <data name="Confirm_Cod" xml:space="preserve"><value>Наложен плащане</value></data>
+    <data name="Confirm_CodHint" xml:space="preserve"><value>платете на курьера, когато получите пратката</value></data>
+    <data name="Confirm_HeadsUp" xml:space="preserve"><value>Внимание:</value></data>
+    <data name="Confirm_CodDisclaimer1" xml:space="preserve"><value>при наложен плащане, плащането се събира от курьера и</value></data>
+    <data name="Confirm_CodDisclaimer2" xml:space="preserve"><value>BidByBits не може да решава спорове по плащане. Използвайте тази опция само с проверени продавачи.</value></data>
+    <data name="Confirm_Agree" xml:space="preserve"><value>Като потвърдите, вие се съгласявате да купите този артикул на посочената цена. Ще бъде уведомён продавачът и ще уреди доставката.</value></data>
+    <data name="Confirm_Cancel" xml:space="preserve"><value>Отказ</value></data>
+    <data name="MyOrders_PageTitle" xml:space="preserve"><value>Моите поръчки - BidByBits</value></data>
+    <data name="MyOrders_Title" xml:space="preserve"><value>Моите поръчки</value></data>
+    <data name="MyOrders_BackToDashboard" xml:space="preserve"><value>Обратно към таблото</value></data>
+    <data name="MyOrders_OrderNo" xml:space="preserve"><value>Поръчка №</value></data>
+    <data name="MyOrders_Pending" xml:space="preserve"><value>В изчакване</value></data>
+    <data name="MyOrders_Shipped" xml:space="preserve"><value>Изпратено</value></data>
+    <data name="MyOrders_Completed" xml:space="preserve"><value>Завършено</value></data>
+    <data name="MyOrders_Cancelled" xml:space="preserve"><value>Отказано</value></data>
+    <data name="MyOrders_Refunded" xml:space="preserve"><value>Върната сума</value></data>
+    <data name="MyOrders_ViewDetails" xml:space="preserve"><value>Виж детайли</value></data>
+    <data name="MyOrders_NoPurchases" xml:space="preserve"><value>Все още не сте направили покупки.</value></data>
+    <data name="MyOrders_BrowseItems" xml:space="preserve"><value>Разглеждане на артикули</value></data>
+    <data name="OrderDetail_PageTitle" xml:space="preserve"><value>Детайли за поръчката - BidByBits</value></data>
+    <data name="OrderDetail_Back" xml:space="preserve"><value>Обратно</value></data>
+    <data name="OrderDetail_OrderNo" xml:space="preserve"><value>Поръчка №</value></data>
+    <data name="OrderDetail_OrderPlaced" xml:space="preserve"><value>Поръчка направена</value></data>
+    <data name="OrderDetail_Tracking" xml:space="preserve"><value>Проследяване</value></data>
+    <data name="OrderDetail_Delivery" xml:space="preserve"><value>Доставка</value></data>
+    <data name="OrderDetail_PersonalPickup" xml:space="preserve"><value>Лично вземане</value></data>
+    <data name="OrderDetail_BuyerArrangesPickup" xml:space="preserve"><value>Купувачът ще уреди вземането директно с вас.</value></data>
+    <data name="OrderDetail_Courier" xml:space="preserve"><value>Курьер</value></data>
+    <data name="OrderDetail_Recipient" xml:space="preserve"><value>Получател</value></data>
+    <data name="OrderDetail_Phone" xml:space="preserve"><value>Телефон</value></data>
+    <data name="OrderDetail_City" xml:space="preserve"><value>Град</value></data>
+    <data name="OrderDetail_Address" xml:space="preserve"><value>Адрес</value></data>
+    <data name="OrderDetail_CopyAddress" xml:space="preserve"><value>Копирай адрес</value></data>
+    <data name="OrderDetail_TakeToOffice" xml:space="preserve"><value>Отнесете това до</value></data>
+    <data name="OrderDetail_OfficeSuffix" xml:space="preserve"><value>офис, или запазете вземане. Купувачът ще получи SMS от курьера, за да уреди доставката — номерът за проследяване е по избор.</value></data>
+    <data name="OrderDetail_Cod" xml:space="preserve"><value>Наложен плащане</value></data>
+    <data name="OrderDetail_CourierCollects" xml:space="preserve"><value>курьерът събира</value></data>
+    <data name="OrderDetail_CollectsFromBuyer" xml:space="preserve"><value>от купувача при доставката.</value></data>
+    <data name="OrderDetail_OrderSummary" xml:space="preserve"><value>Обобщение на поръчката</value></data>
+    <data name="OrderDetail_OrderStatus" xml:space="preserve"><value>Статус на поръчката</value></data>
+    <data name="OrderDetail_Pending" xml:space="preserve"><value>В изчакване</value></data>
+    <data name="OrderDetail_Shipped" xml:space="preserve"><value>Изпратено</value></data>
+    <data name="OrderDetail_Completed" xml:space="preserve"><value>Завършено</value></data>
+    <data name="OrderDetail_Cancelled" xml:space="preserve"><value>Отказано</value></data>
+    <data name="OrderDetail_Refunded" xml:space="preserve"><value>Върната сума</value></data>
+    <data name="OrderDetail_PaymentMethod" xml:space="preserve"><value>Метод на плащане</value></data>
+    <data name="OrderDetail_Prepaid" xml:space="preserve"><value>Преплатено</value></data>
+    <data name="OrderDetail_PaymentStatus" xml:space="preserve"><value>Статус на плащане</value></data>
+    <data name="OrderDetail_Paid" xml:space="preserve"><value>Платено</value></data>
+    <data name="OrderDetail_Unpaid" xml:space="preserve"><value>Неплатено</value></data>
+    <data name="OrderDetail_Total" xml:space="preserve"><value>Общо</value></data>
+    <data name="OrderDetail_ConfirmCancel" xml:space="preserve"><value>Сигурни ли сте, че искате да откажете тази поръчка?</value></data>
+    <data name="OrderDetail_CancelOrder" xml:space="preserve"><value>Откажи поръчката</value></data>
+    <data name="OrderDetail_MarkAsPaid" xml:space="preserve"><value>Маркирай като платено</value></data>
+    <data name="OrderDetail_ConfirmDelivery" xml:space="preserve"><value>Потвърди доставката</value></data>
+    <data name="OrderDetail_RefuseOrder" xml:space="preserve"><value>Откажи поръчката</value></data>
+    <data name="OrderDetail_Copied" xml:space="preserve"><value>Детайлите за доставката са копирани в клипборда.</value></data>
+    <data name="Refuse_PageTitle" xml:space="preserve"><value>Откажи поръчката - BidByBits</value></data>
+    <data name="Refuse_RefuseOrderNo" xml:space="preserve"><value>Откажи поръчка №</value></data>
+    <data name="Refuse_RefusingFor" xml:space="preserve"><value>Отказвате поръчката за</value></data>
+    <data name="Refuse_WillBeRelisted" xml:space="preserve"><value>Артикулът ще бъде прекачен отново и поръчката ще бъде маркирана като възстановена.</value></data>
+    <data name="Refuse_ReturnProof" xml:space="preserve"><value>Доказателство за връщане (по избор)</value></data>
+    <data name="Refuse_AttachHint" xml:space="preserve"><value>Прикачете снимка или касова бележка като доказателство за връщането, ако е налична.</value></data>
+    <data name="Refuse_ConfirmRefuse" xml:space="preserve"><value>Сигурни ли сте, че искате да откажете тази поръчка?</value></data>
+    <data name="Refuse_RefuseOrder" xml:space="preserve"><value>Откажи поръчката</value></data>
+    <data name="Refuse_Cancel" xml:space="preserve"><value>Отказ</value></data>
+    <data name="SellerOrders_PageTitle" xml:space="preserve"><value>Продавнически поръчки - BidByBits</value></data>
+    <data name="SellerOrders_Title" xml:space="preserve"><value>Продавнически поръчки</value></data>
+    <data name="SellerOrders_BackToBrowse" xml:space="preserve"><value>Обратно към разглеждането</value></data>
+    <data name="SellerOrders_SoldTo" xml:space="preserve"><value>Продадено на:</value></data>
+    <data name="SellerOrders_Pending" xml:space="preserve"><value>В изчакване</value></data>
+    <data name="SellerOrders_Completed" xml:space="preserve"><value>Завършено</value></data>
+    <data name="SellerOrders_Shipped" xml:space="preserve"><value>Изпратено</value></data>
+    <data name="SellerOrders_Delivered" xml:space="preserve"><value>Доставено</value></data>
+    <data name="SellerOrders_Cancelled" xml:space="preserve"><value>Отказано</value></data>
+    <data name="SellerOrders_TrackingPlaceholder" xml:space="preserve"><value>Номер за проследяване (по избор)</value></data>
+    <data name="SellerOrders_MarkShipped" xml:space="preserve"><value>Маркирай като изпратено</value></data>
+    <data name="SellerOrders_Ship" xml:space="preserve"><value>Изпрати</value></data>
+    <data name="SellerOrders_Details" xml:space="preserve"><value>Детайли</value></data>
+    <data name="SellerOrders_NoOrders" xml:space="preserve"><value>Все още няма продавнически поръчки</value></data>
+    <data name="SellerOrders_NoOrdersHint" xml:space="preserve"><value>Когато някой купува вашия артикул, той ще се появи тук.</value></data>
+    <data name="MyItems_PageTitle" xml:space="preserve"><value>Моите артикули - BidByBits</value></data>
+    <data name="MyItems_MyListings" xml:space="preserve"><value>Моите обяви</value></data>
+    <data name="MyItems_NewListing" xml:space="preserve"><value>Нова обява</value></data>
+    <data name="MyItems_All" xml:space="preserve"><value>Всички</value></data>
+    <data name="MyItems_Active" xml:space="preserve"><value>Активен</value></data>
+    <data name="MyItems_Sold" xml:space="preserve"><value>Продаден</value></data>
+    <data name="MyItems_Cancelled" xml:space="preserve"><value>Отказан</value></data>
+    <data name="MyItems_Title" xml:space="preserve"><value>Заглавие</value></data>
+    <data name="MyItems_Type" xml:space="preserve"><value>Тип</value></data>
+    <data name="MyItems_Price" xml:space="preserve"><value>Цена</value></data>
+    <data name="MyItems_Status" xml:space="preserve"><value>Статус</value></data>
+    <data name="MyItems_Bids" xml:space="preserve"><value>Оферти</value></data>
+    <data name="MyItems_Actions" xml:space="preserve"><value>Действия</value></data>
+    <data name="MyItems_Auction" xml:space="preserve"><value>Наддаване</value></data>
+    <data name="MyItems_Fixed" xml:space="preserve"><value>Фиксирана</value></data>
+    <data name="MyItems_View" xml:space="preserve"><value>Виж</value></data>
+    <data name="MyItems_Edit" xml:space="preserve"><value>Редактирай</value></data>
+    <data name="MyItems_MarkSoldConfirm" xml:space="preserve"><value>Маркирай това наддаване като продадено?</value></data>
+    <data name="MyItems_MarkSold" xml:space="preserve"><value>Маркирай като продаден</value></data>
+    <data name="MyItems_CancelConfirm" xml:space="preserve"><value>Откажи тази обява?</value></data>
+    <data name="MyItems_Cancel" xml:space="preserve"><value>Отказ</value></data>
+    <data name="MyItems_DeleteConfirm" xml:space="preserve"><value>Изтрий тази обява завинаги? Това не може да бъде отменено.</value></data>
+    <data name="MyItems_Delete" xml:space="preserve"><value>Изтрий</value></data>
+    <data name="MyItems_PageNavigation" xml:space="preserve"><value>Навигация по страници</value></data>
+    <data name="MyItems_NoListings" xml:space="preserve"><value>Все още няма обяви</value></data>
+    <data name="MyItems_NoListingsHint" xml:space="preserve"><value>Започнете да продавате, като създадете първата си обява!</value></data>
+    <data name="MyItems_CreateFirst" xml:space="preserve"><value>Създай първата си обява</value></data>
+    <data name="ProfileMe_PageTitle" xml:space="preserve"><value>Моят профил - BidByBits</value></data>
+    <data name="ProfileMe_MemberSince" xml:space="preserve"><value>Член от</value></data>
+    <data name="ProfileMe_Listings" xml:space="preserve"><value>Обяви</value></data>
+    <data name="ProfileMe_Sold" xml:space="preserve"><value>Продадени</value></data>
+    <data name="ProfileMe_Reviews" xml:space="preserve"><value>Отзиви</value></data>
+    <data name="ProfileMe_Rating" xml:space="preserve"><value>Оценка</value></data>
+    <data name="ProfileMe_EditProfile" xml:space="preserve"><value>Редактирай профил</value></data>
+    <data name="ProfileMe_MyListings" xml:space="preserve"><value>Моите обяви</value></data>
+    <data name="ProfileMe_MyListingsHint" xml:space="preserve"><value>Виж и управлявай артикулите си</value></data>
+    <data name="ProfileMe_MyOrders" xml:space="preserve"><value>Моите поръчки</value></data>
+    <data name="ProfileMe_MyOrdersHint" xml:space="preserve"><value>Виж историята на покупките си</value></data>
+    <data name="ProfileMe_Sales" xml:space="preserve"><value>Продажби</value></data>
+    <data name="ProfileMe_SalesHint" xml:space="preserve"><value>Поръчки, които трябва да изпратиш</value></data>
+    <data name="ProfileEdit_PageTitle" xml:space="preserve"><value>Редактирай профил - BidByBits</value></data>
+    <data name="ProfileEdit_EditProfile" xml:space="preserve"><value>Редактирай профил</value></data>
+    <data name="ProfileEdit_BackToProfile" xml:space="preserve"><value>Обратно към профила</value></data>
+    <data name="ProfileEdit_DisplayName" xml:space="preserve"><value>Показвано име</value></data>
+    <data name="ProfileEdit_DisplayNameRequired" xml:space="preserve"><value>Показваното име е задължително.</value></data>
+    <data name="ProfileEdit_Email" xml:space="preserve"><value>Имейл</value></data>
+    <data name="ProfileEdit_EmailRequired" xml:space="preserve"><value>Имейлът е задължителен.</value></data>
+    <data name="ProfileEdit_DefaultShippingAddress" xml:space="preserve"><value>Адрес по подразбиране за доставка</value></data>
+    <data name="ProfileEdit_SavedAddressHint" xml:space="preserve"><value>Запазен, за да попълни автоматично детайлите за доставка, когато купувате. Може да го промените за всяка поръчка.</value></data>
+    <data name="ProfileEdit_RecipientName" xml:space="preserve"><value>Име на получателя</value></data>
+    <data name="ProfileEdit_FullName" xml:space="preserve"><value>Пълно име</value></data>
+    <data name="ProfileEdit_PhoneNumber" xml:space="preserve"><value>Телефонен номер</value></data>
+    <data name="ProfileEdit_PhonePlaceholder" xml:space="preserve"><value>напр. 0888 123 456</value></data>
+    <data name="ProfileEdit_City" xml:space="preserve"><value>Град</value></data>
+    <data name="ProfileEdit_CityPlaceholder" xml:space="preserve"><value>напр. София</value></data>
+    <data name="ProfileEdit_Address" xml:space="preserve"><value>Адрес</value></data>
+    <data name="ProfileEdit_AddressPlaceholder" xml:space="preserve"><value>Улица, номер, вход, етаж, апартамент</value></data>
+    <data name="ProfileEdit_SaveChanges" xml:space="preserve"><value>Запази промените</value></data>
+    <data name="ProfileView_MemberSince" xml:space="preserve"><value>Член от</value></data>
+    <data name="ProfileView_Listings" xml:space="preserve"><value>Обяви</value></data>
+    <data name="ProfileView_Sold" xml:space="preserve"><value>Продадени</value></data>
+    <data name="ProfileView_Reviews" xml:space="preserve"><value>Отзиви</value></data>
+    <data name="ProfileView_Rating" xml:space="preserve"><value>Оценка</value></data>
+    <data name="ProfileView_RateThisUser" xml:space="preserve"><value>Оцени този потребител</value></data>
+    <data name="ProfileView_NoReviews" xml:space="preserve"><value>Все още няма отзиви.</value></data>
+    <data name="ProfileView_Rate" xml:space="preserve"><value>Оцени</value></data>
+    <data name="ProfileView_Score" xml:space="preserve"><value>Оценка</value></data>
+    <data name="ProfileView_Score5" xml:space="preserve"><value>5 - Отлично</value></data>
+    <data name="ProfileView_Score4" xml:space="preserve"><value>4 - Добро</value></data>
+    <data name="ProfileView_Score3" xml:space="preserve"><value>3 - Средно</value></data>
+    <data name="ProfileView_Score2" xml:space="preserve"><value>2 - Лошо</value></data>
+    <data name="ProfileView_Score1" xml:space="preserve"><value>1 - Ужасно</value></data>
+    <data name="ProfileView_CommentOptional" xml:space="preserve"><value>Коментар (по избор)</value></data>
+    <data name="ProfileView_ShareExperience" xml:space="preserve"><value>Споделете преживяването си...</value></data>
+    <data name="ProfileView_Cancel" xml:space="preserve"><value>Отказ</value></data>
+    <data name="ProfileView_SubmitRating" xml:space="preserve"><value>Изпрати оценка</value></data>
+</root>
