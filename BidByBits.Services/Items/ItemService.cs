@@ -1,9 +1,11 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
 using BidByBits.Data.Models.Dtos;
+using BidByBits.Data.Resources;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Services.Items;
 
@@ -11,33 +13,35 @@ public class ItemService : IItemService
 {
     private readonly ApplicationDbContext _db;
     private readonly IWebHostEnvironment _env;
+    private readonly IStringLocalizer<SharedResource> _localizer;
     private const int MaxFileSize = 5 * 1024 * 1024; // 5MB
     private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
 
-    public ItemService(ApplicationDbContext db, IWebHostEnvironment env)
+    public ItemService(ApplicationDbContext db, IWebHostEnvironment env, IStringLocalizer<SharedResource> localizer)
     {
         _db = db;
         _env = env;
+        _localizer = localizer;
     }
 
     public async Task<(bool Success, string? Error, ItemDetailDto? Data)> CreateItemAsync(int ownerId, CreateItemDto dto)
     {
         var owner = await _db.Users.FindAsync(ownerId);
         if (owner is null || !owner.IsActive)
-            return (false, "Owner not found or inactive.", null);
+            return (false, _localizer["Err_OwnerNotFound"], null);
 
         var category = await _db.Categories.FindAsync(dto.CategoryId);
         if (category is null)
-            return (false, "Invalid category.", null);
+            return (false, _localizer["Err_InvalidCategory"], null);
 
         if (dto.StartPrice <= 0)
-            return (false, "Start price must be greater than 0.", null);
+            return (false, _localizer["Err_StartPricePositive"], null);
 
         if (dto.BuyItNowPrice.HasValue && dto.BuyItNowPrice.Value < dto.StartPrice)
-            return (false, "Buy It Now price cannot be less than start price.", null);
+            return (false, _localizer["Err_BuyItNowLessThanStart"], null);
 
         if (dto.ReservePrice.HasValue && dto.ReservePrice.Value < dto.StartPrice)
-            return (false, "Reserve price cannot be less than start price.", null);
+            return (false, _localizer["Err_ReserveLessThanStart"], null);
 
         DateTime? auctionEnd = null;
         if (dto.Type == ItemType.Auction)
@@ -79,7 +83,7 @@ public class ItemService : IItemService
         {
             var uploadResults = await SaveImagesAsync(item.Id, dto.Images);
             if (!uploadResults.Any())
-                return (false, "Failed to save images.", null);
+                return (false, _localizer["Err_SaveImagesFailed"], null);
         }
 
         var detail = MapToDetailDto(await _db.Items
@@ -101,7 +105,7 @@ public class ItemService : IItemService
             .FirstOrDefaultAsync(i => i.Id == itemId);
 
         if (item is null)
-            return (false, "Item not found.", null);
+            return (false, _localizer["Err_ItemNotFound"], null);
 
         return (true, null, MapToDetailDto(item));
     }
@@ -130,26 +134,26 @@ public class ItemService : IItemService
     {
         var item = await _db.Items.FindAsync(itemId);
         if (item is null)
-            return (false, "Item not found.", null);
+            return (false, _localizer["Err_ItemNotFound"], null);
 
         if (item.OwnerId != ownerId)
-            return (false, "You do not own this item.", null);
+            return (false, _localizer["Err_NotOwner"], null);
 
         if (item.Status == ItemStatus.Sold || item.Status == ItemStatus.Cancelled)
-            return (false, $"Cannot update a {item.Status.ToString().ToLowerInvariant()} item.", null);
+            return (false, _localizer["Err_CannotUpdateStatus", item.Status.ToString().ToLowerInvariant()], null);
 
         if (dto.CategoryId.HasValue)
         {
             var category = await _db.Categories.FindAsync(dto.CategoryId.Value);
             if (category is null)
-                return (false, "Invalid category.", null);
+                return (false, _localizer["Err_InvalidCategory"], null);
         }
 
         if (dto.Title != null)
         {
             item.Title = dto.Title.Trim();
             if (item.Title.Length < 3 || item.Title.Length > 80)
-                return (false, "Title must be between 3 and 80 characters.", null);
+                return (false, _localizer["Err_TitleLength"], null);
         }
 
         if (dto.Description != null)
@@ -163,12 +167,12 @@ public class ItemService : IItemService
 
         var newStartPrice = dto.StartPrice ?? item.StartPrice;
         if (newStartPrice <= 0)
-            return (false, "Start price must be greater than 0.", null);
+            return (false, _localizer["Err_StartPricePositive"], null);
 
         if (dto.StartPrice.HasValue && dto.StartPrice.Value != item.StartPrice)
         {
             if (item.CurrentHighestBid > 0)
-                return (false, "Cannot change price after bids have been placed.", null);
+                return (false, _localizer["Err_PriceLockedByBids"], null);
             item.StartPrice = dto.StartPrice.Value;
             newStartPrice = dto.StartPrice.Value;
         }
@@ -176,14 +180,14 @@ public class ItemService : IItemService
         if (dto.BuyItNowPrice.HasValue)
         {
             if (dto.BuyItNowPrice.Value < newStartPrice)
-                return (false, "Buy It Now price cannot be less than start price.", null);
+                return (false, _localizer["Err_BuyItNowLessThanStart"], null);
             item.BuyItNowPrice = dto.BuyItNowPrice.Value;
         }
 
         if (dto.ReservePrice.HasValue)
         {
             if (dto.ReservePrice.Value < newStartPrice)
-                return (false, "Reserve price cannot be less than start price.", null);
+                return (false, _localizer["Err_ReserveLessThanStart"], null);
             item.ReservePrice = dto.ReservePrice;
         }
 
@@ -219,7 +223,7 @@ public class ItemService : IItemService
             }
             else if (newStatus == ItemStatus.Active && item.Status != ItemStatus.Active)
             {
-                return (false, "Cannot reactivate a sold or cancelled item.", null);
+                return (false, _localizer["Err_CannotReactivate"], null);
             }
         }
 
@@ -251,10 +255,10 @@ public class ItemService : IItemService
     {
         var item = await _db.Items.FindAsync(itemId);
         if (item is null)
-            return (false, "Item not found.");
+            return (false, _localizer["Err_ItemNotFound"]);
 
         if (item.OwnerId != ownerId)
-            return (false, "You do not own this item.");
+            return (false, _localizer["Err_NotOwner"]);
 
         var images = await _db.ItemImages.Where(i => i.ItemId == item.Id).ToListAsync();
         foreach (var img in images)
@@ -324,11 +328,11 @@ public class ItemService : IItemService
     {
         var item = await _db.Items.FirstOrDefaultAsync(i => i.Id == itemId && i.OwnerId == ownerId);
         if (item is null)
-            return (false, "Item not found.");
+            return (false, _localizer["Err_ItemNotFound"]);
 
         var image = await _db.ItemImages.FirstOrDefaultAsync(i => i.Id == imageId && i.ItemId == itemId);
         if (image is null)
-            return (false, "Image not found.");
+            return (false, _localizer["Err_ImageNotFound"]);
 
         var physicalPath = Path.Combine(_env.WebRootPath, image.FilePath.TrimStart('/'));
         if (File.Exists(physicalPath))

@@ -1,16 +1,20 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
+using BidByBits.Data.Resources;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Services.Bids;
 
 public class BidService : IBidService
 {
     private readonly ApplicationDbContext _db;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public BidService(ApplicationDbContext db)
+    public BidService(ApplicationDbContext db, IStringLocalizer<SharedResource> localizer)
     {
         _db = db;
+        _localizer = localizer;
     }
 
     public async Task<(bool Success, string? Error, BidDto? Data)> PlaceBidAsync(int itemId, int bidderId, decimal amount)
@@ -21,26 +25,26 @@ public class BidService : IBidService
             .FirstOrDefaultAsync(i => i.Id == itemId);
 
         if (item is null)
-            return (false, "Item not found.", null);
+            return (false, _localizer["Err_ItemNotFound"], null);
 
         if (item.Type != ItemType.Auction)
-            return (false, "This item is not an auction.", null);
+            return (false, _localizer["Err_NotAnAuction"], null);
 
         // Check if auction is active
         if (item.Status != ItemStatus.Active)
-            return (false, "This auction is no longer active.", null);
+            return (false, _localizer["Err_AuctionNotActive"], null);
 
         if (item.AuctionEnd.HasValue && item.AuctionEnd.Value <= DateTime.UtcNow)
-            return (false, "This auction has ended.", null);
+            return (false, _localizer["Err_AuctionEnded"], null);
 
         // Validate bidder is not the seller
         if (item.OwnerId == bidderId)
-            return (false, "You cannot bid on your own items.", null);
+            return (false, _localizer["Err_CannotBidOwnItem"], null);
 
         // Validate amount is higher than current highest bid
         var minBid = item.CurrentHighestBid > 0 ? item.CurrentHighestBid + 0.01m : item.StartPrice;
         if (amount < minBid)
-            return (false, $"Bid must be at least {minBid:C}.", null);
+            return (false, _localizer["Err_BidMinAmount", $"${minBid:F2}"], null);
 
         // Create bid
         var bid = new Bid

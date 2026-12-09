@@ -1,17 +1,21 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
 using BidByBits.Data.Models.Dtos;
+using BidByBits.Data.Resources;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Services.Orders;
 
 public class OrderService : IOrderService
 {
     private readonly ApplicationDbContext _context;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public OrderService(ApplicationDbContext context)
+    public OrderService(ApplicationDbContext context, IStringLocalizer<SharedResource> localizer)
     {
         _context = context;
+        _localizer = localizer;
     }
 
     public async Task<(bool success, string? error, OrderSummaryDto? order)> BuyNowAsync(int itemId, int buyerId, CheckoutRequestDto? checkout = null)
@@ -23,13 +27,13 @@ public class OrderService : IOrderService
                 .FirstOrDefaultAsync(i => i.Id == itemId && i.Status == ItemStatus.Active);
 
             if (item == null)
-                return (false, "Item not found or no longer available.", null);
+                return (false, _localizer["Err_ItemNotAvailable"], null);
 
             if (item.OwnerId == buyerId)
-                return (false, "You cannot buy your own item.", null);
+                return (false, _localizer["Err_CannotBuyOwnItem"], null);
 
             if (!item.BuyItNowPrice.HasValue || item.BuyItNowPrice.Value <= 0)
-                return (false, "This item is not available for Buy Now.", null);
+                return (false, _localizer["Err_NotAvailableBuyNow"], null);
 
             var order = new Order
             {
@@ -61,9 +65,9 @@ public class OrderService : IOrderService
                 if (order.CourierPreference != CourierPreference.Pickup)
                 {
                     if (string.IsNullOrWhiteSpace(order.ShippingPhone))
-                        return (false, "Phone number is required for courier delivery.", null);
+                        return (false, _localizer["Err_PhoneRequired"], null);
                     if (string.IsNullOrWhiteSpace(order.ShippingCity) || string.IsNullOrWhiteSpace(order.ShippingAddress))
-                        return (false, "City and address are required for courier delivery.", null);
+                        return (false, _localizer["Err_CityAddressRequired"], null);
                 }
             }
 
@@ -80,7 +84,7 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, $"Failed to process purchase: {ex.Message}", null);
+            return (false, _localizer["Err_FailedProcessPurchase", ex.Message], null);
         }
     }
 
@@ -103,7 +107,7 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, $"Failed to fetch orders: {ex.Message}", []);
+            return (false, _localizer["Err_FailedFetchOrders", ex.Message], []);
         }
     }
 
@@ -126,7 +130,7 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, $"Failed to fetch orders: {ex.Message}", []);
+            return (false, _localizer["Err_FailedFetchOrders", ex.Message], []);
         }
     }
 
@@ -142,7 +146,7 @@ public class OrderService : IOrderService
                 .FirstOrDefaultAsync(o => o.Id == orderId);
 
             if (order == null || (order.BuyerId != userId && order.SellerId != userId))
-                return (false, "Order not found or access denied.", null);
+                return (false, _localizer["Err_OrderNotFoundDenied"], null);
 
             var itemImg = order.Item?.Images.FirstOrDefault();
             var imgUrl = !string.IsNullOrEmpty(itemImg?.FilePath) ? $"/uploads/items/{itemImg.FileName}" : null;
@@ -174,7 +178,7 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, $"Failed to fetch order: {ex.Message}", null);
+            return (false, _localizer["Err_FailedFetchOrder", ex.Message], null);
         }
     }
 
@@ -184,7 +188,7 @@ public class OrderService : IOrderService
         {
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.SellerId == sellerId);
             if (order == null)
-                return (false, "Order not found.");
+                return (false, _localizer["Err_OrderNotFound"]);
 
             order.Shipped = true;
             order.TrackingNo = trackingNo;
@@ -195,7 +199,7 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, $"Failed to update shipment: {ex.Message}");
+            return (false, _localizer["Err_FailedUpdateShipment", ex.Message]);
         }
     }
 
@@ -205,10 +209,10 @@ public class OrderService : IOrderService
         {
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.BuyerId == buyerId);
             if (order == null)
-                return (false, "Order not found.");
+                return (false, _localizer["Err_OrderNotFound"]);
 
             if (order.Status != OrderStatus.Shipped)
-                return (false, "Only shipped orders can be marked as delivered.");
+                return (false, _localizer["Err_OnlyShippedDeliverable"]);
 
             order.Status = OrderStatus.Delivered;
             order.UpdatedAt = DateTime.UtcNow;
@@ -218,7 +222,7 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, $"Failed to mark order as delivered: {ex.Message}");
+            return (false, _localizer["Err_FailedMarkDelivered", ex.Message]);
         }
     }
 
@@ -228,16 +232,16 @@ public class OrderService : IOrderService
         {
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
             if (order == null)
-                return (false, "Order not found.");
+                return (false, _localizer["Err_OrderNotFound"]);
 
             if (order.BuyerId != userId && order.SellerId != userId)
-                return (false, "Access denied.");
+                return (false, _localizer["Err_AccessDenied"]);
 
             if (order.Status == OrderStatus.Cancelled || order.Status == OrderStatus.Refunded)
-                return (false, "Order is already cancelled or refunded.");
+                return (false, _localizer["Err_OrderAlreadyFinal"]);
 
             if (order.Shipped)
-                return (false, "Cannot cancel a shipped order.");
+                return (false, _localizer["Err_CannotCancelShipped"]);
 
             order.Status = OrderStatus.Cancelled;
             await _context.SaveChangesAsync();
@@ -254,7 +258,7 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, $"Failed to cancel order: {ex.Message}");
+            return (false, _localizer["Err_FailedCancelOrder", ex.Message]);
         }
     }
 
@@ -264,10 +268,10 @@ public class OrderService : IOrderService
         {
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.SellerId == sellerId);
             if (order == null)
-                return (false, "Order not found.");
+                return (false, _localizer["Err_OrderNotFound"]);
 
             if (order.Status == OrderStatus.Cancelled || order.Status == OrderStatus.Refunded)
-                return (false, "Cannot mark a cancelled or refunded order as paid.");
+                return (false, _localizer["Err_CannotMarkPaidFinal"]);
 
             order.Paid = true;
             order.UpdatedAt = DateTime.UtcNow;
@@ -277,7 +281,7 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, $"Failed to mark order as paid: {ex.Message}");
+            return (false, _localizer["Err_FailedMarkPaid", ex.Message]);
         }
     }
 
@@ -287,10 +291,10 @@ public class OrderService : IOrderService
         {
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.BuyerId == buyerId);
             if (order == null)
-                return (false, "Order not found.");
+                return (false, _localizer["Err_OrderNotFound"]);
 
             if (order.Status != OrderStatus.Delivered && order.Status != OrderStatus.Completed)
-                return (false, "Can only refuse delivered orders.");
+                return (false, _localizer["Err_OnlyRefuseDelivered"]);
 
             order.Refused = true;
             order.ReturnProofUrl = returnProofUrl;
@@ -310,7 +314,7 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, $"Failed to refuse order: {ex.Message}");
+            return (false, _localizer["Err_FailedRefuseOrder", ex.Message]);
         }
     }
 

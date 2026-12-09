@@ -1,9 +1,11 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
 using BidByBits.Data.Models.Dtos;
+using BidByBits.Data.Resources;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -14,22 +16,24 @@ public class AuthService : IAuthService
 {
     private readonly ApplicationDbContext _db;
     private readonly JwtAuthOptions _jwtOptions;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public AuthService(ApplicationDbContext db, IOptions<JwtAuthOptions> jwtOptions)
+    public AuthService(ApplicationDbContext db, IOptions<JwtAuthOptions> jwtOptions, IStringLocalizer<SharedResource> localizer)
     {
         _db = db;
         _jwtOptions = jwtOptions.Value;
+        _localizer = localizer;
     }
 
     public async Task<(bool Success, string? Error, AuthResponseDto? Data)> RegisterAsync(RegisterRequestDto request)
     {
         // Validate role
         if (!Enum.TryParse<UserRole>(request.Role, ignoreCase: true, out var role))
-            return (false, "Invalid role. Must be 'Buyer' or 'Seller'.", null);
+            return (false, _localizer["Err_InvalidRole"], null);
 
         // Check if email already exists
         if (await _db.Users.AnyAsync(u => u.Email.ToLower() == request.Email.ToLower()))
-            return (false, "Email is already registered.", null);
+            return (false, _localizer["Err_EmailRegistered"], null);
 
         // Hash password
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
@@ -70,15 +74,15 @@ public class AuthService : IAuthService
         // Find user by email
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == request.Email.ToLower());
         if (user is null)
-            return (false, "Invalid email or password.", null);
+            return (false, _localizer["Err_InvalidCredentials"], null);
 
         // Verify password
         if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
-            return (false, "Invalid email or password.", null);
+            return (false, _localizer["Err_InvalidCredentials"], null);
 
         // Check if account is active
         if (!user.IsActive)
-            return (false, "Account is deactivated. Please contact support.", null);
+            return (false, _localizer["Err_AccountDeactivated"], null);
 
         // Generate token
         var token = GenerateJwtToken(user);
