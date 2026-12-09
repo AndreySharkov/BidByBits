@@ -1,8 +1,10 @@
 using BidByBits.Data.Models;
 using BidByBits.Data.Models.Dtos;
+using BidByBits.Data.Resources;
 using BidByBits.Services.Items;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Controllers;
 
@@ -11,10 +13,12 @@ namespace BidByBits.Controllers;
 public class ItemsApiController : ControllerBase
 {
     private readonly IItemService _itemService;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public ItemsApiController(IItemService itemService)
+    public ItemsApiController(IItemService itemService, IStringLocalizer<SharedResource> localizer)
     {
         _itemService = itemService;
+        _localizer = localizer;
     }
 
     // GET: /api/items - Browse/search all active items
@@ -85,7 +89,7 @@ public class ItemsApiController : ControllerBase
     {
         var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userIdStr))
-            return Unauthorized(new { error = "Unauthorized" });
+            return Unauthorized(new { error = _localizer["Api_Unauthorized"] });
 
         var userId = int.Parse(userIdStr);
         dto.Images = Request.Form.Files;
@@ -104,7 +108,7 @@ public class ItemsApiController : ControllerBase
     {
         var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userIdStr))
-            return Unauthorized(new { error = "Unauthorized" });
+            return Unauthorized(new { error = _localizer["Api_Unauthorized"] });
 
         var userId = int.Parse(userIdStr);
 
@@ -122,18 +126,20 @@ public class ItemsApiController : ControllerBase
     {
         var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         if (string.IsNullOrEmpty(userIdStr))
-            return Unauthorized(new { error = "Unauthorized" });
+            return Unauthorized(new { error = _localizer["Api_Unauthorized"] });
 
         var userId = int.Parse(userIdStr);
 
         var (success, error) = await _itemService.DeleteItemAsync(id, userId);
         if (!success)
         {
-            if (error == "Item not found.")
+            // Compare against the localized "not found" message so the 404/403
+            // distinction stays correct regardless of the UI language.
+            if (error == _localizer["Err_ItemNotFound"])
                 return NotFound(new { error });
             return StatusCode(403, new { error });
         }
 
-        return Ok(new { message = "Item deleted successfully." });
+        return Ok(new { message = _localizer["Msg_ItemDeleted"] });
     }
 }

@@ -1,6 +1,8 @@
 using BidByBits.Data.Models.Dtos;
+using BidByBits.Data.Resources;
 using BidByBits.Services.Auth;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Controllers;
 
@@ -9,10 +11,12 @@ namespace BidByBits.Controllers;
 public class AuthApiController : ControllerBase
 {
     private readonly IAuthService _authService;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public AuthApiController(IAuthService authService)
+    public AuthApiController(IAuthService authService, IStringLocalizer<SharedResource> localizer)
     {
         _authService = authService;
+        _localizer = localizer;
     }
 
     // POST: /api/auth/register
@@ -20,7 +24,7 @@ public class AuthApiController : ControllerBase
     public async Task<IActionResult> Register([FromBody] RegisterRequestDto request)
     {
         if (!ModelState.IsValid)
-            return BadRequest(new { error = "Validation failed.", details = GetModelErrors() });
+            return BadRequest(new { error = _localizer["Api_ValidationFailed"], details = GetModelErrors() });
 
         var result = await _authService.RegisterAsync(request);
 
@@ -35,7 +39,7 @@ public class AuthApiController : ControllerBase
     public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
     {
         if (!ModelState.IsValid)
-            return BadRequest(new { error = "Validation failed.", details = GetModelErrors() });
+            return BadRequest(new { error = _localizer["Api_ValidationFailed"], details = GetModelErrors() });
 
         var result = await _authService.LoginAsync(request);
 

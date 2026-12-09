@@ -1,16 +1,20 @@
 using BidByBits.Data.Models.Dtos;
+using BidByBits.Data.Resources;
 using BidByBits.Services.Auth;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Controllers;
 
 public class AuthController : Controller
 {
     private readonly IAuthService _authService;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public AuthController(IAuthService authService)
+    public AuthController(IAuthService authService, IStringLocalizer<SharedResource> localizer)
     {
         _authService = authService;
+        _localizer = localizer;
     }
 
     // GET: /Auth/Login (Razor view)
@@ -38,7 +42,7 @@ public class AuthController : Controller
         HttpContext.Session.SetString("Email", result.Data.Email);
         HttpContext.Session.SetString("DisplayName", result.Data.DisplayName);
 
-        TempData["Success"] = "Logged in successfully!";
+        TempData["Success"] = _localizer["Msg_LoggedIn"].Value;
         return RedirectToAction("Index", "Home");
     }
 
@@ -67,7 +71,7 @@ public class AuthController : Controller
         HttpContext.Session.SetString("Email", result.Data.Email);
         HttpContext.Session.SetString("DisplayName", result.Data.DisplayName);
 
-        TempData["Success"] = "Account created! Welcome to BidByBits.";
+        TempData["Success"] = _localizer["Msg_AccountCreated"].Value;
         return RedirectToAction("Index", "Home");
     }
 
@@ -80,7 +84,7 @@ public class AuthController : Controller
     public IActionResult Logout()
     {
         HttpContext.Session.Clear();
-        TempData["Success"] = "Logged out successfully.";
+        TempData["Success"] = _localizer["Msg_LoggedOut"].Value;
         return RedirectToAction("Index", "Home");
     }
 }

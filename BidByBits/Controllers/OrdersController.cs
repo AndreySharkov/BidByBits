@@ -1,19 +1,23 @@
 using BidByBits.Data.Models;
 using BidByBits.Data.Models.Dtos;
+using BidByBits.Data.Resources;
 using BidByBits.Services.Items;
 using BidByBits.Services.Orders;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Controllers;
 
 public class OrdersController : Controller
 {
     private readonly IOrderService _orderService;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public OrdersController(IOrderService orderService)
+    public OrdersController(IOrderService orderService, IStringLocalizer<SharedResource> localizer)
     {
         _orderService = orderService;
+        _localizer = localizer;
     }
 
     // GET: /orders/buy-now/{id}
@@ -23,7 +27,7 @@ public class OrdersController : Controller
         var userIdStr = HttpContext.Session.GetString("UserId");
         if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
         {
-            TempData["Error"] = "Please log in to purchase this item.";
+            TempData["Error"] = _localizer["Msg_LoginToPurchase"].Value;
             return RedirectToAction("Login", "Auth");
         }
 
@@ -32,19 +36,19 @@ public class OrdersController : Controller
 
         if (!success || item == null)
         {
-            TempData["Error"] = "Item not found.";
+            TempData["Error"] = _localizer["Err_ItemNotFound"].Value;
             return RedirectToAction("Browse", "Items");
         }
 
         if (!item.BuyItNowPrice.HasValue)
         {
-            TempData["Error"] = "This item is not available for Buy Now.";
+            TempData["Error"] = _localizer["Err_NotAvailableBuyNow"].Value;
             return RedirectToAction("Detail", "Items", new { id });
         }
 
         if (item.OwnerId == userId)
         {
-            TempData["Error"] = "You cannot buy your own item.";
+            TempData["Error"] = _localizer["Err_CannotBuyOwnItem"].Value;
             return RedirectToAction("Detail", "Items", new { id });
         }
 
@@ -70,7 +74,7 @@ public class OrdersController : Controller
         var userIdStr = HttpContext.Session.GetString("UserId");
         if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
         {
-            TempData["Error"] = "Please log in to complete this purchase.";
+            TempData["Error"] = _localizer["Msg_LoginToCompletePurchase"].Value;
             return RedirectToAction("Login", "Auth");
         }
 
@@ -82,7 +86,7 @@ public class OrdersController : Controller
             return RedirectToAction("BuyNow", new { id });
         }
 
-        TempData["Success"] = $"Purchase successful! Order #{order?.Id} created.";
+        TempData["Success"] = _localizer["Msg_PurchaseSuccessful", order?.Id].Value;
         return RedirectToAction("MyOrders");
     }
 
@@ -172,7 +176,7 @@ public class OrdersController : Controller
         if (!success)
             TempData["Error"] = error;
         else
-            TempData["Success"] = "Order cancelled.";
+            TempData["Success"] = _localizer["Msg_OrderCancelled"].Value;
 
         return RedirectToAction("MyOrders");
     }
@@ -191,7 +195,7 @@ public class OrdersController : Controller
         if (!success)
             TempData["Error"] = error;
         else
-            TempData["Success"] = "Order marked as delivered. You can now refuse it if there is a problem.";
+            TempData["Success"] = _localizer["Msg_OrderDelivered"].Value;
 
         return RedirectToAction("Detail", new { id });
     }
@@ -210,7 +214,7 @@ public class OrdersController : Controller
         if (!success)
             TempData["Error"] = error;
         else
-            TempData["Success"] = "Order marked as paid.";
+            TempData["Success"] = _localizer["Msg_OrderPaid"].Value;
 
         return RedirectToAction("Detail", new { id });
     }
@@ -227,19 +231,19 @@ public class OrdersController : Controller
 
         if (!success || order == null)
         {
-            TempData["Error"] = "Order not found.";
+            TempData["Error"] = _localizer["Err_OrderNotFound"].Value;
             return RedirectToAction("MyOrders");
         }
 
         if (order.BuyerId != userId)
         {
-            TempData["Error"] = "Only the buyer can refuse an order.";
+            TempData["Error"] = _localizer["Msg_OnlyBuyerCanRefuse"].Value;
             return RedirectToAction("Detail", new { id });
         }
 
         if (order.Status != OrderStatus.Delivered && order.Status != OrderStatus.Completed)
         {
-            TempData["Error"] = "Can only refuse delivered orders.";
+            TempData["Error"] = _localizer["Err_OnlyRefuseDelivered"].Value;
             return RedirectToAction("Detail", new { id });
         }
 
@@ -263,7 +267,7 @@ public class OrdersController : Controller
             var ext = Path.GetExtension(returnProof.FileName).ToLowerInvariant();
             if (!allowedExtensions.Contains(ext))
             {
-                TempData["Error"] = "Return proof must be an image (jpg, png, webp or gif).";
+                TempData["Error"] = _localizer["Msg_ReturnProofImage"].Value;
                 return RedirectToAction("Refuse", new { id });
             }
 
@@ -281,7 +285,7 @@ public class OrdersController : Controller
         if (!success)
             TempData["Error"] = error;
         else
-            TempData["Success"] = "Order refused. Return proof has been recorded.";
+            TempData["Success"] = _localizer["Msg_OrderRefused"].Value;
 
         return RedirectToAction("MyOrders");
     }

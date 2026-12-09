@@ -1,8 +1,10 @@
 using BidByBits.Data.Models;
+using BidByBits.Data.Resources;
 using BidByBits.Models.ViewModels;
 using BidByBits.Services.Bids;
 using BidByBits.Services.Items;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Controllers;
 
@@ -10,11 +12,13 @@ public class BidsController : Controller
 {
     private readonly IBidService _bidService;
     private readonly IItemService _itemService;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public BidsController(IBidService bidService, IItemService itemService)
+    public BidsController(IBidService bidService, IItemService itemService, IStringLocalizer<SharedResource> localizer)
     {
         _bidService = bidService;
         _itemService = itemService;
+        _localizer = localizer;
     }
 
     // GET: /bids/place/{id}
@@ -37,7 +41,7 @@ public class BidsController : Controller
         // Seller can't bid on their own item
         if (data.OwnerId == userId)
         {
-            TempData["Error"] = "You cannot bid on your own items.";
+            TempData["Error"] = _localizer["Err_CannotBidOwnItem"].Value;
             return RedirectToAction("Detail", "Items", new { id });
         }
 
@@ -61,18 +65,18 @@ public class BidsController : Controller
 
         if (!decimal.TryParse(form["Amount"], out var amount) || amount <= 0)
         {
-            TempData["Error"] = "Invalid bid amount.";
+            TempData["Error"] = _localizer["Msg_InvalidBidAmount"].Value;
             return RedirectToAction("Detail", "Items", new { id });
         }
 
         var (success, error, data) = await _bidService.PlaceBidAsync(id, userId, amount);
         if (!success)
         {
-            TempData["Error"] = error ?? "Failed to place bid.";
+            TempData["Error"] = error ?? _localizer["Msg_FailedPlaceBid"];
             return RedirectToAction("Detail", "Items", new { id });
         }
 
-        TempData["Success"] = $"Bid placed successfully! New highest bid: ${data!.Amount:F2}";
+        TempData["Success"] = _localizer["Msg_BidPlaced", $"${data!.Amount:F2}"].Value;
         return RedirectToAction("Detail", "Items", new { id });
     }
 

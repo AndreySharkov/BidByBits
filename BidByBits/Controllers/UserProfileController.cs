@@ -1,19 +1,23 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
+using BidByBits.Data.Resources;
 using BidByBits.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Controllers;
 
 public class UserProfileController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public UserProfileController(ApplicationDbContext db)
+    public UserProfileController(ApplicationDbContext db, IStringLocalizer<SharedResource> localizer)
     {
         _db = db;
+        _localizer = localizer;
     }
 
     // GET: /profile/me
@@ -90,7 +94,7 @@ public class UserProfileController : Controller
         user.ShippingAddress = model.ShippingAddress?.Trim();
         await _db.SaveChangesAsync();
 
-        TempData["Success"] = "Profile updated successfully!";
+        TempData["Success"] = _localizer["Msg_ProfileUpdated"].Value;
         return RedirectToAction("Me");
     }
 
@@ -190,7 +194,7 @@ public class UserProfileController : Controller
             await _db.SaveChangesAsync();
         }
 
-        TempData["Success"] = "Rating submitted!";
+        TempData["Success"] = _localizer["Msg_RatingSubmitted"].Value;
         return RedirectToAction("View", new { id = userId });
     }
 }

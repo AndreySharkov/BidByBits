@@ -1,18 +1,22 @@
 using BidByBits.Data.Models;
 using BidByBits.Data.Models.Dtos;
+using BidByBits.Data.Resources;
 using BidByBits.Models.ViewModels;
 using BidByBits.Services.Items;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Controllers;
 
 public class ItemsController : Controller
 {
     private readonly IItemService _itemService;
+    private readonly IStringLocalizer<SharedResource> _localizer;
 
-    public ItemsController(IItemService itemService)
+    public ItemsController(IItemService itemService, IStringLocalizer<SharedResource> localizer)
     {
         _itemService = itemService;
+        _localizer = localizer;
     }
 
     // GET: /items - Browse/search all active items
@@ -93,7 +97,7 @@ public class ItemsController : Controller
             return View(dto);
         }
 
-        TempData["Success"] = "Item created successfully!";
+        TempData["Success"] = _localizer["Msg_ItemCreated"].Value;
         return RedirectToAction("Detail", new { id = data!.Id });
     }
 
@@ -113,7 +117,7 @@ public class ItemsController : Controller
 
         if (data.Status == ItemStatus.Sold || data.Status == ItemStatus.Cancelled)
         {
-            TempData["Error"] = "Cannot edit a sold or cancelled item.";
+            TempData["Error"] = _localizer["Msg_CannotEditSoldItem"].Value;
             return RedirectToAction("MyItems", "Dashboard");
         }
 
@@ -190,7 +194,7 @@ public class ItemsController : Controller
             return View(model);
         }
 
-        TempData["Success"] = "Item updated successfully!";
+        TempData["Success"] = _localizer["Msg_ItemUpdated"].Value;
         return RedirectToAction("Detail", new { id });
     }
 
@@ -205,7 +209,7 @@ public class ItemsController : Controller
 
         var (success, error) = await _itemService.DeleteItemAsync(id, userId);
         if (success)
-            TempData["Success"] = "Listing deleted.";
+            TempData["Success"] = _localizer["Msg_ListingDeleted"].Value;
         else
             TempData["Error"] = error;
 
