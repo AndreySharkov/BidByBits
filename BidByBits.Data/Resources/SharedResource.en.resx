@@ -517,4 +517,205 @@
     <data name="ProfileView_ShareExperience" xml:space="preserve"><value>Share your experience...</value></data>
     <data name="ProfileView_Cancel" xml:space="preserve"><value>Cancel</value></data>
     <data name="ProfileView_SubmitRating" xml:space="preserve"><value>Submit Rating</value></data>
+  <data name="Msg_LoggedIn" xml:space="preserve">
+    <value>Logged in successfully!</value>
+  </data>
+  <data name="Msg_AccountCreated" xml:space="preserve">
+    <value>Account created! Welcome to BidByBits.</value>
+  </data>
+  <data name="Msg_LoggedOut" xml:space="preserve">
+    <value>Logged out successfully.</value>
+  </data>
+  <data name="Msg_InvalidBidAmount" xml:space="preserve">
+    <value>Invalid bid amount.</value>
+  </data>
+  <data name="Msg_BidPlaced" xml:space="preserve">
+    <value>Bid placed successfully! New highest bid: {0}</value>
+  </data>
+  <data name="Msg_ItemCreated" xml:space="preserve">
+    <value>Item created successfully!</value>
+  </data>
+  <data name="Msg_CannotEditSoldItem" xml:space="preserve">
+    <value>Cannot edit a sold or cancelled item.</value>
+  </data>
+  <data name="Msg_ItemUpdated" xml:space="preserve">
+    <value>Item updated successfully!</value>
+  </data>
+  <data name="Msg_ListingDeleted" xml:space="preserve">
+    <value>Listing deleted.</value>
+  </data>
+  <data name="Msg_LoginToPurchase" xml:space="preserve">
+    <value>Please log in to purchase this item.</value>
+  </data>
+  <data name="Msg_LoginToCompletePurchase" xml:space="preserve">
+    <value>Please log in to complete this purchase.</value>
+  </data>
+  <data name="Msg_PurchaseSuccessful" xml:space="preserve">
+    <value>Purchase successful! Order #{0} created.</value>
+  </data>
+  <data name="Msg_OrderCancelled" xml:space="preserve">
+    <value>Order cancelled.</value>
+  </data>
+  <data name="Msg_OrderDelivered" xml:space="preserve">
+    <value>Order marked as delivered. You can now refuse it if there is a problem.</value>
+  </data>
+  <data name="Msg_OrderPaid" xml:space="preserve">
+    <value>Order marked as paid.</value>
+  </data>
+  <data name="Msg_OnlyBuyerCanRefuse" xml:space="preserve">
+    <value>Only the buyer can refuse an order.</value>
+  </data>
+  <data name="Msg_ReturnProofImage" xml:space="preserve">
+    <value>Return proof must be an image (jpg, png, webp or gif).</value>
+  </data>
+  <data name="Msg_OrderRefused" xml:space="preserve">
+    <value>Order refused. Return proof has been recorded.</value>
+  </data>
+  <data name="Msg_ProfileUpdated" xml:space="preserve">
+    <value>Profile updated successfully!</value>
+  </data>
+  <data name="Msg_RatingSubmitted" xml:space="preserve">
+    <value>Rating submitted!</value>
+  </data>
+  <data name="Err_ItemNotFound" xml:space="preserve">
+    <value>Item not found.</value>
+  </data>
+  <data name="Err_OrderNotFound" xml:space="preserve">
+    <value>Order not found.</value>
+  </data>
+  <data name="Err_CannotBidOwnItem" xml:space="preserve">
+    <value>You cannot bid on your own items.</value>
+  </data>
+  <data name="Err_CannotBuyOwnItem" xml:space="preserve">
+    <value>You cannot buy your own item.</value>
+  </data>
+  <data name="Err_NotAvailableBuyNow" xml:space="preserve">
+    <value>This item is not available for Buy Now.</value>
+  </data>
+  <data name="Err_OnlyRefuseDelivered" xml:space="preserve">
+    <value>Can only refuse delivered orders.</value>
+  </data>
+  <data name="Err_InvalidRole" xml:space="preserve">
+    <value>Invalid role. Must be 'Buyer' or 'Seller'.</value>
+  </data>
+  <data name="Err_EmailRegistered" xml:space="preserve">
+    <value>Email is already registered.</value>
+  </data>
+  <data name="Err_InvalidCredentials" xml:space="preserve">
+    <value>Invalid email or password.</value>
+  </data>
+  <data name="Err_AccountDeactivated" xml:space="preserve">
+    <value>Account is deactivated. Please contact support.</value>
+  </data>
+  <data name="Err_NotAnAuction" xml:space="preserve">
+    <value>This item is not an auction.</value>
+  </data>
+  <data name="Err_AuctionNotActive" xml:space="preserve">
+    <value>This auction is no longer active.</value>
+  </data>
+  <data name="Err_AuctionEnded" xml:space="preserve">
+    <value>This auction has ended.</value>
+  </data>
+  <data name="Err_BidMinAmount" xml:space="preserve">
+    <value>Bid must be at least {0}.</value>
+  </data>
+  <data name="Err_OwnerNotFound" xml:space="preserve">
+    <value>Owner not found or inactive.</value>
+  </data>
+  <data name="Err_InvalidCategory" xml:space="preserve">
+    <value>Invalid category.</value>
+  </data>
+  <data name="Err_StartPricePositive" xml:space="preserve">
+    <value>Start price must be greater than 0.</value>
+  </data>
+  <data name="Err_BuyItNowLessThanStart" xml:space="preserve">
+    <value>Buy It Now price cannot be less than start price.</value>
+  </data>
+  <data name="Err_ReserveLessThanStart" xml:space="preserve">
+    <value>Reserve price cannot be less than start price.</value>
+  </data>
+  <data name="Err_SaveImagesFailed" xml:space="preserve">
+    <value>Failed to save images.</value>
+  </data>
+  <data name="Err_NotOwner" xml:space="preserve">
+    <value>You do not own this item.</value>
+  </data>
+  <data name="Err_CannotUpdateStatus" xml:space="preserve">
+    <value>Cannot update a {0} item.</value>
+  </data>
+  <data name="Err_TitleLength" xml:space="preserve">
+    <value>Title must be between 3 and 80 characters.</value>
+  </data>
+  <data name="Err_PriceLockedByBids" xml:space="preserve">
+    <value>Cannot change price after bids have been placed.</value>
+  </data>
+  <data name="Err_CannotReactivate" xml:space="preserve">
+    <value>Cannot reactivate a sold or cancelled item.</value>
+  </data>
+  <data name="Err_ImageNotFound" xml:space="preserve">
+    <value>Image not found.</value>
+  </data>
+  <data name="Err_ItemNotAvailable" xml:space="preserve">
+    <value>Item not found or no longer available.</value>
+  </data>
+  <data name="Err_PhoneRequired" xml:space="preserve">
+    <value>Phone number is required for courier delivery.</value>
+  </data>
+  <data name="Err_CityAddressRequired" xml:space="preserve">
+    <value>City and address are required for courier delivery.</value>
+  </data>
+  <data name="Err_OrderNotFoundDenied" xml:space="preserve">
+    <value>Order not found or access denied.</value>
+  </data>
+  <data name="Err_OnlyShippedDeliverable" xml:space="preserve">
+    <value>Only shipped orders can be marked as delivered.</value>
+  </data>
+  <data name="Err_AccessDenied" xml:space="preserve">
+    <value>Access denied.</value>
+  </data>
+  <data name="Err_OrderAlreadyFinal" xml:space="preserve">
+    <value>Order is already cancelled or refunded.</value>
+  </data>
+  <data name="Err_CannotCancelShipped" xml:space="preserve">
+    <value>Cannot cancel a shipped order.</value>
+  </data>
+  <data name="Err_CannotMarkPaidFinal" xml:space="preserve">
+    <value>Cannot mark a cancelled or refunded order as paid.</value>
+  </data>
+  <data name="Err_FailedProcessPurchase" xml:space="preserve">
+    <value>Failed to process purchase: {0}</value>
+  </data>
+  <data name="Err_FailedFetchOrders" xml:space="preserve">
+    <value>Failed to fetch orders: {0}</value>
+  </data>
+  <data name="Err_FailedFetchOrder" xml:space="preserve">
+    <value>Failed to fetch order: {0}</value>
+  </data>
+  <data name="Err_FailedUpdateShipment" xml:space="preserve">
+    <value>Failed to update shipment: {0}</value>
+  </data>
+  <data name="Err_FailedMarkDelivered" xml:space="preserve">
+    <value>Failed to mark order as delivered: {0}</value>
+  </data>
+  <data name="Err_FailedCancelOrder" xml:space="preserve">
+    <value>Failed to cancel order: {0}</value>
+  </data>
+  <data name="Err_FailedMarkPaid" xml:space="preserve">
+    <value>Failed to mark order as paid: {0}</value>
+  </data>
+  <data name="Err_FailedRefuseOrder" xml:space="preserve">
+    <value>Failed to refuse order: {0}</value>
+  </data>
+  <data name="Msg_FailedPlaceBid" xml:space="preserve">
+    <value>Failed to place bid.</value>
+  </data>
+  <data name="Msg_ItemDeleted" xml:space="preserve">
+    <value>Item deleted successfully.</value>
+  </data>
+  <data name="Api_ValidationFailed" xml:space="preserve">
+    <value>Validation failed.</value>
+  </data>
+  <data name="Api_Unauthorized" xml:space="preserve">
+    <value>Unauthorized.</value>
+  </data>
 </root>

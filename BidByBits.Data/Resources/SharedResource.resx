@@ -517,4 +517,205 @@
     <data name="ProfileView_ShareExperience" xml:space="preserve"><value>Споделете преживяването си...</value></data>
     <data name="ProfileView_Cancel" xml:space="preserve"><value>Отказ</value></data>
     <data name="ProfileView_SubmitRating" xml:space="preserve"><value>Изпрати оценка</value></data>
+  <data name="Msg_LoggedIn" xml:space="preserve">
+    <value>Успешен вход!</value>
+  </data>
+  <data name="Msg_AccountCreated" xml:space="preserve">
+    <value>Акаунтът е създаден! Добре дошли в BidByBits.</value>
+  </data>
+  <data name="Msg_LoggedOut" xml:space="preserve">
+    <value>Успешен изход.</value>
+  </data>
+  <data name="Msg_InvalidBidAmount" xml:space="preserve">
+    <value>Невалидна сума на офертата.</value>
+  </data>
+  <data name="Msg_BidPlaced" xml:space="preserve">
+    <value>Офертата е приета! Нова най-висока оферта: {0}</value>
+  </data>
+  <data name="Msg_ItemCreated" xml:space="preserve">
+    <value>Артикулът е създаден успешно!</value>
+  </data>
+  <data name="Msg_CannotEditSoldItem" xml:space="preserve">
+    <value>Не може да се редактира продаден или отказан артикул.</value>
+  </data>
+  <data name="Msg_ItemUpdated" xml:space="preserve">
+    <value>Артикулът е актуализиран успешно!</value>
+  </data>
+  <data name="Msg_ListingDeleted" xml:space="preserve">
+    <value>Обявата е изтрита.</value>
+  </data>
+  <data name="Msg_LoginToPurchase" xml:space="preserve">
+    <value>Влезте, за да купите този артикул.</value>
+  </data>
+  <data name="Msg_LoginToCompletePurchase" xml:space="preserve">
+    <value>Влезте, за да завършите покупката.</value>
+  </data>
+  <data name="Msg_PurchaseSuccessful" xml:space="preserve">
+    <value>Покупката е успешна! Създадена е поръчка №{0}.</value>
+  </data>
+  <data name="Msg_OrderCancelled" xml:space="preserve">
+    <value>Поръчката е отказана.</value>
+  </data>
+  <data name="Msg_OrderDelivered" xml:space="preserve">
+    <value>Поръчката е маркирана като доставена. Сега можете да я откажете, ако има проблем.</value>
+  </data>
+  <data name="Msg_OrderPaid" xml:space="preserve">
+    <value>Поръчката е маркирана като платена.</value>
+  </data>
+  <data name="Msg_OnlyBuyerCanRefuse" xml:space="preserve">
+    <value>Само купувачът може да откаже поръчка.</value>
+  </data>
+  <data name="Msg_ReturnProofImage" xml:space="preserve">
+    <value>Доказателството за връщане трябва да е изображение (jpg, png, webp или gif).</value>
+  </data>
+  <data name="Msg_OrderRefused" xml:space="preserve">
+    <value>Поръчката е отказана. Доказателството за връщане е записано.</value>
+  </data>
+  <data name="Msg_ProfileUpdated" xml:space="preserve">
+    <value>Профилът е актуализиран успешно!</value>
+  </data>
+  <data name="Msg_RatingSubmitted" xml:space="preserve">
+    <value>Оценката е изпратена!</value>
+  </data>
+  <data name="Err_ItemNotFound" xml:space="preserve">
+    <value>Артикулът не е намерен.</value>
+  </data>
+  <data name="Err_OrderNotFound" xml:space="preserve">
+    <value>Поръчката не е намерена.</value>
+  </data>
+  <data name="Err_CannotBidOwnItem" xml:space="preserve">
+    <value>Не можете да правите оферти за собствени артикули.</value>
+  </data>
+  <data name="Err_CannotBuyOwnItem" xml:space="preserve">
+    <value>Не можете да купите собствен артикул.</value>
+  </data>
+  <data name="Err_NotAvailableBuyNow" xml:space="preserve">
+    <value>Този артикул не е наличен за „Купи сега“.</value>
+  </data>
+  <data name="Err_OnlyRefuseDelivered" xml:space="preserve">
+    <value>Могат да се отказват само доставени поръчки.</value>
+  </data>
+  <data name="Err_InvalidRole" xml:space="preserve">
+    <value>Невалидна роля. Трябва да е „Купувач“ или „Продавач“.</value>
+  </data>
+  <data name="Err_EmailRegistered" xml:space="preserve">
+    <value>Имейлът вече е регистриран.</value>
+  </data>
+  <data name="Err_InvalidCredentials" xml:space="preserve">
+    <value>Невалиден имейл или парола.</value>
+  </data>
+  <data name="Err_AccountDeactivated" xml:space="preserve">
+    <value>Акаунтът е деактивиран. Моля, свържете се с поддръжката.</value>
+  </data>
+  <data name="Err_NotAnAuction" xml:space="preserve">
+    <value>Този артикул не е наддаване.</value>
+  </data>
+  <data name="Err_AuctionNotActive" xml:space="preserve">
+    <value>Това наддаване вече не е активно.</value>
+  </data>
+  <data name="Err_AuctionEnded" xml:space="preserve">
+    <value>Това наддаване приключи.</value>
+  </data>
+  <data name="Err_BidMinAmount" xml:space="preserve">
+    <value>Офертата трябва да е поне {0}.</value>
+  </data>
+  <data name="Err_OwnerNotFound" xml:space="preserve">
+    <value>Притежателят не е намерен или е неактивен.</value>
+  </data>
+  <data name="Err_InvalidCategory" xml:space="preserve">
+    <value>Невалидна категория.</value>
+  </data>
+  <data name="Err_StartPricePositive" xml:space="preserve">
+    <value>Началната цена трябва да е по-голяма от 0.</value>
+  </data>
+  <data name="Err_BuyItNowLessThanStart" xml:space="preserve">
+    <value>Цената „Купи сега“ не може да е по-малка от началната цена.</value>
+  </data>
+  <data name="Err_ReserveLessThanStart" xml:space="preserve">
+    <value>Резервната цена не може да е по-малка от началната цена.</value>
+  </data>
+  <data name="Err_SaveImagesFailed" xml:space="preserve">
+    <value>Снимките не бяха записани.</value>
+  </data>
+  <data name="Err_NotOwner" xml:space="preserve">
+    <value>Не притежавате този артикул.</value>
+  </data>
+  <data name="Err_CannotUpdateStatus" xml:space="preserve">
+    <value>Не може да се актуализира {0} артикул.</value>
+  </data>
+  <data name="Err_TitleLength" xml:space="preserve">
+    <value>Заглавието трябва да е между 3 и 80 символа.</value>
+  </data>
+  <data name="Err_PriceLockedByBids" xml:space="preserve">
+    <value>Цената не може да се променя, след като вече има направени оферти.</value>
+  </data>
+  <data name="Err_CannotReactivate" xml:space="preserve">
+    <value>Не може да се възстанови продаден или отказан артикул.</value>
+  </data>
+  <data name="Err_ImageNotFound" xml:space="preserve">
+    <value>Снимката не е намерена.</value>
+  </data>
+  <data name="Err_ItemNotAvailable" xml:space="preserve">
+    <value>Артикулът не е намерен или вече не е наличен.</value>
+  </data>
+  <data name="Err_PhoneRequired" xml:space="preserve">
+    <value>Телефонен номер е задължителен за доставка с куриер.</value>
+  </data>
+  <data name="Err_CityAddressRequired" xml:space="preserve">
+    <value>Град и адрес са задължителни за доставка с куриер.</value>
+  </data>
+  <data name="Err_OrderNotFoundDenied" xml:space="preserve">
+    <value>Поръчката не е намерена или достъпът е отказан.</value>
+  </data>
+  <data name="Err_OnlyShippedDeliverable" xml:space="preserve">
+    <value>Само изпратени поръчки могат да се маркират като доставени.</value>
+  </data>
+  <data name="Err_AccessDenied" xml:space="preserve">
+    <value>Достъпът е отказан.</value>
+  </data>
+  <data name="Err_OrderAlreadyFinal" xml:space="preserve">
+    <value>Поръчката вече е отказана или възстановена.</value>
+  </data>
+  <data name="Err_CannotCancelShipped" xml:space="preserve">
+    <value>Не може да се откаже изпратена поръчка.</value>
+  </data>
+  <data name="Err_CannotMarkPaidFinal" xml:space="preserve">
+    <value>Не може да се маркира отказана или възстановена поръчка като платена.</value>
+  </data>
+  <data name="Err_FailedProcessPurchase" xml:space="preserve">
+    <value>Неуспешна обработка на покупката: {0}</value>
+  </data>
+  <data name="Err_FailedFetchOrders" xml:space="preserve">
+    <value>Неуспешно извличане на поръчки: {0}</value>
+  </data>
+  <data name="Err_FailedFetchOrder" xml:space="preserve">
+    <value>Неуспешно извличане на поръчка: {0}</value>
+  </data>
+  <data name="Err_FailedUpdateShipment" xml:space="preserve">
+    <value>Неуспешна актуализация на пратката: {0}</value>
+  </data>
+  <data name="Err_FailedMarkDelivered" xml:space="preserve">
+    <value>Неуспешно маркиране на доставката: {0}</value>
+  </data>
+  <data name="Err_FailedCancelOrder" xml:space="preserve">
+    <value>Неуспешно отказване на поръчка: {0}</value>
+  </data>
+  <data name="Err_FailedMarkPaid" xml:space="preserve">
+    <value>Неуспешно маркиране на платено: {0}</value>
+  </data>
+  <data name="Err_FailedRefuseOrder" xml:space="preserve">
+    <value>Неуспешно отказване на поръчка: {0}</value>
+  </data>
+  <data name="Msg_FailedPlaceBid" xml:space="preserve">
+    <value>Неуспешно правене на оферта.</value>
+  </data>
+  <data name="Msg_ItemDeleted" xml:space="preserve">
+    <value>Артикулът е изтрит успешно.</value>
+  </data>
+  <data name="Api_ValidationFailed" xml:space="preserve">
+    <value>Невалидни данни.</value>
+  </data>
+  <data name="Api_Unauthorized" xml:space="preserve">
+    <value>Неоторизиран достъп.</value>
+  </data>
 </root>
