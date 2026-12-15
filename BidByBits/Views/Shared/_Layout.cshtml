@@ -117,13 +117,20 @@
     </div>
 
     <!-- Footer -->
-    <footer>
-        <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span class="text-muted small">&copy; @(DateTime.UtcNow.Year) BidByBits — @Localizer["Footer_Tagline"]</span>
-            <div class="d-flex gap-3">
-                <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted small">@Localizer["Footer_Privacy"]</a>
-                <a href="#" class="text-muted small">@Localizer["Footer_Terms"]</a>
-                <a href="#" class="text-muted small">@Localizer["Footer_Help"]</a>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-main">
+                <a class="footer-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-icon">◆</span> BidByBits
+                </a>
+                <nav class="footer-links d-flex gap-3 flex-wrap">
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy">@Localizer["Footer_Privacy"]</a>
+                    <a asp-area="" asp-controller="Home" asp-action="Terms">@Localizer["Footer_Terms"]</a>
+                    <a asp-area="" asp-controller="Home" asp-action="Help">@Localizer["Footer_Help"]</a>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                &copy; @(DateTime.UtcNow.Year) BidByBits — @Localizer["Footer_Tagline"]
             </div>
         </div>
     </footer>

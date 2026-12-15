@@ -1,17 +1,45 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using BidByBits.Models;
+using BidByBits.Services.Items;
 
 namespace BidByBits.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IItemService _itemService;
+
+    public HomeController(IItemService itemService)
     {
+        _itemService = itemService;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var result = await _itemService.SearchItemsAsync(
+            query: null, categoryId: null, type: null, condition: null,
+            minPrice: null, maxPrice: null, bestOffer: null, sortBy: "newest",
+            page: 1, pageSize: 8);
+
+        if (result.Success)
+        {
+            ViewBag.LatestItems = result.Data.Items;
+        }
+
         return View();
     }
 
     public IActionResult Privacy()
+    {
+        return View();
+    }
+
+    public IActionResult Help()
+    {
+        return View();
+    }
+
+    public IActionResult Terms()
     {
         return View();
     }
