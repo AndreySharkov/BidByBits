@@ -82,3 +82,9 @@ node_modules/
 bower_components/
 **/wwwroot/lib/
 **/wwwroot/vendor/
+
+# Runtime user uploads (referenced by dev DB rows; not source)
+BidByBits/wwwroot/uploads/
+
+# Local tool state
+.opencode/
