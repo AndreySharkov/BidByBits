@@ -35,8 +35,24 @@ public class BidByBitsWebApplicationFactory : WebApplicationFactory<Program>, IA
         // UseEnvironment, so set the environment variable directly for tests.
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
 
+        // Razor views resolve relative to the content root. Under WebApplicationFactory
+        // the default root is the test project's bin directory, which has no Views/
+        // folder — point it at the web project so page rendering matches `dotnet run`.
+        // The app passes explicit WebApplicationOptions, so builder.UseContentRoot alone
+        // is bypassed; the ASPNETCORE_CONTENTROOT env var is read by host configuration.
+        var appProjectDir = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "..", "..", "..", "..", "BidByBits"));
+        Environment.SetEnvironmentVariable("ASPNETCORE_CONTENTROOT", appProjectDir);
+        builder.UseContentRoot(appProjectDir);
+
         builder.ConfigureServices(services =>
         {
+            // Compiled-view discovery is unreliable under WebApplicationFactory
+            // (the app's WebApplicationOptions confuse part scanning), so compile
+            // Razor views from disk at runtime — same files `dotnet run` serves.
+            services.AddControllersWithViews()
+                .AddRazorRuntimeCompilation();
+
             // Replace DbContext with test database
             var descriptor = services.SingleOrDefault(d =>
                 d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));
@@ -532,16 +548,95 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
     #region User Items Tests
 
     [Fact]
-    public async Task GetUserItems_Returns200AndList()
+    public async Task GetUserItems_Returns200AndPagedResult()
     {
         await EnsureAuthenticatedAsync();
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         int userId = _userId;
 
         var response = await _client.GetAsync($"/api/items/user/{userId}?page=1&pageSize=10");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var items = await response.Content.ReadFromJsonAsync<List<object>>();
-        items.Should().NotBeNull();
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        json.TryGetProperty("items", out _).Should().BeTrue();
+        json.TryGetProperty("totalCount", out _).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task GetUserItems_OtherUsersId_Returns403()
+    {
+        await EnsureAuthenticatedAsync();
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+
+        // Request another user's items — must be forbidden, not 200
+        var response = await _client.GetAsync("/api/items/user/999999?page=1&pageSize=10");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    #endregion
+
+    #region Security Tests
+
+    [Fact]
+    public async Task CreateItem_ForgedUserIdHeader_IsRejected()
+    {
+        // The legacy X-User-Id fallback was an authentication bypass:
+        // a forged header must NOT create an authenticated principal.
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-User-Id", "1");
+
+        var content = new MultipartFormDataContent();
+        content.Add(new StringContent("Forged Header Item"), "Title");
+        content.Add(new StringContent("Should not be created"), "Description");
+        content.Add(new StringContent("1"), "CategoryId");
+        content.Add(new StringContent("FixedPrice"), "Type");
+        content.Add(new StringContent("New"), "Condition");
+        content.Add(new StringContent("10.00"), "StartPrice");
+
+        var response = await client.PostAsync("/api/items", content);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task CreateItem_ForgedUserIdCookie_IsRejected()
+    {
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Add("Cookie", "bidbybits_userid=1");
+
+        var content = new MultipartFormDataContent();
+        content.Add(new StringContent("Forged Cookie Item"), "Title");
+        content.Add(new StringContent("Should not be created"), "Description");
+        content.Add(new StringContent("1"), "CategoryId");
+        content.Add(new StringContent("FixedPrice"), "Type");
+        content.Add(new StringContent("New"), "Condition");
+        content.Add(new StringContent("10.00"), "StartPrice");
+
+        var response = await client.PostAsync("/api/items", content);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task CreateItem_ForgedJwtToken_IsRejected()
+    {
+        // Unsigned/forged JWT must not pass [Authorize]
+        var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0.");
+
+        var content = new MultipartFormDataContent();
+        content.Add(new StringContent("Forged Token Item"), "Title");
+        content.Add(new StringContent("Should not be created"), "Description");
+        content.Add(new StringContent("1"), "CategoryId");
+        content.Add(new StringContent("FixedPrice"), "Type");
+        content.Add(new StringContent("New"), "Condition");
+        content.Add(new StringContent("10.00"), "StartPrice");
+
+        var response = await client.PostAsync("/api/items", content);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
     #endregion
