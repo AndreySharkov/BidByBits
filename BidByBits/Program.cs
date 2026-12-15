@@ -7,6 +7,7 @@ using BidByBits.Services.Auth;
 using BidByBits.Services.Bids;
 using BidByBits.Services.Items;
 using BidByBits.Services.Orders;
+using BidByBits.Services.Seeding;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -139,14 +140,26 @@ builder.Services.AddScoped<IBidService, BidService>();
 // Register OrderService
 builder.Services.AddScoped<IOrderService, OrderService>();
 
+// Background service: finalizes expired auctions and creates winner orders
+builder.Services.AddHostedService<AuctionFinalizerService>();
+
 var app = builder.Build();
+
+// Ensure the database exists and categories are seeded (idempotent).
+// Without this a fresh clone has no database and item creation fails.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.EnsureCreated();
+    await CategorySeeder.SeedCategoriesAsync(db);
+}
 
 // Ensure uploads directory exists
 var uploadsDir = Path.Combine(app.Environment.WebRootPath, "uploads", "items");
 Directory.CreateDirectory(uploadsDir);
 
 // Database migrations already applied via `dotnet ef database update` — skip here to avoid SQLite lock issues
-// Categories are seeded in test factory InitializeAsync
+// Categories are seeded at startup (idempotent) and in the test factory
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

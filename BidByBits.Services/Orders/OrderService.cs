@@ -3,6 +3,7 @@ using BidByBits.Data.Models;
 using BidByBits.Data.Models.Dtos;
 using BidByBits.Data.Resources;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Localization;
 
 namespace BidByBits.Services.Orders;
@@ -11,11 +12,13 @@ public class OrderService : IOrderService
 {
     private readonly ApplicationDbContext _context;
     private readonly IStringLocalizer<SharedResource> _localizer;
+    private readonly ILogger<OrderService> _logger;
 
-    public OrderService(ApplicationDbContext context, IStringLocalizer<SharedResource> localizer)
+    public OrderService(ApplicationDbContext context, IStringLocalizer<SharedResource> localizer, ILogger<OrderService> logger)
     {
         _context = context;
         _localizer = localizer;
+        _logger = logger;
     }
 
     public async Task<(bool success, string? error, OrderSummaryDto? order)> BuyNowAsync(int itemId, int buyerId, CheckoutRequestDto? checkout = null)
@@ -32,59 +35,108 @@ public class OrderService : IOrderService
             if (item.OwnerId == buyerId)
                 return (false, _localizer["Err_CannotBuyOwnItem"], null);
 
-            if (!item.BuyItNowPrice.HasValue || item.BuyItNowPrice.Value <= 0)
+            // Resolve the purchase price:
+            // - an enabled Buy-It-Now price wins when it is set and positive;
+            // - otherwise a FixedPrice listing is bought directly at its
+            //   listed StartPrice (the item detail page offers Buy-It-Now for
+            //   those items too, so the purchase must succeed at that price).
+            decimal purchasePrice;
+            if (item.BuyItNowEnabled && item.BuyItNowPrice.HasValue && item.BuyItNowPrice.Value > 0)
+                purchasePrice = item.BuyItNowPrice.Value;
+            else if (item.Type == ItemType.FixedPrice && item.StartPrice > 0)
+                purchasePrice = item.StartPrice;
+            else
                 return (false, _localizer["Err_NotAvailableBuyNow"], null);
+
+            // Shipping is only charged to the buyer when the listing is not
+            // free-shipping and the buyer is the responsible party. It is
+            // part of the order total so the recorded price matches the
+            // total shown on the checkout confirmation page.
+            var shippingAmount = (!item.FreeShipping && item.ShippingCostResponsible == CostResponsible.Buyer)
+                ? Math.Max(0, item.ShippingCost)
+                : 0m;
+            var totalPrice = purchasePrice + shippingAmount;
+
+            // Validate checkout details BEFORE touching the database
+            string? shippingName = null, shippingPhone = null, shippingCity = null, shippingAddress = null;
+            CourierPreference courier = CourierPreference.Pickup;
+            PaymentMethod payment = PaymentMethod.Prepaid;
+
+            if (checkout != null)
+            {
+                shippingName = checkout.ShippingName?.Trim();
+                shippingPhone = checkout.ShippingPhone?.Trim();
+                shippingCity = checkout.ShippingCity?.Trim();
+                shippingAddress = checkout.ShippingAddress?.Trim();
+                courier = checkout.CourierPreference;
+                payment = checkout.PaymentMethod;
+
+                // Courier shipments need contact details
+                if (courier != CourierPreference.Pickup)
+                {
+                    if (string.IsNullOrWhiteSpace(shippingPhone))
+                        return (false, _localizer["Err_PhoneRequired"], null);
+                    if (string.IsNullOrWhiteSpace(shippingCity) || string.IsNullOrWhiteSpace(shippingAddress))
+                        return (false, _localizer["Err_CityAddressRequired"], null);
+                }
+            }
 
             var order = new Order
             {
                 ItemId = item.Id,
                 BuyerId = buyerId,
                 SellerId = item.OwnerId,
-                FinalPrice = item.BuyItNowPrice.Value,
+                FinalPrice = totalPrice,
                 Status = OrderStatus.Pending,
                 Paid = false,
                 Shipped = false,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                ShippingName = shippingName,
+                ShippingPhone = shippingPhone,
+                ShippingCity = shippingCity,
+                ShippingAddress = shippingAddress,
+                CourierPreference = courier,
+                PaymentMethod = payment
             };
 
-            // Shipping & payment details chosen at checkout
-            if (checkout != null)
+            // Transaction: create the order and flip the item to Sold atomically.
+            // The guarded item UPDATE is the concurrency gate — a second
+            // concurrent Buy-It-Now finds the item no longer Active and fails.
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
             {
-                order.ShippingName = checkout.ShippingName?.Trim();
-                order.ShippingPhone = checkout.ShippingPhone?.Trim();
-                order.ShippingCity = checkout.ShippingCity?.Trim();
-                order.ShippingAddress = checkout.ShippingAddress?.Trim();
-                order.CourierPreference = checkout.CourierPreference;
-                order.PaymentMethod = checkout.PaymentMethod;
+                _context.Orders.Add(order);
+                await _context.SaveChangesAsync();
 
-                // Cash on delivery: courier collects payment, so mark as paid on delivery
-                if (order.PaymentMethod == PaymentMethod.CashOnDelivery)
-                    order.Paid = false;
+                var rows = await _context.Items
+                    .Where(i => i.Id == itemId && i.Status == ItemStatus.Active)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(i => i.Status, ItemStatus.Sold)
+                        .SetProperty(i => i.UpdatedAt, DateTime.UtcNow));
 
-                // Validate: courier shipments need contact details
-                if (order.CourierPreference != CourierPreference.Pickup)
+                if (rows == 0)
                 {
-                    if (string.IsNullOrWhiteSpace(order.ShippingPhone))
-                        return (false, _localizer["Err_PhoneRequired"], null);
-                    if (string.IsNullOrWhiteSpace(order.ShippingCity) || string.IsNullOrWhiteSpace(order.ShippingAddress))
-                        return (false, _localizer["Err_CityAddressRequired"], null);
+                    // Someone else bought it first — roll back our order.
+                    await transaction.RollbackAsync();
+                    return (false, _localizer["Err_ItemNotAvailable"], null);
                 }
+
+                await transaction.CommitAsync();
             }
-
-            _context.Orders.Add(order);
-            await _context.SaveChangesAsync();
-
-            // Update item status to Sold
-            item.Status = ItemStatus.Sold;
-            item.UpdatedAt = DateTime.UtcNow;
-            await _context.SaveChangesAsync();
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
 
             var summary = MapToSummary(order, order.Seller.DisplayName);
             return (true, null, summary);
         }
         catch (Exception ex)
         {
-            return (false, _localizer["Err_FailedProcessPurchase", ex.Message], null);
+            // Log the real exception; never leak ex.Message to the UI.
+            _logger.LogError(ex, "BuyNow failed for item {ItemId}, buyer {BuyerId}", itemId, buyerId);
+            return (false, _localizer["Err_FailedProcessPurchase"], null);
         }
     }
 
@@ -107,7 +159,8 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, _localizer["Err_FailedFetchOrders", ex.Message], []);
+            _logger.LogError(ex, "Failed to fetch buyer orders for user {BuyerId}", buyerId);
+            return (false, _localizer["Err_FailedFetchOrders"], []);
         }
     }
 
@@ -130,7 +183,8 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, _localizer["Err_FailedFetchOrders", ex.Message], []);
+            _logger.LogError(ex, "Failed to fetch seller orders for user {SellerId}", sellerId);
+            return (false, _localizer["Err_FailedFetchOrders"], []);
         }
     }
 
@@ -148,37 +202,13 @@ public class OrderService : IOrderService
             if (order == null || (order.BuyerId != userId && order.SellerId != userId))
                 return (false, _localizer["Err_OrderNotFoundDenied"], null);
 
-            var itemImg = order.Item?.Images.FirstOrDefault();
-            var imgUrl = !string.IsNullOrEmpty(itemImg?.FilePath) ? $"/uploads/items/{itemImg.FileName}" : null;
-            var detail = new OrderDetailDto
-            {
-                Id = order.Id,
-                ItemId = order.ItemId,
-                ItemTitle = order.Item?.Title ?? "Unknown",
-                ItemImageUrl = imgUrl,
-                FinalPrice = order.FinalPrice,
-                Status = order.Status,
-                BuyerId = order.BuyerId,
-                SellerId = order.SellerId,
-                Paid = order.Paid,
-                Shipped = order.Shipped,
-                TrackingNo = order.TrackingNo,
-                ShippingName = order.ShippingName,
-                ShippingPhone = order.ShippingPhone,
-                ShippingCity = order.ShippingCity,
-                ShippingAddress = order.ShippingAddress,
-                CourierPreference = order.CourierPreference,
-                PaymentMethod = order.PaymentMethod,
-                CreatedAt = order.CreatedAt,
-                BuyerDisplayName = order.Buyer?.DisplayName ?? "Unknown",
-                SellerDisplayName = order.Seller?.DisplayName ?? "Unknown"
-            };
-
+            var detail = MapToDetail(order);
             return (true, null, detail);
         }
         catch (Exception ex)
         {
-            return (false, _localizer["Err_FailedFetchOrder", ex.Message], null);
+            _logger.LogError(ex, "Failed to fetch order {OrderId}", orderId);
+            return (false, _localizer["Err_FailedFetchOrder"], null);
         }
     }
 
@@ -190,16 +220,21 @@ public class OrderService : IOrderService
             if (order == null)
                 return (false, _localizer["Err_OrderNotFound"]);
 
+            if (order.Status is OrderStatus.Cancelled or OrderStatus.Refunded)
+                return (false, _localizer["Err_OrderAlreadyFinal"]);
+
             order.Shipped = true;
             order.TrackingNo = trackingNo;
             order.Status = OrderStatus.Shipped;
+            order.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
             return (true, null);
         }
         catch (Exception ex)
         {
-            return (false, _localizer["Err_FailedUpdateShipment", ex.Message]);
+            _logger.LogError(ex, "Failed to mark order {OrderId} shipped", orderId);
+            return (false, _localizer["Err_FailedUpdateShipment"]);
         }
     }
 
@@ -222,7 +257,8 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, _localizer["Err_FailedMarkDelivered", ex.Message]);
+            _logger.LogError(ex, "Failed to mark order {OrderId} delivered", orderId);
+            return (false, _localizer["Err_FailedMarkDelivered"]);
         }
     }
 
@@ -243,22 +279,37 @@ public class OrderService : IOrderService
             if (order.Shipped)
                 return (false, _localizer["Err_CannotCancelShipped"]);
 
-            order.Status = OrderStatus.Cancelled;
-            await _context.SaveChangesAsync();
-
-            // Restore item to Active status
-            var item = await _context.Items.FirstOrDefaultAsync(i => i.Id == order.ItemId);
-            if (item != null && item.Status == ItemStatus.Sold)
+            // Transaction: cancel the order and restore the item together,
+            // so a failure can never leave the item stuck as Sold.
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
             {
-                item.Status = ItemStatus.Active;
+                order.Status = OrderStatus.Cancelled;
+                order.UpdatedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
+
+                var item = await _context.Items.FirstOrDefaultAsync(i => i.Id == order.ItemId);
+                if (item != null && item.Status == ItemStatus.Sold)
+                {
+                    item.Status = ItemStatus.Active;
+                    item.UpdatedAt = DateTime.UtcNow;
+                    await _context.SaveChangesAsync();
+                }
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
             }
 
             return (true, null);
         }
         catch (Exception ex)
         {
-            return (false, _localizer["Err_FailedCancelOrder", ex.Message]);
+            _logger.LogError(ex, "Failed to cancel order {OrderId}", orderId);
+            return (false, _localizer["Err_FailedCancelOrder"]);
         }
     }
 
@@ -281,7 +332,8 @@ public class OrderService : IOrderService
         }
         catch (Exception ex)
         {
-            return (false, _localizer["Err_FailedMarkPaid", ex.Message]);
+            _logger.LogError(ex, "Failed to mark order {OrderId} paid", orderId);
+            return (false, _localizer["Err_FailedMarkPaid"]);
         }
     }
 
@@ -296,43 +348,206 @@ public class OrderService : IOrderService
             if (order.Status != OrderStatus.Delivered && order.Status != OrderStatus.Completed)
                 return (false, _localizer["Err_OnlyRefuseDelivered"]);
 
-            order.Refused = true;
-            order.ReturnProofUrl = returnProofUrl;
-            order.Status = OrderStatus.Refunded;
-            order.UpdatedAt = DateTime.UtcNow;
-            await _context.SaveChangesAsync();
-
-            // Restore item to Active status
-            var item = await _context.Items.FirstOrDefaultAsync(i => i.Id == order.ItemId);
-            if (item != null && item.Status == ItemStatus.Sold)
+            // Transaction: refuse the order, log the credibility event and
+            // restore the item atomically.
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
             {
-                item.Status = ItemStatus.Active;
+                order.Refused = true;
+                order.ReturnProofUrl = returnProofUrl;
+                order.Status = OrderStatus.Refunded;
+                order.UpdatedAt = DateTime.UtcNow;
+
+                // Credibility log: this is what the refusal-logging feature is for.
+                _context.CredibilityLogs.Add(new CredibilityLog
+                {
+                    OrderId = order.Id,
+                    UserId = order.BuyerId,
+                    Refused = true,
+                    ProofGiven = !string.IsNullOrEmpty(returnProofUrl),
+                    Resolved = false,
+                    CreatedAt = DateTime.UtcNow
+                });
+
                 await _context.SaveChangesAsync();
+
+                var item = await _context.Items.FirstOrDefaultAsync(i => i.Id == order.ItemId);
+                if (item != null && item.Status == ItemStatus.Sold)
+                {
+                    item.Status = ItemStatus.Active;
+                    item.UpdatedAt = DateTime.UtcNow;
+                    await _context.SaveChangesAsync();
+                }
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
             }
 
             return (true, null);
         }
         catch (Exception ex)
         {
-            return (false, _localizer["Err_FailedRefuseOrder", ex.Message]);
+            _logger.LogError(ex, "Failed to refuse order {OrderId}", orderId);
+            return (false, _localizer["Err_FailedRefuseOrder"]);
         }
+    }
+
+    public async Task<(bool success, string? error, Data.Models.User? user)> GetBuyerProfileAsync(int buyerId)
+    {
+        try
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == buyerId && u.IsActive);
+            return (user != null, null, user);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load profile for user {BuyerId}", buyerId);
+            return (false, _localizer["Err_FailedFetchOrder"], null);
+        }
+    }
+
+    /// <summary>
+    /// Finalizes expired auctions: marks them Expired and, when the reserve was
+    /// met, creates an order for the highest bidder so the sale can be tracked
+    /// through the normal order flow. Idempotent — safe to call repeatedly.
+    /// </summary>
+    public async Task<int> FinalizeExpiredAuctionsAsync()
+    {
+        var now = DateTime.UtcNow;
+        var expired = await _context.Items
+            .Include(i => i.Bids)
+            .Where(i => i.Type == ItemType.Auction
+                        && i.Status == ItemStatus.Active
+                        && i.AuctionEnd.HasValue
+                        && i.AuctionEnd.Value <= now)
+            .ToListAsync();
+
+        var finalized = 0;
+        foreach (var item in expired)
+        {
+            // One transaction per item so a failure on one expired auction
+            // never blocks the rest of the batch.
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var highest = item.Bids.OrderByDescending(b => b.Amount).FirstOrDefault();
+                var reserveMet = !item.ReservePrice.HasValue || item.ReserveMet;
+
+                // Guarded flip: only expire the item while it is still Active,
+                // using the same concurrency gate as BuyNowAsync/PlaceBidAsync.
+                // A concurrent Buy-It-Now (Active -> Sold) therefore wins the
+                // race and is never overwritten, and a winner order is only
+                // created when this run actually closed the item.
+                var rows = await _context.Items
+                    .Where(i => i.Id == item.Id && i.Status == ItemStatus.Active)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(i => i.Status, ItemStatus.Expired)
+                        .SetProperty(i => i.UpdatedAt, now));
+
+                if (rows == 0)
+                {
+                    // Someone else closed this item first (e.g. Buy-It-Now) —
+                    // leave it alone.
+                    await transaction.RollbackAsync();
+                    continue;
+                }
+
+                if (highest != null && reserveMet)
+                {
+                    // Don't create a second order if one already exists for this item
+                    var existing = await _context.Orders.AnyAsync(o => o.ItemId == item.Id);
+                    if (!existing)
+                    {
+                        _context.Orders.Add(new Order
+                        {
+                            ItemId = item.Id,
+                            BuyerId = highest.UserId,
+                            SellerId = item.OwnerId,
+                            FinalPrice = highest.Amount,
+                            Status = OrderStatus.Pending,
+                            Paid = false,
+                            Shipped = false,
+                            CreatedAt = now
+                        });
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+                finalized++;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                _logger.LogError(ex, "Failed to finalize auction item {ItemId}", item.Id);
+            }
+        }
+
+        return finalized;
+    }
+
+    private OrderDetailDto MapToDetail(Order order)
+    {
+        var imgUrl = GetPrimaryImageUrl(order.Item);
+        return new OrderDetailDto
+        {
+            Id = order.Id,
+            ItemId = order.ItemId,
+            ItemTitle = order.Item?.Title ?? _localizer["Msg_UnknownItem"].Value,
+            ItemImageUrl = imgUrl,
+            FinalPrice = order.FinalPrice,
+            Status = order.Status,
+            BuyerId = order.BuyerId,
+            SellerId = order.SellerId,
+            Paid = order.Paid,
+            Shipped = order.Shipped,
+            TrackingNo = order.TrackingNo,
+            ShippingName = order.ShippingName,
+            ShippingPhone = order.ShippingPhone,
+            ShippingCity = order.ShippingCity,
+            ShippingAddress = order.ShippingAddress,
+            CourierPreference = order.CourierPreference,
+            PaymentMethod = order.PaymentMethod,
+            CreatedAt = order.CreatedAt,
+            BuyerDisplayName = order.Buyer?.DisplayName ?? _localizer["Msg_UnknownUser"].Value,
+            SellerDisplayName = order.Seller?.DisplayName ?? _localizer["Msg_UnknownUser"].Value
+        };
     }
 
     private OrderSummaryDto MapToSummary(Order order, string otherDisplayName)
     {
-        var itemImg = order.Item?.Images.FirstOrDefault();
-        var imgUrl = !string.IsNullOrEmpty(itemImg?.FilePath) ? $"/uploads/items/{itemImg.FileName}" : null;
         return new OrderSummaryDto
         {
             Id = order.Id,
             ItemId = order.ItemId,
-            ItemTitle = order.Item?.Title ?? "Unknown",
-            ItemImageUrl = imgUrl,
+            ItemTitle = order.Item?.Title ?? _localizer["Msg_UnknownItem"].Value,
+            ItemImageUrl = GetPrimaryImageUrl(order.Item),
             FinalPrice = order.FinalPrice,
             Status = order.Status,
             CreatedAt = order.CreatedAt,
-            BuyerDisplayName = order.Buyer?.DisplayName ?? "Unknown",
+            BuyerDisplayName = order.Buyer?.DisplayName ?? _localizer["Msg_UnknownUser"].Value,
             SellerDisplayName = otherDisplayName
         };
+    }
+
+    /// <summary>
+    /// Builds the public URL of an item's primary image. Images are stored under
+    /// wwwroot/uploads/items/{itemId}/{file}, so the URL must be derived from
+    /// the stored FilePath (not the original FileName, which is never served).
+    /// </summary>
+    private static string? GetPrimaryImageUrl(Item? item)
+    {
+        if (item == null) return null;
+
+        var img = item.Images
+            .OrderBy(i => i.DisplayOrder)
+            .ThenBy(i => i.Id)
+            .FirstOrDefault();
+
+        return !string.IsNullOrEmpty(img?.FilePath) ? img.FilePath : null;
     }
 }

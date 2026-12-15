@@ -13,4 +13,8 @@ public interface IOrderService
     Task<(bool success, string? error)> CancelOrderAsync(int orderId, int userId);
     Task<(bool success, string? error)> MarkPaidAsync(int orderId, int sellerId);
     Task<(bool success, string? error)> RefuseOrderAsync(int orderId, int buyerId, string? returnProofUrl);
+    /// <summary>Loads a buyer's saved shipping profile (for checkout pre-fill).</summary>
+    Task<(bool success, string? error, Data.Models.User? user)> GetBuyerProfileAsync(int buyerId);
+    /// <summary>Finalizes expired auctions (marks Expired, creates winner orders). Returns the number of items finalized.</summary>
+    Task<int> FinalizeExpiredAuctionsAsync();
 }

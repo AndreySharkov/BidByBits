@@ -3,7 +3,7 @@ using BidByBits.Data.Models.Dtos;
 using BidByBits.Data.Resources;
 using BidByBits.Services.Items;
 using BidByBits.Services.Orders;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -11,13 +11,17 @@ namespace BidByBits.Controllers;
 
 public class OrdersController : Controller
 {
+    private const long MaxReturnProofFileSize = 5 * 1024 * 1024; // 5MB, same limit as item images
+
     private readonly IOrderService _orderService;
     private readonly IStringLocalizer<SharedResource> _localizer;
+    private readonly IWebHostEnvironment _env;
 
-    public OrdersController(IOrderService orderService, IStringLocalizer<SharedResource> localizer)
+    public OrdersController(IOrderService orderService, IStringLocalizer<SharedResource> localizer, IWebHostEnvironment env)
     {
         _orderService = orderService;
         _localizer = localizer;
+        _env = env;
     }
 
     // GET: /orders/buy-now/{id}
@@ -40,25 +44,39 @@ public class OrdersController : Controller
             return RedirectToAction("Browse", "Items");
         }
 
-        if (!item.BuyItNowPrice.HasValue)
-        {
-            TempData["Error"] = _localizer["Err_NotAvailableBuyNow"].Value;
-            return RedirectToAction("Detail", "Items", new { id });
-        }
-
         if (item.OwnerId == userId)
         {
             TempData["Error"] = _localizer["Err_CannotBuyOwnItem"].Value;
             return RedirectToAction("Detail", "Items", new { id });
         }
 
+        // Resolve the purchase price the same way OrderService.BuyNowAsync
+        // does: an enabled Buy-It-Now price when set, otherwise the listed
+        // StartPrice of a FixedPrice item.
+        decimal purchasePrice;
+        if (item.BuyItNowEnabled && item.BuyItNowPrice.HasValue && item.BuyItNowPrice.Value > 0)
+            purchasePrice = item.BuyItNowPrice.Value;
+        else if (item.Type == ItemType.FixedPrice && item.StartPrice > 0)
+            purchasePrice = item.StartPrice;
+        else
+        {
+            TempData["Error"] = _localizer["Err_NotAvailableBuyNow"].Value;
+            return RedirectToAction("Detail", "Items", new { id });
+        }
+
+        // Shipping the buyer actually pays (free-shipping listings and
+        // seller-paid shipping cost nothing to the buyer).
+        var shippingAmount = (!item.FreeShipping && item.ShippingCostResponsible == CostResponsible.Buyer)
+            ? Math.Max(0, item.ShippingCost)
+            : 0m;
+
         // Show confirmation page, pre-filled with the buyer's saved shipping address
-        var user = await HttpContext.RequestServices
-            .GetRequiredService<BidByBits.Data.ApplicationDbContext>()
-            .Users.FindAsync(userId);
+        var (userOk, _, user) = await _orderService.GetBuyerProfileAsync(userId);
 
         ViewBag.Item = item;
-        ViewBag.Price = item.BuyItNowPrice.Value.ToString("F2");
+        ViewBag.Price = purchasePrice.ToString("F2");
+        ViewBag.ShippingAmount = shippingAmount.ToString("F2");
+        ViewBag.Total = (purchasePrice + shippingAmount).ToString("F2");
         ViewBag.SavedShippingName = user?.ShippingName;
         ViewBag.SavedShippingPhone = user?.ShippingPhone;
         ViewBag.SavedShippingCity = user?.ShippingCity;
@@ -108,7 +126,6 @@ public class OrdersController : Controller
     }
 
     // GET: /orders/seller-orders
-    [Authorize]
     public async Task<IActionResult> SellerOrders(int page = 1)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
@@ -146,7 +163,6 @@ public class OrdersController : Controller
 
     // POST: /orders/ship/{id}
     [HttpPost]
-    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MarkShipped(int id, string? trackingNo)
     {
@@ -263,6 +279,12 @@ public class OrdersController : Controller
         string? proofUrl = null;
         if (returnProof != null && returnProof.Length > 0)
         {
+            if (returnProof.Length > MaxReturnProofFileSize)
+            {
+                TempData["Error"] = _localizer["Msg_ReturnProofTooLarge"].Value;
+                return RedirectToAction("Refuse", new { id });
+            }
+
             var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
             var ext = Path.GetExtension(returnProof.FileName).ToLowerInvariant();
             if (!allowedExtensions.Contains(ext))
@@ -271,9 +293,11 @@ public class OrdersController : Controller
                 return RedirectToAction("Refuse", new { id });
             }
 
-            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "returns");
+            // Use the web root (not the process working directory) so the
+            // proof lands where /uploads/... actually serves from.
+            var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "returns");
             Directory.CreateDirectory(uploadsFolder);
-            var fileName = $"{userId}_{id}_{Guid.NewGuid()}{Path.GetExtension(returnProof.FileName)}";
+            var fileName = $"{userId}_{id}_{Guid.NewGuid()}{ext}";
             var filePath = Path.Combine(uploadsFolder, fileName);
             await using var fileStream = new FileStream(filePath, FileMode.Create);
             await returnProof.CopyToAsync(fileStream);
