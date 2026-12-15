@@ -19,11 +19,13 @@ public class BidService : IBidService
 
     public async Task<(bool Success, string? Error, BidDto? Data)> PlaceBidAsync(int itemId, int bidderId, decimal amount)
     {
-        // Validate item exists and is an auction
-        var item = await _db.Items
-            .Include(i => i.Bids)
-            .FirstOrDefaultAsync(i => i.Id == itemId);
+        // Validate the bidder exists and is active
+        var bidder = await _db.Users.FindAsync(bidderId);
+        if (bidder is null || !bidder.IsActive)
+            return (false, _localizer["Err_InvalidCredentials"], null);
 
+        // Load the item WITHOUT its bid collection (avoids loading every bid row)
+        var item = await _db.Items.FirstOrDefaultAsync(i => i.Id == itemId);
         if (item is null)
             return (false, _localizer["Err_ItemNotFound"], null);
 
@@ -44,37 +46,71 @@ public class BidService : IBidService
         // Validate amount is higher than current highest bid
         var minBid = item.CurrentHighestBid > 0 ? item.CurrentHighestBid + 0.01m : item.StartPrice;
         if (amount < minBid)
-            return (false, _localizer["Err_BidMinAmount", $"${minBid:F2}"], null);
+            return (false, _localizer["Err_BidMinAmount", $"лв {minBid:F2}"], null);
 
-        // Create bid
-        var bid = new Bid
+        // A bidder cannot outbid themselves
+        if (await _db.Bids.AnyAsync(b => b.ItemId == itemId && b.UserId == bidderId))
+            return (false, _localizer["Err_AlreadyHighestBidder"], null);
+
+        // Transaction: the guarded item UPDATE below is the concurrency gate.
+        // It only succeeds if CurrentHighestBid is still the value we validated
+        // against, so two concurrent bids can never both win and a higher bid
+        // can never be overwritten by a lower one.
+        await using var transaction = await _db.Database.BeginTransactionAsync();
+        try
         {
-            ItemId = itemId,
-            UserId = bidderId,
-            Amount = amount,
-            PlacedAt = DateTime.UtcNow
-        };
+            var bid = new Bid
+            {
+                ItemId = itemId,
+                UserId = bidderId,
+                Amount = amount,
+                PlacedAt = DateTime.UtcNow
+            };
+            _db.Bids.Add(bid);
 
-        _db.Bids.Add(bid);
+            var rows = await _db.Items
+                .Where(i => i.Id == itemId && i.CurrentHighestBid == item.CurrentHighestBid)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(i => i.CurrentHighestBid, amount)
+                    .SetProperty(i => i.UpdatedAt, DateTime.UtcNow));
 
-        // Update item's current highest bid
-        item.CurrentHighestBid = amount;
+            if (rows == 0)
+            {
+                // Lost the race — roll back the bid insert and report the new minimum.
+                await transaction.RollbackAsync();
+                var current = await _db.Items
+                    .Where(i => i.Id == itemId)
+                    .Select(i => i.CurrentHighestBid)
+                    .FirstOrDefaultAsync();
+                var newMin = current > 0 ? current + 0.01m : amount;
+                return (false, _localizer["Err_BidMinAmount", $"лв {newMin:F2}"], null);
+            }
 
-        // Check reserve met
-        if (item.ReservePrice.HasValue && !item.ReserveMet && amount >= item.ReservePrice.Value)
-            item.ReserveMet = true;
+            // Reserve check (re-read so we act on committed state)
+            var fresh = await _db.Items.FirstOrDefaultAsync(i => i.Id == itemId);
+            if (fresh != null && fresh.ReservePrice.HasValue && !fresh.ReserveMet && amount >= fresh.ReservePrice.Value)
+            {
+                fresh.ReserveMet = true;
+                await _db.SaveChangesAsync();
+            }
 
-        await _db.SaveChangesAsync();
+            await transaction.CommitAsync();
 
-        return (true, null, new BidDto
+            return (true, null, new BidDto
+            {
+                Id = bid.Id,
+                ItemId = bid.ItemId,
+                UserId = bid.UserId,
+                UserName = bidder.DisplayName,
+                Amount = amount,
+                BidAt = bid.PlacedAt
+            });
+        }
+        catch
         {
-            Id = bid.Id,
-            ItemId = bid.ItemId,
-            UserId = bid.UserId,
-            UserName = bid.User?.DisplayName ?? "Unknown",
-            Amount = bid.Amount,
-            BidAt = bid.PlacedAt
-        });
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
 
     public async Task<(bool Success, string? Error, List<BidDto> Data)> GetItemBidsAsync(int itemId)
@@ -88,7 +124,7 @@ public class BidService : IBidService
                 Id = b.Id,
                 ItemId = b.ItemId,
                 UserId = b.UserId,
-                UserName = b.User != null ? b.User.DisplayName : "Unknown",
+                UserName = b.User != null ? b.User.DisplayName : _localizer["Msg_UnknownUser"].Value,
                 Amount = b.Amount,
                 BidAt = b.PlacedAt
             })

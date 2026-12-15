@@ -26,8 +26,8 @@ public class BidsController : Controller
     public async Task<IActionResult> PlaceBid(int id)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
-        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
-        var userId = int.Parse(userIdStr);
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
 
         // Check if user can bid on this item
         var isAuctionActive = await _bidService.IsItemAuctionActiveAsync(id);
@@ -57,11 +57,12 @@ public class BidsController : Controller
 
     // POST: /bids/place/{id} — form-based (MVC)
     [HttpPost("place/{id}")]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> PlaceBid(int id, IFormCollection form)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
-        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
-        var userId = int.Parse(userIdStr);
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
 
         if (!decimal.TryParse(form["Amount"], out var amount) || amount <= 0)
         {
@@ -76,7 +77,7 @@ public class BidsController : Controller
             return RedirectToAction("Detail", "Items", new { id });
         }
 
-        TempData["Success"] = _localizer["Msg_BidPlaced", $"${data!.Amount:F2}"].Value;
+        TempData["Success"] = _localizer["Msg_BidPlaced", $"лв {data!.Amount:F2}"].Value;
         return RedirectToAction("Detail", "Items", new { id });
     }
 

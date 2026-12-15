@@ -9,16 +9,16 @@
         <!-- Item Summary -->
         <div class="card mb-4 border-0 shadow-sm">
             <div class="card-body p-4 text-center">
-                <p class="text-muted small text-uppercase fw-semibold mb-1" style="font-size:0.7rem;letter-spacing:0.05em;">@Localizer["PlaceBid_Item"]</p>
+                <p class="text-muted mb-1 bid-caption">@Localizer["PlaceBid_Item"]</p>
                 <h3 class="fw-bold mb-3">@ViewBag.ItemTitle</h3>
                 <table class="table table-sm justify-content-center mb-0">
                     <tr>
                         <th class="text-muted small" style="width:160px;">@Localizer["PlaceBid_CurrentHighestBid"]</th>
-                        <td class="fw-bold text-primary fs-5">$@((ViewBag.CurrentHighestBid ?? 0m).ToString("F2"))</td>
+                        <td class="fw-bold text-primary fs-5">лв @((ViewBag.CurrentHighestBid ?? 0m).ToString("F2"))</td>
                     </tr>
                     <tr>
                         <th class="text-muted small">@Localizer["PlaceBid_MinimumBid"]</th>
-                        <td class="fw-bold">$@ViewBag.MinBid.ToString("F2")</td>
+                        <td class="fw-bold">лв @ViewBag.MinBid.ToString("F2")</td>
                     </tr>
                     @if (ViewBag.AuctionEnd != null)
                     {
@@ -42,10 +42,10 @@
         </div>
 
         <!-- Bid Form -->
-        <div class="card border-0 shadow-sm" style="border-radius:16px;">
-            <div class="card-header text-center py-3" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:16px 16px 0 0;">
+        <div class="card border-0 shadow-sm bid-card">
+            <div class="card-header bid-card-header">
                 <h4 class="mb-0 fw-bold">
-                    <span class="icon icon-md" style="color:#fff;"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> @Localizer["PlaceBid_PlaceYourBid"]
+                    <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> @Localizer["PlaceBid_PlaceYourBid"]
                 </h4>
             </div>
             <div class="card-body p-4 p-md-5">
@@ -60,7 +60,7 @@
                             <div class="invalid-feedback d-block text-center">@ViewData.ModelState["Amount"]?.Errors[0].ErrorMessage</div>
                         }
                     </div>
-                    <button type="submit" class="btn btn-warning btn-lg w-100 fw-semibold py-2">
+                    <button type="submit" class="btn btn-accent btn-lg w-100 fw-semibold py-2">
                         <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span> @Localizer["PlaceBid_PlaceBid"]
                     </button>
                 </form>
