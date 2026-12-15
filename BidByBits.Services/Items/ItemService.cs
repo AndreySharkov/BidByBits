@@ -49,6 +49,18 @@ public class ItemService : IItemService
             auctionEnd = DateTime.UtcNow.AddDays(7);
         }
 
+        if (dto.Images != null && dto.Images.Count > 0)
+        {
+            // Fail fast when none of the uploaded files is a usable image:
+            // otherwise the item would be created first and then rolled back,
+            // and a retry would duplicate the listing.
+            var hasValidImage = dto.Images.Any(f =>
+                f is not null && f.Length > 0 && f.Length <= MaxFileSize &&
+                AllowedExtensions.Contains(Path.GetExtension(f.FileName).ToLowerInvariant()));
+            if (!hasValidImage)
+                return (false, _localizer["Err_SaveImagesFailed"], null);
+        }
+
         var item = new Item
         {
             Title = dto.Title.Trim(),
@@ -83,7 +95,13 @@ public class ItemService : IItemService
         {
             var uploadResults = await SaveImagesAsync(item.Id, dto.Images);
             if (!uploadResults.Any())
+            {
+                // Nothing could be saved after all — don't leave an orphaned
+                // listing behind (the item is already committed at this point).
+                _db.Items.Remove(item);
+                await _db.SaveChangesAsync();
                 return (false, _localizer["Err_SaveImagesFailed"], null);
+            }
         }
 
         var detail = MapToDetailDto(await _db.Items
@@ -110,10 +128,11 @@ public class ItemService : IItemService
         return (true, null, MapToDetailDto(item));
     }
 
-    public async Task<(bool Success, string? Error, List<ItemSummaryDto> Data)> GetUserItemsAsync(int userId, string? status = null, int page = 1, int pageSize = 20)
+    public async Task<(bool Success, string? Error, ItemListDto Data)> GetUserItemsAsync(int userId, string? status = null, int page = 1, int pageSize = 20)
     {
         var query = _db.Items
             .Include(i => i.Category)
+            .Include(i => i.Bids) // MapToSummaryDto reports BidCount
             .Where(i => i.OwnerId == userId && i.Status != ItemStatus.Cancelled);
 
         if (!string.IsNullOrEmpty(status) && Enum.TryParse<ItemStatus>(status, ignoreCase: true, out var parsedStatus))
@@ -126,7 +145,14 @@ public class ItemService : IItemService
             .Take(pageSize)
             .ToListAsync();
 
-        var result = items.Select(MapToSummaryDto).ToList();
+        var result = new ItemListDto
+        {
+            Items = items.Select(MapToSummaryDto).ToList(),
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
+        };
         return (true, null, result);
     }
 

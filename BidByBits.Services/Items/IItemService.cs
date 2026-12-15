@@ -8,7 +8,7 @@ public interface IItemService
 {
     Task<(bool Success, string? Error, ItemDetailDto? Data)> CreateItemAsync(int ownerId, CreateItemDto dto);
     Task<(bool Success, string? Error, ItemDetailDto? Data)> GetItemAsync(int itemId);
-    Task<(bool Success, string? Error, List<ItemSummaryDto> Data)> GetUserItemsAsync(int userId, string? status = null, int page = 1, int pageSize = 20);
+    Task<(bool Success, string? Error, ItemListDto Data)> GetUserItemsAsync(int userId, string? status = null, int page = 1, int pageSize = 20);
     Task<(bool Success, string? Error, ItemDetailDto? Data)> UpdateItemAsync(int itemId, int ownerId, UpdateItemDto dto);
     Task<(bool Success, string? Error)> DeleteItemAsync(int itemId, int ownerId);
     Task<ImageUploadResultDto> UploadImageAsync(int itemId, int ownerId, IFormFile file, string altText = "", int? displayOrder = null);

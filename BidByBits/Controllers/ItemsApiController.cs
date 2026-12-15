@@ -75,6 +75,14 @@ public class ItemsApiController : ControllerBase
     [HttpGet("user/{userId}")]
     public async Task<IActionResult> GetUserItems(int userId, [FromQuery] string? status, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
+        // Only the owner may list their own items through this endpoint;
+        // other users' listings (including drafts/sold) stay private.
+        var userIdStr = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var currentUserId))
+            return Unauthorized(new { error = _localizer["Api_Unauthorized"] });
+        if (currentUserId != userId)
+            return Forbid();
+
         var (success, error, data) = await _itemService.GetUserItemsAsync(userId, status, page, pageSize);
         if (!success)
             return BadRequest(new { error });
