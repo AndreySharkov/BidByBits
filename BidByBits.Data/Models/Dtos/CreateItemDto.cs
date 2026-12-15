@@ -6,11 +6,13 @@ namespace BidByBits.Data.Models.Dtos;
 
 public class CreateItemDto
 {
-    [Required]
-    [StringLength(80, MinimumLength = 3)]
+    [Display(Name = "Title")]
+    [Required(ErrorMessage = "The {0} field is required.")]
+    [StringLength(80, MinimumLength = 3, ErrorMessage = "The field {0} must be a string with a maximum length of {1} and a minimum length of {2}.")]
     public string Title { get; set; } = string.Empty;
 
-    [Required]
+    [Display(Name = "Description")]
+    [Required(ErrorMessage = "The {0} field is required.")]
     public string Description { get; set; } = string.Empty;
 
     [Required]
@@ -22,8 +24,9 @@ public class CreateItemDto
     [Required]
     public ItemCondition Condition { get; set; }
 
+    [Display(Name = "StartPrice")]
     [Required]
-    [Range(0.01, 999999999)]
+    [Range(0.01, 999999999, ErrorMessage = "The field {0} must be between {1} and {2}.")]
     public decimal StartPrice { get; set; }
 
     public bool BuyItNowEnabled { get; set; }

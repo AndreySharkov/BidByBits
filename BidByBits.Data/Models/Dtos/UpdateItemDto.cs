@@ -6,14 +6,16 @@ namespace BidByBits.Data.Models.Dtos;
 
 public class UpdateItemDto
 {
-    [StringLength(80, MinimumLength = 3)]
+    [Display(Name = "Title")]
+    [StringLength(80, MinimumLength = 3, ErrorMessage = "The field {0} must be a string with a maximum length of {1} and a minimum length of {2}.")]
     public string? Title { get; set; }
 
     public string? Description { get; set; }
     public int? CategoryId { get; set; }
     public ItemCondition? Condition { get; set; }
 
-    [Range(0.01, 999999999)]
+    [Display(Name = "StartPrice")]
+    [Range(0.01, 999999999, ErrorMessage = "The field {0} must be between {1} and {2}.")]
     public decimal? StartPrice { get; set; }
     public decimal? BuyItNowPrice { get; set; }
     public decimal? ReservePrice { get; set; }

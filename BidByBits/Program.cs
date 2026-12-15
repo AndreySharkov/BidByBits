@@ -18,7 +18,17 @@ var options = new WebApplicationOptions { WebRootPath = "wwwroot" };
 var builder = WebApplication.CreateBuilder(options);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews().AddViewLocalization();
+builder.Services.AddControllersWithViews()
+    .AddViewLocalization()
+    // Localize DataAnnotation validation messages (Required/MinLength/Range/...):
+    // each attribute carries an explicit ErrorMessage that acts as the resx lookup
+    // key (the default message template, e.g. "The {0} field is required."); {0} is
+    // replaced with the member display name set via [Display(Name=...)], which is
+    // itself looked up in the same resx (e.g. "Email" -> "Имейл"), so form
+    // validation feedback matches the UI language. See SharedResource.resx for keys.
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (type, factory) =>
+            factory.Create(typeof(BidByBits.Data.Resources.SharedResource)));
 
 // Localization: Bulgarian is the default UI language, English is the alternative.
 // Only the UI culture (display language) is localized. The data/working culture
