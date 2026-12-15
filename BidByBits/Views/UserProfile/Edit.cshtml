@@ -21,13 +21,29 @@
                 <div class="card-body p-4">
                     <div class="mb-3">
                         <label for="displayName" class="form-label">@Localizer["ProfileEdit_DisplayName"]</label>
-                        <input type="text" class="form-control @(string.IsNullOrEmpty(Model.DisplayName) ? "is-invalid" : "")" id="displayName" name="DisplayName" value="@Model?.DisplayName" maxlength="50">
-                        @if (string.IsNullOrEmpty(Model.DisplayName)) { <div class="invalid-feedback">@Localizer["ProfileEdit_DisplayNameRequired"]</div> }
+                        @{
+                            // The binder records a (possibly error-free) ModelState entry for every
+                            // bound field, so check Errors.Count — not entry existence.
+                            var nameErrors = ViewData.ModelState[nameof(Model.DisplayName)];
+                            var nameHasErrors = nameErrors != null && nameErrors.Errors.Count > 0;
+                        }
+                        <input type="text" class="form-control @(nameHasErrors || string.IsNullOrEmpty(Model.DisplayName) ? "is-invalid" : "")" id="displayName" name="DisplayName" value="@Model?.DisplayName" maxlength="50">
+                        @if (nameHasErrors)
+                        { <div class="invalid-feedback d-block">@nameErrors!.Errors[0].ErrorMessage</div> }
+                        else if (string.IsNullOrEmpty(Model.DisplayName))
+                        { <div class="invalid-feedback">@Localizer["ProfileEdit_DisplayNameRequired"]</div> }
                     </div>
                     <div class="mb-3">
                         <label for="email" class="form-label">@Localizer["ProfileEdit_Email"]</label>
-                        <input type="email" class="form-control @(string.IsNullOrEmpty(Model.Email) ? "is-invalid" : "")" id="email" name="Email" value="@Model?.Email" maxlength="100">
-                        @if (string.IsNullOrEmpty(Model.Email)) { <div class="invalid-feedback">@Localizer["ProfileEdit_EmailRequired"]</div> }
+                        @{
+                            var emailErrors = ViewData.ModelState[nameof(Model.Email)];
+                            var emailHasErrors = emailErrors != null && emailErrors.Errors.Count > 0;
+                        }
+                        <input type="email" class="form-control @(emailHasErrors || string.IsNullOrEmpty(Model.Email) ? "is-invalid" : "")" id="email" name="Email" value="@Model?.Email" maxlength="100">
+                        @if (emailHasErrors)
+                        { <div class="invalid-feedback d-block">@emailErrors!.Errors[0].ErrorMessage</div> }
+                        else if (string.IsNullOrEmpty(Model.Email))
+                        { <div class="invalid-feedback">@Localizer["ProfileEdit_EmailRequired"]</div> }
                     </div>
                 </div>
             </div>

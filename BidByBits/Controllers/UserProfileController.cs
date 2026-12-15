@@ -86,8 +86,39 @@ public class UserProfileController : Controller
         var user = await _db.Users.FindAsync(userId);
         if (user is null) return NotFound();
 
-        user.DisplayName = model.DisplayName.Trim();
-        user.Email = model.Email.Trim();
+        model.DisplayName = model.DisplayName?.Trim() ?? string.Empty;
+        model.Email = model.Email?.Trim() ?? string.Empty;
+
+        // Manual validation below is the single source of truth for these two
+        // fields: drop any binder-produced entries first so framework-default
+        // (non-localized) messages can never shadow the localized ones.
+        ModelState.Remove(nameof(model.DisplayName));
+        ModelState.Remove(nameof(model.Email));
+
+        // Validate before writing anything, with localized messages.
+        if (model.DisplayName.Length < 2 || model.DisplayName.Length > 100)
+            ModelState.AddModelError(nameof(model.DisplayName), _localizer["ProfileEdit_DisplayNameRequired"].Value);
+
+        if (model.Email.Length == 0)
+            ModelState.AddModelError(nameof(model.Email), _localizer["ProfileEdit_EmailRequired"].Value);
+        else if (!new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(model.Email))
+            ModelState.AddModelError(nameof(model.Email), _localizer["Err_InvalidEmailFormat"].Value);
+        else
+        {
+            // Registration lowercases emails and the unique index is
+            // case-sensitive, so normalize here too and reject duplicates
+            // instead of letting SaveChanges throw.
+            var newEmail = model.Email.ToLowerInvariant();
+            var emailTaken = await _db.Users.AnyAsync(u => u.Id != userId && u.Email.ToLower() == newEmail);
+            if (emailTaken)
+                ModelState.AddModelError(nameof(model.Email), _localizer["Err_EmailRegistered"].Value);
+        }
+
+        if (!ModelState.IsValid)
+            return View("Edit", model);
+
+        user.DisplayName = model.DisplayName;
+        user.Email = model.Email.ToLowerInvariant();
         user.ShippingName = model.ShippingName?.Trim();
         user.ShippingPhone = model.ShippingPhone?.Trim();
         user.ShippingCity = model.ShippingCity?.Trim();
@@ -159,8 +190,8 @@ public class UserProfileController : Controller
         if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
         var currentUserId = int.Parse(userIdStr);
 
-        if (userId == currentUserId) return BadRequest("Cannot rate yourself.");
-        if (score < 1 || score > 5) return BadRequest("Score must be between 1 and 5.");
+        if (userId == currentUserId) return BadRequest(_localizer["Msg_CannotRateSelf"].Value);
+        if (score < 1 || score > 5) return BadRequest(_localizer["Msg_InvalidScoreRange"].Value);
 
         // Check for duplicate rating
         var existing = await _db.Ratings
