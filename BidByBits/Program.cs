@@ -175,6 +175,9 @@ app.UseSession();
 app.UseAuthentication();
 app.UseJwtAuth();
 app.UseAuthorization();
+// Render the styled error page for empty error responses (e.g. NotFound())
+// instead of a blank body; the original status code is preserved.
+app.UseStatusCodePagesWithReExecute("/Home/Error");
 
 // Map API controller routes (for [ApiController] controllers)
 app.MapControllers();
