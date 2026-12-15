@@ -36,15 +36,15 @@
                     </select>
                 </div>
 
-                <!-- Condition -->
+                <!-- Condition — values must match ItemCondition { Other, New, Used, Refurbished } -->
                 <div class="filter-group">
                     <label>@Localizer["Browse_Condition"]</label>
                     <select class="form-select form-select-sm" name="condition">
                         <option value="">@Localizer["Browse_Any"]</option>
-                        <option value="New" selected="@(ViewBag.SelectedCondition?.ToString() == "New")">@Localizer["Browse_New"]</option>
-                        <option value="LikeNew" selected="@(ViewBag.SelectedCondition?.ToString() == "LikeNew")">@Localizer["Browse_LikeNew"]</option>
-                        <option value="Good" selected="@(ViewBag.SelectedCondition?.ToString() == "Good")">@Localizer["Browse_Good"]</option>
-                        <option value="Fair" selected="@(ViewBag.SelectedCondition?.ToString() == "Fair")">@Localizer["Browse_Fair"]</option>
+                        <option value="New" selected="@(ViewBag.SelectedCondition?.ToString() == "New")">@Localizer["Create_ConditionNew"]</option>
+                        <option value="Used" selected="@(ViewBag.SelectedCondition?.ToString() == "Used")">@Localizer["Create_ConditionUsed"]</option>
+                        <option value="Refurbished" selected="@(ViewBag.SelectedCondition?.ToString() == "Refurbished")">@Localizer["Create_ConditionRefurbished"]</option>
+                        <option value="Other" selected="@(ViewBag.SelectedCondition?.ToString() == "Other")">@Localizer["Create_ConditionOther"]</option>
                     </select>
                 </div>
 
@@ -124,7 +124,7 @@
                             <div class="item-body">
                                 <div class="item-title">@item.Title</div>
                                 <div class="item-meta">@(item.CategoryName ?? Localizer["Browse_Uncategorized"].Value)</div>
-                                <div class="item-price">$@item.StartPrice.ToString("F2")</div>
+                                <div class="item-price">лв @item.StartPrice.ToString("F2")</div>
                                 @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.BidCount > 0)
                                 {
                                     <div class="item-stats">
@@ -139,8 +139,12 @@
                                     var timeLeft = item.AuctionEnd.Value - DateTime.UtcNow;
                                     if (timeLeft.TotalSeconds > 0)
                                     {
-                                        <div class="item-time-left">
-                                            @if (timeLeft.TotalHours > 1)
+                                        <div class="item-time-left" data-time-left-seconds="@((long)timeLeft.TotalSeconds)">
+                                            @if (timeLeft.TotalDays >= 1)
+                                            {
+                                                @( Localizer["Browse_TimeLeftDays", timeLeft.Days, timeLeft.Hours] )
+                                            }
+                                            else if (timeLeft.TotalHours > 1)
                                             {
                                                 @( Localizer["Browse_TimeLeftHours", timeLeft.Hours, timeLeft.Minutes] )
                                             }

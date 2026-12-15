@@ -4,6 +4,9 @@
 @{
     var currentCulture = CultureInfo.CurrentUICulture.Name;
     var returnUrl = ViewContext.HttpContext.Request.Path + ViewContext.HttpContext.Request.QueryString;
+    var authActions = new[] { "Login", "Register", "ForgotPassword" };
+    var isAuthPage = string.Equals(ViewContext.RouteData.Values["Controller"]?.ToString(), "Auth", StringComparison.OrdinalIgnoreCase)
+        && authActions.Contains(ViewContext.RouteData.Values["Action"]?.ToString());
 }
 <!DOCTYPE html>
 <html lang="@currentCulture">
@@ -96,20 +99,23 @@
     </header>
 
     <!-- Main Content -->
-    <div class="container py-4">
-        @if (TempData["Success"] != null)
+    <div class="@(isAuthPage ? "" : "container py-4")">
+        @if (!isAuthPage)
         {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @TempData["Success"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        }
-        @if (TempData["Error"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @TempData["Error"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
         }
         <main role="main">
             @RenderBody()
@@ -138,6 +144,14 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @* Global antiforgery token for AJAX (fetch/XHR) requests *@
+    @{
+        var antiforgeryTokens = Antiforgery.GetAndStoreTokens(Context);
+    }
+    <script>
+        window.__antiforgeryRequestToken = '@antiforgeryTokens.RequestToken';
+        window.__antiforgeryHeaderName = '@antiforgeryTokens.HeaderName';
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

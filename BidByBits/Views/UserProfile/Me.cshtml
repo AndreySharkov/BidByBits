@@ -10,8 +10,8 @@
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body p-4">
                 <div class="d-flex align-items-center gap-3 mb-3">
-                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:64px;height:64px;font-size:24px;">
-                        @Model.DisplayName[0].ToString().ToUpper()
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center avatar-circle">
+                        @(Model.DisplayName.Length > 0 ? Model.DisplayName[0].ToString().ToUpper() : "?")
                     </div>
                     <div>
                         <h3 class="mb-1">@Model.DisplayName</h3>
@@ -52,9 +52,9 @@
                         @for (int i = 1; i <= 5; i++)
                         {
                             if (i <= Math.Round(Model.AverageScore))
-                            { <span class="icon icon-md" style="color:#f59e0b;"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
+                            { <span class="icon icon-md icon-star"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
                             else
-                            { <span class="icon icon-md" style="color:var(--border-strong);"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
+                            { <span class="icon icon-md icon-star-empty"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
                         }
                         <small class="text-muted"> (@Model.AverageScore.ToString("F1") / 5.0)</small>
                     </div>

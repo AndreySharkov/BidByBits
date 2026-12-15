@@ -86,13 +86,20 @@ function initCountdowns() {
     el.dataset.countdownInitialized = 'true';
 
     const end = new Date(el.dataset.auctionEnd).getTime();
+    // Localized labels supplied by the server via data attributes; English
+    // is only a fallback so the timer never renders half-localized.
+    const labelDays = el.dataset.labelDays || 'Days';
+    const labelHours = el.dataset.labelHours || 'Hrs';
+    const labelMinutes = el.dataset.labelMinutes || 'Min';
+    const labelSeconds = el.dataset.labelSeconds || 'Sec';
+    const labelEnded = el.dataset.labelEnded || 'Auction Ended';
 
     function update() {
       const now = Date.now();
       const diff = end - now;
 
       if (diff <= 0) {
-        el.innerHTML = '<span class="text-danger fw-bold">Auction Ended</span>';
+        el.innerHTML = `<span class="text-danger fw-bold">${labelEnded}</span>`;
         return;
       }
 
@@ -107,15 +114,15 @@ function initCountdowns() {
       let html = `<div class="${classes}">`;
 
       if (days > 0) {
-        html += `<div class="countdown-unit"><span class="countdown-value">${days}</span><span class="countdown-label">Days</span></div>`;
+        html += `<div class="countdown-unit"><span class="countdown-value">${days}</span><span class="countdown-label">${labelDays}</span></div>`;
         html += `<span class="countdown-separator">:</span>`;
       }
 
-      html += `<div class="countdown-unit"><span class="countdown-value">${String(hours).padStart(2, '0')}</span><span class="countdown-label">Hrs</span></div>`;
+      html += `<div class="countdown-unit"><span class="countdown-value">${String(hours).padStart(2, '0')}</span><span class="countdown-label">${labelHours}</span></div>`;
       html += `<span class="countdown-separator">:</span>`;
-      html += `<div class="countdown-unit"><span class="countdown-value">${String(minutes).padStart(2, '0')}</span><span class="countdown-label">Min</span></div>`;
+      html += `<div class="countdown-unit"><span class="countdown-value">${String(minutes).padStart(2, '0')}</span><span class="countdown-label">${labelMinutes}</span></div>`;
       html += `<span class="countdown-separator">:</span>`;
-      html += `<div class="countdown-unit"><span class="countdown-value">${String(seconds).padStart(2, '0')}</span><span class="countdown-label">Sec</span></div>`;
+      html += `<div class="countdown-unit"><span class="countdown-value">${String(seconds).padStart(2, '0')}</span><span class="countdown-label">${labelSeconds}</span></div>`;
 
       html += '</div>';
       el.innerHTML = html;
@@ -163,7 +170,7 @@ function setupBidHints(inputId, minBid) {
   const container = document.getElementById('bid-hints-container');
   if (container) {
     container.innerHTML = hints.map(h =>
-      `<button type="button" class="bid-hint-chip" onclick="setBidAmount('${inputId}', ${h.toFixed(2)})">$${h.toFixed(2)}</button>`
+      `<button type="button" class="bid-hint-chip" onclick="setBidAmount('${inputId}', ${h.toFixed(2)})">лв ${h.toFixed(2)}</button>`
     ).join('');
   }
 
@@ -185,17 +192,14 @@ function setBidAmount(inputId, amount) {
 
 // ===== ENDING SOON HIGHLIGHT =====
 function highlightEndingSoon() {
-  document.querySelectorAll('.item-card').forEach(card => {
-    const timeEl = card.querySelector('.item-time-left');
-    if (!timeEl) return;
-
-    const text = timeEl.textContent.trim();
-    const match = text.match(/(\d+)\s*s?\s*left/i);
-    if (match) {
-      const seconds = parseInt(match[1]);
-      if (seconds < 3600) { // Less than 1 hour
-        card.classList.add('ending-soon');
-      }
+  // Reads the data-time-left-seconds attribute rendered by the server, so it
+  // works in every UI language (parsing the localized display text did not).
+  document.querySelectorAll('.item-time-left[data-time-left-seconds]').forEach(function (timeEl) {
+    const card = timeEl.closest('.item-card');
+    if (!card) return;
+    const seconds = parseInt(timeEl.dataset.timeLeftSeconds, 10);
+    if (!isNaN(seconds) && seconds < 3600) { // Less than 1 hour
+      card.classList.add('ending-soon');
     }
   });
 }

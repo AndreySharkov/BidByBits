@@ -21,17 +21,21 @@
 
                         <form asp-action="Register" method="post">
                             @Html.AntiForgeryToken()
+                            @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 mb-3"></div>
+                        }
                             <div class="mb-3">
                                 <label class="form-label">@Localizer["Register_IWantTo"]</label>
-                                <div class="d-flex gap-3">
-                                    <div class="form-check">
+                                <div class="d-flex gap-2">
+                                    <label class="role-card" for="roleBuyer">
                                         <input class="form-check-input" type="radio" name="Role" id="roleBuyer" value="Buyer" checked />
-                                        <label class="form-check-label" for="roleBuyer">@Localizer["Register_BuyItems"]</label>
-                                    </div>
-                                    <div class="form-check">
+                                        <span>@Localizer["Register_BuyItems"]</span>
+                                    </label>
+                                    <label class="role-card" for="roleSeller">
                                         <input class="form-check-input" type="radio" name="Role" id="roleSeller" value="Seller" />
-                                        <label class="form-check-label" for="roleSeller">@Localizer["Register_SellItems"]</label>
-                                    </div>
+                                        <span>@Localizer["Register_SellItems"]</span>
+                                    </label>
                                 </div>
                             </div>
 

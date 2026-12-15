@@ -29,9 +29,8 @@
     <a asp-controller="Items" asp-action="Browse" asp-route-type="Auction" class="category-pill">@Localizer["Home_Auctions"]</a>
     <a asp-controller="Items" asp-action="Browse" asp-route-type="FixedPrice" class="category-pill">@Localizer["Home_FixedPrice"]</a>
     <a asp-controller="Items" asp-action="Browse" asp-route-condition="New" class="category-pill">@Localizer["Home_New"]</a>
-    <a asp-controller="Items" asp-action="Browse" asp-route-condition="LikeNew" class="category-pill">@Localizer["Home_LikeNew"]</a>
-    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Good" class="category-pill">@Localizer["Home_Good"]</a>
-    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Fair" class="category-pill">@Localizer["Home_Fair"]</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Used" class="category-pill">@Localizer["Create_ConditionUsed"]</a>
+    <a asp-controller="Items" asp-action="Browse" asp-route-condition="Refurbished" class="category-pill">@Localizer["Create_ConditionRefurbished"]</a>
 </div>
 
 <!-- Latest Listings -->
@@ -65,8 +64,8 @@
                         </div>
                         <div class="item-body">
                             <div class="item-title">@item.Title</div>
-                            <div class="item-meta">@(item.CategoryName ?? Localizer["Home_Uncategorized"].Value) · @(item.Condition.ToString())</div>
-                            <div class="item-price">$@item.StartPrice.ToString("F2")</div>
+                            <div class="item-meta">@(item.CategoryName ?? Localizer["Home_Uncategorized"].Value) · @Localizer[EnumResourceKeys.Condition(item.Condition)]</div>
+                            <div class="item-price">лв @item.StartPrice.ToString("F2")</div>
                             @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.BidCount > 0)
                             {
                                 <div class="item-stats">
@@ -81,8 +80,12 @@
                                 var timeLeft = item.AuctionEnd.Value - DateTime.UtcNow;
                                 if (timeLeft.TotalSeconds > 0)
                                 {
-                                    <div class="item-time-left">
-                                        @if (timeLeft.TotalHours > 1)
+                                    <div class="item-time-left" data-time-left-seconds="@((long)timeLeft.TotalSeconds)">
+                                        @if (timeLeft.TotalDays >= 1)
+                                        {
+                                            @( $"{timeLeft.Days}{Localizer["Home_DaysSuffix"].Value} {timeLeft.Hours}{Localizer["Home_HoursSuffix"].Value} {Localizer["Home_Left"].Value}" )
+                                        }
+                                        else if (timeLeft.TotalHours > 1)
                                         {
                                             @( $"{timeLeft.Hours}{Localizer["Home_HoursSuffix"].Value} {timeLeft.Minutes}{Localizer["Home_MinutesSuffix"].Value} {Localizer["Home_Left"].Value}" )
                                         }

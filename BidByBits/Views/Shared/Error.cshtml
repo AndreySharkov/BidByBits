@@ -4,7 +4,7 @@
     ViewData["Title"] = Localizer["Error_Title"];
 }
 
-<div class="empty-state" style="padding-top:4rem;">
+<div class="empty-state">
     <div class="empty-state-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
     </div>
@@ -20,7 +20,7 @@
 
     @if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
     {
-        <div class="card border-warning shadow-sm" style="max-width:600px;margin:0 auto;">
+        <div class="card dev-note shadow-sm">
             <div class="card-body">
                 <h5 class="text-warning fs-6 fw-bold">@Localizer["Error_DevMode"]</h5>
                 <p class="small text-muted mb-0">@Localizer["Error_DevModeMessage"] <code>ASPNETCORE_ENVIRONMENT</code> @Localizer["Error_DevModeTo"] <code>Production</code>.</p>

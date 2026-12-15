@@ -74,8 +74,11 @@
                     <h5 class="fs-6 fw-bold mb-3">
                         <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span> @Localizer["Create_Photos"]
                     </h5>
-                    <input type="file" class="form-control" id="Images" name="Images" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="previewImages(event)" />
-                    <small class="text-muted">@Localizer["Create_PhotosHint"]</small>
+                    <label for="Images" class="upload-zone" id="uploadZone">
+                        <span class="icon icon-xl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                        <span>@Localizer["Create_PhotosHint"]</span>
+                    </label>
+                    <input type="file" class="visually-hidden" id="Images" name="Images" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="previewImages(event)" />
                     <div id="imagePreviewArea" class="mt-3 row g-2"></div>
                 </div>
             </div>
@@ -92,7 +95,7 @@
                         <label class="form-label">@Localizer["Create_ListingType"]</label>
                         <div class="d-flex align-items-center gap-3">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="typeToggle" role="switch" onchange="togglePricingType()" style="width:3rem;height:1.5rem;">
+                                <input class="form-check-input switch-lg" type="checkbox" id="typeToggle" role="switch" onchange="togglePricingType()">
                                 <label class="form-check-label fw-semibold" for="typeToggle">@Localizer["Create_Auction"]</label>
                             </div>
                             <span class="text-muted small">@Localizer["Create_DefaultFixedPrice"]</span>
@@ -108,7 +111,7 @@
                     <!-- Buy It Now -->
                     <div class="mb-3">
                         <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" id="BuyItNowEnabled" name="BuyItNowEnabled" asp-for="BuyItNowEnabled" onchange="toggleBuyItNow()" style="width:3rem;height:1.5rem;">
+                            <input class="form-check-input switch-lg" type="checkbox" id="BuyItNowEnabled" name="BuyItNowEnabled" asp-for="BuyItNowEnabled" onchange="toggleBuyItNow()">
                             <label class="form-check-label fw-semibold" for="BuyItNowEnabled">@Localizer["Create_EnableBuyItNow"]</label>
                         </div>
                         <div id="buyItNowFields" class="mt-2" style="display: none;">
@@ -121,7 +124,7 @@
                     <!-- Best Offer -->
                     <div class="mb-3">
                         <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" id="BestOfferEnabled" name="BestOfferEnabled" asp-for="BestOfferEnabled" style="width:3rem;height:1.5rem;">
+                            <input class="form-check-input switch-lg" type="checkbox" id="BestOfferEnabled" name="BestOfferEnabled" asp-for="BestOfferEnabled">
                             <label class="form-check-label fw-semibold" for="BestOfferEnabled">@Localizer["Create_AcceptBestOffer"]</label>
                         </div>
                     </div>
@@ -185,7 +188,7 @@
                     <!-- Free Shipping Toggle -->
                     <div class="mb-3" id="freeShippingField" style="display: none;">
                         <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" id="FreeShipping" name="FreeShipping" asp-for="FreeShipping" style="width:3rem;height:1.5rem;">
+                            <input class="form-check-input switch-lg" type="checkbox" id="FreeShipping" name="FreeShipping" asp-for="FreeShipping">
                             <label class="form-check-label fw-semibold" for="FreeShipping">@Localizer["Create_OfferFreeShipping"]</label>
                         </div>
                     </div>
@@ -281,10 +284,7 @@
                     imgContainer.className = 'position-relative d-inline-block';
                     const img = document.createElement('img');
                     img.src = e.target.result;
-                    img.className = 'img-thumbnail';
-                    img.style.width = '100px';
-                    img.style.height = '100px';
-                    img.style.objectFit = 'cover';
+                    img.className = 'preview-thumb';
                     col.appendChild(imgContainer);
                     imgContainer.appendChild(img);
                     previewArea.appendChild(col);
@@ -297,6 +297,26 @@
             togglePricingType();
             toggleShippingOptions();
             toggleReturnDays();
+
+            // Drag & drop support for the photo upload zone
+            const zone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('Images');
+            if (zone && fileInput) {
+                ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => {
+                    e.preventDefault();
+                    zone.classList.add('dragover');
+                }));
+                ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => {
+                    e.preventDefault();
+                    zone.classList.remove('dragover');
+                }));
+                zone.addEventListener('drop', e => {
+                    if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+                        fileInput.files = e.dataTransfer.files;
+                        previewImages({ target: fileInput });
+                    }
+                });
+            }
         });
     </script>
 }

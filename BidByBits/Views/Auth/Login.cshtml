@@ -15,8 +15,16 @@
                         <p>@Localizer["Login_Subtitle"]</p>
                     </div>
                     <div class="card-body p-4">
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger py-2 px-3 mb-3">@TempData["Error"]</div>
+                        }
                         <form asp-action="Login" method="post">
                             @Html.AntiForgeryToken()
+                            @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 mb-3"></div>
+                        }
 
                             <div class="mb-3">
                                 <label for="Email" class="form-label">@Localizer["Login_Email"]</label>

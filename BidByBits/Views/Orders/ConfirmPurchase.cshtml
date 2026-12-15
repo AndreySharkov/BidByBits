@@ -24,17 +24,17 @@
                 <div class="d-flex gap-3 mb-4 pb-3 border-bottom">
                     @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
                     {
-                        <img src="@item.PrimaryImageUrl" alt="@item.Title" style="width:100px;height:80px;object-fit:cover;border-radius:8px;">
+                        <img src="@item.PrimaryImageUrl" alt="@item.Title" class="thumb-lg">
                     }
                     else
                     {
-                        <div style="width:100px;height:80px;background:#f1f5f9;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);">
+                        <div class="thumb-placeholder thumb-lg">
                             <span class="icon icon-lg"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
                         </div>
                     }
                     <div>
                         <h5 class="mb-1 fw-semibold">@item.Title</h5>
-                        <p class="text-muted small mb-0">@Localizer["Confirm_Seller"]: @item.OwnerDisplayName &middot; @Localizer["Confirm_Condition"]: @item.Condition</p>
+                        <p class="text-muted small mb-0">@Localizer["Confirm_Seller"]: @item.OwnerDisplayName &middot; @Localizer["Confirm_Condition"]: @Localizer[EnumResourceKeys.Condition(item.Condition)]</p>
                     </div>
                 </div>
 
@@ -45,25 +45,25 @@
                         <tbody>
                             <tr>
                                 <td class="text-muted">@Localizer["Confirm_BuyItNowPrice"]</td>
-                                <td class="text-end fw-semibold">$@ViewBag.Price</td>
+                                <td class="text-end fw-semibold">лв @ViewBag.Price</td>
                             </tr>
-                            @if (!item.FreeShipping)
-                            {
-                                <tr>
-                                    <td class="text-muted">@Localizer["Confirm_Shipping"]</td>
-                                    <td class="text-end fw-semibold">$@item.ShippingCost.ToString("F2")</td>
-                                </tr>
-                            }
-                            else
+                            @if (item.FreeShipping || item.ShippingCostResponsible != BidByBits.Data.Models.CostResponsible.Buyer)
                             {
                                 <tr>
                                     <td class="text-muted">@Localizer["Confirm_Shipping"]</td>
                                     <td class="text-end text-success fw-semibold">@Localizer["Confirm_Free"]</td>
                                 </tr>
                             }
+                            else
+                            {
+                                <tr>
+                                    <td class="text-muted">@Localizer["Confirm_Shipping"]</td>
+                                    <td class="text-end fw-semibold">лв @ViewBag.ShippingAmount</td>
+                                </tr>
+                            }
                             <tr class="table-primary">
                                 <td class="fw-bold">@Localizer["Confirm_Total"]</td>
-                                <td class="text-end fw-bold fs-5">$@((item.BuyItNowPrice.Value + (item.FreeShipping ? 0 : item.ShippingCost)).ToString("F2"))</td>
+                                <td class="text-end fw-bold fs-5">лв @ViewBag.Total</td>
                             </tr>
                         </tbody>
                     </table>
@@ -151,12 +151,12 @@
                         </div>
                     </div>
 
-                    <div class="alert alert-warning py-2 px-3 mb-3 d-none" id="codDisclaimer" style="font-size:0.85rem;">
+                    <div class="alert alert-warning alert-sm py-2 px-3 mb-3 d-none" id="codDisclaimer">
                         <strong>@Localizer["Confirm_HeadsUp"]</strong> @Localizer["Confirm_CodDisclaimer1"]
                         @Localizer["Confirm_CodDisclaimer2"]
                     </div>
 
-                    <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size:0.85rem;">
+                    <div class="alert alert-info alert-sm py-2 px-3 mb-3 d-flex align-items-center gap-2">
                         <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
                         @Localizer["Confirm_Agree"]
                     </div>
