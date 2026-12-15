@@ -83,10 +83,19 @@ public class ItemsController : Controller
     public async Task<IActionResult> Create(CreateItemDto dto, IFormFileCollection? images)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
-        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
-        var userId = int.Parse(userIdStr);
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
 
         dto.Images = images;
+
+        if (!ModelState.IsValid)
+        {
+            // Surface DataAnnotation validation (title/description/price range) —
+            // the service only checks owner/category/prices, so without this a
+            // crafted POST could persist an empty title or description.
+            ViewBag.Categories = await _itemService.GetAllCategoriesFlatAsync();
+            return View(dto);
+        }
 
         var (success, error, data) = await _itemService.CreateItemAsync(userId, dto);
         if (!success)
@@ -105,8 +114,8 @@ public class ItemsController : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
-        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
-        var userId = int.Parse(userIdStr);
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
 
         var (success, error, data) = await _itemService.GetItemAsync(id);
         if (!success || data is null)
@@ -154,8 +163,8 @@ public class ItemsController : Controller
     public async Task<IActionResult> Edit(int id, EditItemViewModel model, IFormFileCollection? images)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
-        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
-        var userId = int.Parse(userIdStr);
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
 
         var dto = new UpdateItemDto
         {
@@ -204,8 +213,8 @@ public class ItemsController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var userIdStr = HttpContext.Session.GetString("UserId");
-        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
-        var userId = int.Parse(userIdStr);
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
 
         var (success, error) = await _itemService.DeleteItemAsync(id, userId);
         if (success)
