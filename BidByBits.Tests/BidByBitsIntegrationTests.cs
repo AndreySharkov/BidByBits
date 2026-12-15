@@ -30,6 +30,11 @@ public class BidByBitsWebApplicationFactory : WebApplicationFactory<Program>, IA
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // The app reads the JWT secret from configuration at startup and fails
+        // fast outside Development. WebApplicationOptions in Program.cs bypasses
+        // UseEnvironment, so set the environment variable directly for tests.
+        Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
+
         builder.ConfigureServices(services =>
         {
             // Replace DbContext with test database

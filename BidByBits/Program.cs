@@ -71,12 +71,38 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 
-// JWT Authentication for API endpoints
+// JWT Authentication for API endpoints.
+// The signing key is NEVER committed: it comes from configuration
+// (user-secrets in development, environment variable JWT_AUTH__SECRETKEY in
+// production). In Development a random per-run key is generated so the app
+// still works out of the box; tokens simply don't survive a restart there.
 builder.Services.Configure<JwtAuthOptions>(builder.Configuration.GetSection("JwtAuth"));
 
 var jwtOptions = builder.Configuration.GetSection("JwtAuth").Get<JwtAuthOptions>() ?? new JwtAuthOptions();
 if (string.IsNullOrEmpty(jwtOptions.SecretKey))
-    jwtOptions.SecretKey = "BidByBits-Dev-Secret-Key-2026-MustBeAtLeast32CharsLong!";
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        jwtOptions.SecretKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
+    }
+    else
+    {
+        throw new InvalidOperationException(
+            "JwtAuth:SecretKey is not configured. Set the JWT_AUTH__SECRETKEY environment variable " +
+            "(at least 32 characters) or provide it through a secure configuration source.");
+    }
+}
+
+// The generated development key must reach AuthService through IOptions,
+// not just the JwtBearer handler. Re-apply the resolved values after the
+// config binding so the options singleton sees the non-empty key.
+builder.Services.Configure<JwtAuthOptions>(o =>
+{
+    o.SecretKey = jwtOptions.SecretKey;
+    o.Issuer = jwtOptions.Issuer;
+    o.Audience = jwtOptions.Audience;
+    o.ExpiryMinutes = jwtOptions.ExpiryMinutes;
+});
 
 var key = System.Text.Encoding.UTF8.GetBytes(jwtOptions.SecretKey);
 
@@ -97,13 +123,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader();
-    });
-});
+// No CORS policy is registered: this is a same-origin MVC application that
+// authenticates with session cookies. A permissive AllowAnyOrigin policy
+// would only create CSRF/cross-origin exposure, so it was removed.
 
 // Register AuthService
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -136,10 +158,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseRequestLocalization();
 app.UseHttpsRedirection();
-app.UseCors("AllowAll");
 app.UseSession();
-app.UseJwtAuth();
 app.UseAuthentication();
+app.UseJwtAuth();
 app.UseAuthorization();
 
 // Map API controller routes (for [ApiController] controllers)

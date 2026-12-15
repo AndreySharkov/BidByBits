@@ -1,10 +1,21 @@
-using System.Linq;
 using System.Security.Claims;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace BidByBits.Middleware;
 
+/// <summary>
+/// Bridges the JWT Bearer authentication result into the MVC pipeline so that
+/// [Authorize] and User claims work for API-style calls made with an
+/// Authorization: Bearer header.
+///
+/// Security notes:
+/// - The token is validated by the JwtBearer handler (signature, issuer,
+///   audience, lifetime). Nothing is accepted without a valid signature.
+/// - There is deliberately NO fallback to client-supplied identity headers
+///   (X-User-Id) or cookies: those are attacker-controlled and would allow
+///   full account impersonation.
+/// </summary>
 public class JwtAuthMiddleware
 {
     private readonly RequestDelegate _next;
@@ -13,63 +24,50 @@ public class JwtAuthMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        // Only run if User is not already authenticated
-        if (!context.User.Identity?.IsAuthenticated ?? true)
+        // Only attempt the JWT flow when there is actually a bearer token and
+        // the request is not already authenticated (e.g. by the session cookie).
+        var hasBearer = context.Request.Headers.Authorization
+            .ToString()
+            .StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase);
+
+        if (hasBearer)
         {
-            string? userId = null;
-            string? displayName = null;
-            string? email = null;
-
-            // Try Authorization header first (Bearer token from API-style calls)
-            var authHeader = context.Request.Headers["Authorization"].ToString();
-
-            if (authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            if (context.User.Identity?.IsAuthenticated != true)
             {
-                var token = authHeader.Substring(7);
-                try
+                var result = await context.AuthenticateAsync(JwtBearerDefaults.AuthenticationScheme);
+                if (result.Succeeded)
                 {
-                    var tokenHandler = new JwtSecurityTokenHandler();
-                    var jwt = tokenHandler.ReadJwtToken(token);
-                    userId = jwt.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier || c.Type == "userId")?.Value;
-                    displayName = jwt.Claims.FirstOrDefault(c => c.Type == "displayName" || c.Type == ClaimTypes.GivenName)?.Value;
-                    email = jwt.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
+                    context.User = result.Principal!;
                 }
-                catch { /* token invalid, fall through */ }
+                else
+                {
+                    // Invalid/expired token: make sure no identity leaks through.
+                    context.User = new ClaimsPrincipal(new ClaimsIdentity());
+                }
             }
-
-            // Fall back to X-User-Id header (set by JS)
-            if (userId == null && context.Request.Headers.TryGetValue("X-User-Id", out var userIdHeader))
-            {
-                userId = userIdHeader;
-            }
-
-            // Fall back to cookie
-            if (userId == null && context.Request.Cookies.TryGetValue("bidbybits_userid", out var cookieUserId))
-            {
-                userId = cookieUserId;
-            }
-
-            // Fall back to session (for MVC pages)
-            if (userId == null && context.Session != null)
-            {
-                userId = context.Session.GetString("UserId");
-                displayName = context.Session.GetString("DisplayName");
-                email = context.Session.GetString("Email");
-            }
-
-            // Set up User principal if we have a user ID
-            if (!string.IsNullOrEmpty(userId) && int.TryParse(userId, out var id))
+        }
+        else if (context.User.Identity?.IsAuthenticated != true)
+        {
+            // Bridge the server-side session into the MVC pipeline so that
+            // [Authorize] works for cookie-authenticated users. The session is
+            // written by AuthController on login and stored server-side, so it
+            // cannot be forged the way the removed X-User-Id header /
+            // bidbybits_userid cookie fallbacks could.
+            var sessionUserId = context.Session.GetString("UserId");
+            if (!string.IsNullOrEmpty(sessionUserId))
             {
                 var claims = new List<Claim>
                 {
-                    new(ClaimTypes.NameIdentifier, id.ToString()),
+                    new(ClaimTypes.NameIdentifier, sessionUserId),
                 };
+                var displayName = context.Session.GetString("DisplayName");
                 if (!string.IsNullOrEmpty(displayName))
                     claims.Add(new Claim(ClaimTypes.GivenName, displayName));
+                var email = context.Session.GetString("Email");
                 if (!string.IsNullOrEmpty(email))
                     claims.Add(new Claim(ClaimTypes.Email, email));
 
-                context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "JwtAuth"));
+                context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Session"));
             }
         }
 
