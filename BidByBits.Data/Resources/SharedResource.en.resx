@@ -98,9 +98,6 @@
     <data name="Home_Search" xml:space="preserve"><value>Search</value></data>
     <data name="Home_All" xml:space="preserve"><value>All</value></data>
     <data name="Home_New" xml:space="preserve"><value>New</value></data>
-    <data name="Home_LikeNew" xml:space="preserve"><value>Like New</value></data>
-    <data name="Home_Good" xml:space="preserve"><value>Good</value></data>
-    <data name="Home_Fair" xml:space="preserve"><value>Fair</value></data>
     <data name="Home_LatestListings" xml:space="preserve"><value>Latest Listings</value></data>
     <data name="Home_ViewAll" xml:space="preserve"><value>View All</value></data>
     <data name="Home_AuctionBadge" xml:space="preserve"><value>Auction</value></data>
@@ -108,6 +105,7 @@
     <data name="Home_Uncategorized" xml:space="preserve"><value>Uncategorized</value></data>
     <data name="Home_Bid" xml:space="preserve"><value>bid</value></data>
     <data name="Home_Bids" xml:space="preserve"><value>bids</value></data>
+    <data name="Home_DaysSuffix" xml:space="preserve"><value>d</value></data>
     <data name="Home_HoursSuffix" xml:space="preserve"><value>h</value></data>
     <data name="Home_MinutesSuffix" xml:space="preserve"><value>m</value></data>
     <data name="Home_SecondsSuffix" xml:space="preserve"><value>s</value></data>
@@ -158,7 +156,7 @@
     <data name="PlaceBid_Remaining" xml:space="preserve"><value>remaining</value></data>
     <data name="PlaceBid_AuctionEnded" xml:space="preserve"><value>Auction has ended</value></data>
     <data name="PlaceBid_PlaceYourBid" xml:space="preserve"><value>Place Your Bid</value></data>
-    <data name="PlaceBid_YourBidAmount" xml:space="preserve"><value>Your Bid Amount ($)</value></data>
+    <data name="PlaceBid_YourBidAmount" xml:space="preserve"><value>Your Bid Amount (лв)</value></data>
     <data name="PlaceBid_PlaceBid" xml:space="preserve"><value>Place Bid</value></data>
     <data name="PlaceBid_BackToItem" xml:space="preserve"><value>Back to Item</value></data>
     <data name="Browse_Title" xml:space="preserve"><value>Browse Items - BidByBits</value></data>
@@ -174,9 +172,6 @@
     <data name="Browse_Condition" xml:space="preserve"><value>Condition</value></data>
     <data name="Browse_Any" xml:space="preserve"><value>Any</value></data>
     <data name="Browse_New" xml:space="preserve"><value>New</value></data>
-    <data name="Browse_LikeNew" xml:space="preserve"><value>Like New</value></data>
-    <data name="Browse_Good" xml:space="preserve"><value>Good</value></data>
-    <data name="Browse_Fair" xml:space="preserve"><value>Fair</value></data>
     <data name="Browse_Category" xml:space="preserve"><value>Category</value></data>
     <data name="Browse_AllCategories" xml:space="preserve"><value>All Categories</value></data>
     <data name="Browse_PriceRange" xml:space="preserve"><value>Price Range</value></data>
@@ -197,6 +192,7 @@
     <data name="Browse_TimeLeftHours" xml:space="preserve"><value>{0}h {1}m left</value></data>
     <data name="Browse_TimeLeftMinutes" xml:space="preserve"><value>{0}m left</value></data>
     <data name="Browse_TimeLeftSeconds" xml:space="preserve"><value>{0}s left</value></data>
+    <data name="Browse_TimeLeftDays" xml:space="preserve"><value>{0}d {1}h left</value></data>
     <data name="Browse_Ended" xml:space="preserve"><value>Ended</value></data>
     <data name="Browse_PageNav" xml:space="preserve"><value>Page navigation</value></data>
     <data name="Browse_Prev" xml:space="preserve"><value>Prev</value></data>
@@ -215,6 +211,7 @@
     <data name="Detail_ReserveMet" xml:space="preserve"><value>Reserve Met</value></data>
     <data name="Detail_Hrs" xml:space="preserve"><value>Hrs</value></data>
     <data name="Detail_Min" xml:space="preserve"><value>Min</value></data>
+    <data name="Detail_Days" xml:space="preserve"><value>Days</value></data>
     <data name="Detail_Sec" xml:space="preserve"><value>Sec</value></data>
     <data name="Detail_AuctionEnded" xml:space="preserve"><value>This auction has ended.</value></data>
     <data name="Detail_YourBid" xml:space="preserve"><value>Your bid</value></data>
@@ -224,7 +221,7 @@
     <data name="Detail_OrBuyItNow" xml:space="preserve"><value>or Buy It Now for</value></data>
     <data name="Detail_Shipping" xml:space="preserve"><value>Shipping</value></data>
     <data name="Detail_FreeShipping" xml:space="preserve"><value>Free shipping</value></data>
-    <data name="Detail_ShippingCost" xml:space="preserve"><value>${0} shipping</value></data>
+    <data name="Detail_ShippingCost" xml:space="preserve"><value>{0} лв shipping</value></data>
     <data name="Detail_Returns" xml:space="preserve"><value>Returns</value></data>
     <data name="Detail_DayReturns" xml:space="preserve"><value>{0}-day returns</value></data>
     <data name="Detail_NoReturns" xml:space="preserve"><value>No returns</value></data>
@@ -246,7 +243,7 @@
     <data name="Detail_CurrentBid" xml:space="preserve"><value>Current Bid</value></data>
     <data name="Detail_BidAction" xml:space="preserve"><value>Bid</value></data>
     <data name="Detail_PlaceYourBid" xml:space="preserve"><value>Place Your Bid</value></data>
-    <data name="Detail_YourBidAmount" xml:space="preserve"><value>Your Bid ($)</value></data>
+    <data name="Detail_YourBidAmount" xml:space="preserve"><value>Your Bid (лв)</value></data>
     <data name="Detail_MinimumBid" xml:space="preserve"><value>Minimum bid:</value></data>
     <data name="Create_Title" xml:space="preserve"><value>Create New Item</value></data>
     <data name="Create_Heading" xml:space="preserve"><value>Create New Listing</value></data>
@@ -272,12 +269,12 @@
     <data name="Create_ListingType" xml:space="preserve"><value>Listing Type</value></data>
     <data name="Create_Auction" xml:space="preserve"><value>Auction</value></data>
     <data name="Create_DefaultFixedPrice" xml:space="preserve"><value>(Default: Fixed Price)</value></data>
-    <data name="Create_StartPrice" xml:space="preserve"><value>Starting Price ($)</value></data>
+    <data name="Create_StartPrice" xml:space="preserve"><value>Starting Price (лв)</value></data>
     <data name="Create_EnableBuyItNow" xml:space="preserve"><value>Enable Buy It Now</value></data>
-    <data name="Create_BuyItNowPrice" xml:space="preserve"><value>Buy It Now Price ($)</value></data>
+    <data name="Create_BuyItNowPrice" xml:space="preserve"><value>Buy It Now Price (лв)</value></data>
     <data name="Create_BuyItNowHint" xml:space="preserve"><value>Must be equal to or higher than starting price</value></data>
     <data name="Create_AcceptBestOffer" xml:space="preserve"><value>Accept Best Offer</value></data>
-    <data name="Create_ReservePrice" xml:space="preserve"><value>Reserve Price ($) — Optional</value></data>
+    <data name="Create_ReservePrice" xml:space="preserve"><value>Reserve Price (лв) — Optional</value></data>
     <data name="Create_ReservePriceHint" xml:space="preserve"><value>Item will not sell unless bidding reaches this amount</value></data>
     <data name="Create_Shipping" xml:space="preserve"><value>Shipping</value></data>
     <data name="Create_ShippingMethod" xml:space="preserve"><value>Shipping Method</value></data>
@@ -290,7 +287,7 @@
     <data name="Create_WhoCoversShipping" xml:space="preserve"><value>Who Covers Shipping?</value></data>
     <data name="Create_BuyerPays" xml:space="preserve"><value>Buyer Pays</value></data>
     <data name="Create_SellerPays" xml:space="preserve"><value>Seller Pays</value></data>
-    <data name="Create_ShippingCost" xml:space="preserve"><value>Shipping Cost ($)</value></data>
+    <data name="Create_ShippingCost" xml:space="preserve"><value>Shipping Cost (лв)</value></data>
     <data name="Create_OfferFreeShipping" xml:space="preserve"><value>Offer Free Shipping</value></data>
     <data name="Create_ReturnPolicy" xml:space="preserve"><value>Return Policy</value></data>
     <data name="Create_ReturnNoReturns" xml:space="preserve"><value>No Returns</value></data>
@@ -314,13 +311,13 @@
     <data name="ItemEdit_NoPhotos" xml:space="preserve"><value>No photos yet.</value></data>
     <data name="ItemEdit_AddMorePhotos" xml:space="preserve"><value>Add more photos</value></data>
     <data name="ItemEdit_Pricing" xml:space="preserve"><value>Pricing</value></data>
-    <data name="ItemEdit_StartPrice" xml:space="preserve"><value>Starting Price ($)</value></data>
-    <data name="ItemEdit_BuyItNowPrice" xml:space="preserve"><value>Buy It Now Price ($)</value></data>
-    <data name="ItemEdit_ReservePrice" xml:space="preserve"><value>Reserve Price ($)</value></data>
+    <data name="ItemEdit_StartPrice" xml:space="preserve"><value>Starting Price (лв)</value></data>
+    <data name="ItemEdit_BuyItNowPrice" xml:space="preserve"><value>Buy It Now Price (лв)</value></data>
+    <data name="ItemEdit_ReservePrice" xml:space="preserve"><value>Reserve Price (лв)</value></data>
     <data name="ItemEdit_AcceptBestOffers" xml:space="preserve"><value>Accept Best Offers</value></data>
     <data name="ItemEdit_ShippingReturns" xml:space="preserve"><value>Shipping &amp; Returns</value></data>
     <data name="ItemEdit_ShippingType" xml:space="preserve"><value>Shipping Type</value></data>
-    <data name="ItemEdit_ShippingCost" xml:space="preserve"><value>Shipping Cost ($)</value></data>
+    <data name="ItemEdit_ShippingCost" xml:space="preserve"><value>Shipping Cost (лв)</value></data>
     <data name="ItemEdit_FreeShipping" xml:space="preserve"><value>Free Shipping</value></data>
     <data name="ItemEdit_ReturnPolicy" xml:space="preserve"><value>Return Policy</value></data>
     <data name="ItemEdit_ReturnWindow" xml:space="preserve"><value>Return Window (days)</value></data>
@@ -376,6 +373,10 @@
     <data name="MyOrders_Completed" xml:space="preserve"><value>Completed</value></data>
     <data name="MyOrders_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
     <data name="MyOrders_Refunded" xml:space="preserve"><value>Refunded</value></data>
+    <data name="ItemStatus_Active" xml:space="preserve"><value>Active</value></data>
+    <data name="ItemStatus_Sold" xml:space="preserve"><value>Sold</value></data>
+    <data name="ItemStatus_Expired" xml:space="preserve"><value>Expired</value></data>
+    <data name="ItemStatus_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
     <data name="MyOrders_ViewDetails" xml:space="preserve"><value>View Details</value></data>
     <data name="MyOrders_NoPurchases" xml:space="preserve"><value>You haven't made any purchases yet.</value></data>
     <data name="MyOrders_BrowseItems" xml:space="preserve"><value>Browse Items</value></data>
@@ -529,6 +530,12 @@
   <data name="Msg_InvalidBidAmount" xml:space="preserve">
     <value>Invalid bid amount.</value>
   </data>
+  <data name="Msg_CannotRateSelf" xml:space="preserve">
+    <value>You cannot rate yourself.</value>
+  </data>
+  <data name="Msg_InvalidScoreRange" xml:space="preserve">
+    <value>Score must be between 1 and 5.</value>
+  </data>
   <data name="Msg_BidPlaced" xml:space="preserve">
     <value>Bid placed successfully! New highest bid: {0}</value>
   </data>
@@ -568,6 +575,9 @@
   <data name="Msg_ReturnProofImage" xml:space="preserve">
     <value>Return proof must be an image (jpg, png, webp or gif).</value>
   </data>
+  <data name="Msg_ReturnProofTooLarge" xml:space="preserve">
+    <value>The file is too large (max 5MB).</value>
+  </data>
   <data name="Msg_OrderRefused" xml:space="preserve">
     <value>Order refused. Return proof has been recorded.</value>
   </data>
@@ -600,6 +610,9 @@
   </data>
   <data name="Err_EmailRegistered" xml:space="preserve">
     <value>Email is already registered.</value>
+  </data>
+  <data name="Err_InvalidEmailFormat" xml:space="preserve">
+    <value>Invalid email address.</value>
   </data>
   <data name="Err_InvalidCredentials" xml:space="preserve">
     <value>Invalid email or password.</value>
@@ -717,5 +730,142 @@
   </data>
   <data name="Api_Unauthorized" xml:space="preserve">
     <value>Unauthorized.</value>
+  </data>
+  <data name="Err_AlreadyHighestBidder" xml:space="preserve">
+    <value>You are already the highest bidder for this item.</value>
+  </data>
+  <data name="Msg_UnknownUser" xml:space="preserve">
+    <value>Unknown user</value>
+  </data>
+  <data name="Msg_UnknownItem" xml:space="preserve">
+    <value>Unknown item</value>
+  </data>
+  <data name="Msg_AuctionEnded" xml:space="preserve">
+    <value>The auction has ended. The item was marked as expired.</value>
+  </data>
+  <data name="Msg_AuctionWonNoBids" xml:space="preserve">
+    <value>The auction ended without any bids.</value>
+  </data>
+  <!-- DataAnnotation validation message templates (localized via
+       AddDataAnnotationsLocalization; {0} is the member display name). -->
+  <data name="The {0} field is required." xml:space="preserve">
+    <value>The {0} field is required.</value>
+  </data>
+  <data name="The {0} field is not a valid e-mail address." xml:space="preserve">
+    <value>The {0} field is not a valid e-mail address.</value>
+  </data>
+  <data name="The field {0} must be a string or array type with a minimum length of '{1}'." xml:space="preserve">
+    <value>The field {0} must be a string or array type with a minimum length of '{1}'.</value>
+  </data>
+  <data name="The field {0} must be a string with a maximum length of {1} and a minimum length of {2}." xml:space="preserve">
+    <value>The field {0} must be a string with a maximum length of {1} and a minimum length of {2}.</value>
+  </data>
+  <data name="The field {0} must be between {1} and {2}." xml:space="preserve">
+    <value>The field {0} must be between {1} and {2}.</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="DisplayName" xml:space="preserve">
+    <value>Display name</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="StartPrice" xml:space="preserve">
+    <value>Start price</value>
+  </data>
+  <data name="Help_PageTitle" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Help_Heading" xml:space="preserve">
+    <value>How BidByBits works</value>
+  </data>
+  <data name="Help_S1" xml:space="preserve">
+    <value>Roles and profile</value>
+  </data>
+  <data name="Help_S1Text" xml:space="preserve">
+    <value>When you register you pick a role — Buyer or Seller. Fill in your details and address in your profile so orders run smoothly.</value>
+  </data>
+  <data name="Help_S2" xml:space="preserve">
+    <value>Creating a listing</value>
+  </data>
+  <data name="Help_S2Text" xml:space="preserve">
+    <value>Any active user can create a listing: pick a category, a type (auction or fixed price), a condition, a start price and upload photos.</value>
+  </data>
+  <data name="Help_S3" xml:space="preserve">
+    <value>Auctions</value>
+  </data>
+  <data name="Help_S3Text" xml:space="preserve">
+    <value>Place bids — each next bid must be at least 0.01 BGN above the current one. You cannot bid on your own item or outbid yourself. If an auction ends without bids, the item is marked as expired.</value>
+  </data>
+  <data name="Help_S4" xml:space="preserve">
+    <value>Buy It Now</value>
+  </data>
+  <data name="Help_S4Text" xml:space="preserve">
+    <value>For items with the "Buy It Now" option enabled you can purchase immediately at the listed price, without waiting for the auction to end.</value>
+  </data>
+  <data name="Help_S5" xml:space="preserve">
+    <value>Orders and shipping</value>
+  </data>
+  <data name="Help_S5Text" xml:space="preserve">
+    <value>After winning or buying directly, the order appears in "My Orders". Sellers choose a shipping type (free, flat rate, calculated, or self-pickup) and you can track your orders.</value>
+  </data>
+  <data name="Help_S6" xml:space="preserve">
+    <value>Managing your listings</value>
+  </data>
+  <data name="Help_S6Text" xml:space="preserve">
+    <value>In "My Items" you mark items as sold or cancel listings; in "My Orders" you follow your purchases.</value>
+  </data>
+  <data name="Terms_PageTitle" xml:space="preserve">
+    <value>Terms of use</value>
+  </data>
+  <data name="Terms_Heading" xml:space="preserve">
+    <value>Terms of Use</value>
+  </data>
+  <data name="Terms_S1" xml:space="preserve">
+    <value>About the platform</value>
+  </data>
+  <data name="Terms_S1Text" xml:space="preserve">
+    <value>BidByBits is an online platform connecting buyers and sellers. The platform is not a party to the agreements made between users.</value>
+  </data>
+  <data name="Terms_S2" xml:space="preserve">
+    <value>Account</value>
+  </data>
+  <data name="Terms_S2Text" xml:space="preserve">
+    <value>You are responsible for keeping your access credentials confidential and for the accuracy of your profile information.</value>
+  </data>
+  <data name="Terms_S3" xml:space="preserve">
+    <value>Listings</value>
+  </data>
+  <data name="Terms_S3Text" xml:space="preserve">
+    <value>Sellers are responsible for the accuracy and legality of their own listings.</value>
+  </data>
+  <data name="Terms_S4" xml:space="preserve">
+    <value>Bids and purchases</value>
+  </data>
+  <data name="Terms_S4Text" xml:space="preserve">
+    <value>A bid is a commitment. Winning an auction or a "Buy It Now" purchase creates an obligation to buy the item.</value>
+  </data>
+  <data name="Terms_S5" xml:space="preserve">
+    <value>Fees</value>
+  </data>
+  <data name="Terms_S5Text" xml:space="preserve">
+    <value>Creating listings and participating in auctions is free of charge.</value>
+  </data>
+  <data name="Terms_S6" xml:space="preserve">
+    <value>Liability</value>
+  </data>
+  <data name="Terms_S6Text" xml:space="preserve">
+    <value>The platform is provided "as is". Users settle disputes between themselves while observing good trading practices.</value>
   </data>
 </root>
