@@ -67,6 +67,11 @@ public class BidService : IBidService
                 PlacedAt = DateTime.UtcNow
             };
             _db.Bids.Add(bid);
+            // ExecuteUpdate below bypasses the change tracker, so the bid row
+            // must be flushed explicitly — otherwise it is silently discarded
+            // when the scoped DbContext is disposed and only the item update
+            // (raw SQL inside the transaction) gets committed.
+            await _db.SaveChangesAsync();
 
             var rows = await _db.Items
                 .Where(i => i.Id == itemId && i.CurrentHighestBid == item.CurrentHighestBid)
