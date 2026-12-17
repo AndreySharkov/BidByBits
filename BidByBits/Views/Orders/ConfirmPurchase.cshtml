@@ -71,7 +71,7 @@
             <!-- Shipping Info -->
             <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-gray-900">@Localizer["Confirm_ShippingDetails"]</h2>
             <p class="mb-5 text-sm text-gray-500">
-                @( item.ShippingType.ToString() + (!string.IsNullOrEmpty(item.ShippingDetails) ? $" - {item.ShippingDetails}" : "") )
+                @( Localizer[EnumResourceKeys.ShippingType(item.ShippingType)].Value + (!string.IsNullOrEmpty(item.ShippingDetails) ? $" - {item.ShippingDetails}" : "") )
                 <br>@Localizer["Confirm_ReturnPolicy"]: @(item.ReturnPolicy != ReturnPolicyType.NoReturns ? Localizer["Confirm_DayReturn", item.ReturnDays] : Localizer["Confirm_NoReturns"])
             </p>
 

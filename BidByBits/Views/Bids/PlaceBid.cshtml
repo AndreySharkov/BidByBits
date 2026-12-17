@@ -1,7 +1,7 @@
 @inject IHtmlLocalizer<SharedResource> Localizer
 @model BidByBits.Models.ViewModels.PlaceBidViewModel
 @{
-    ViewData["Title"] = Localizer["PlaceBid_TitlePrefix"] + ViewBag.ItemTitle;
+    ViewData["Title"] = Localizer["PlaceBid_TitlePrefix"].Value + ViewBag.ItemTitle;
     var amountHasErrors = ViewData.ModelState.ContainsKey("Amount") && ViewData.ModelState["Amount"]?.Errors.Count > 0;
 }
 

@@ -146,7 +146,7 @@ BidByBits/
   lightbox, upload zone, toast анимации).
 - **Локализация:** всеки видим текст минава през `IHtmlLocalizer<SharedResource>`;
   ключове се добавят едновременно в `SharedResource.resx` и `SharedResource.en.resx`
-  (595/595 паритет). Enum-опциите се локализират през `EnumResourceKeys`.
+  (596/596 паритет). Enum-опциите се локализират през `EnumResourceKeys`.
 
 ---
 

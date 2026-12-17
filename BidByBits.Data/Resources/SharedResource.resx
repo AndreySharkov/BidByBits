@@ -449,6 +449,7 @@
     <data name="SellerOrders_Shipped" xml:space="preserve"><value>Изпратено</value></data>
     <data name="SellerOrders_Delivered" xml:space="preserve"><value>Доставено</value></data>
     <data name="SellerOrders_Cancelled" xml:space="preserve"><value>Отказано</value></data>
+    <data name="SellerOrders_Refunded" xml:space="preserve"><value>Върната сума</value></data>
     <data name="SellerOrders_TrackingPlaceholder" xml:space="preserve"><value>Номер за проследяване (по избор)</value></data>
     <data name="SellerOrders_MarkShipped" xml:space="preserve"><value>Маркирай като изпратено</value></data>
     <data name="SellerOrders_Ship" xml:space="preserve"><value>Изпрати</value></data>

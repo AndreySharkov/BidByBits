@@ -449,6 +449,7 @@
     <data name="SellerOrders_Shipped" xml:space="preserve"><value>Shipped</value></data>
     <data name="SellerOrders_Delivered" xml:space="preserve"><value>Delivered</value></data>
     <data name="SellerOrders_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+    <data name="SellerOrders_Refunded" xml:space="preserve"><value>Refunded</value></data>
     <data name="SellerOrders_TrackingPlaceholder" xml:space="preserve"><value>Tracking # (optional)</value></data>
     <data name="SellerOrders_MarkShipped" xml:space="preserve"><value>Mark as shipped</value></data>
     <data name="SellerOrders_Ship" xml:space="preserve"><value>Ship</value></data>

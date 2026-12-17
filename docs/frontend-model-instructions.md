@@ -17,16 +17,17 @@ Bootstrap and jQuery have been **removed completely**. Do not reintroduce them.
 
 ## Your Territory (What You Own)
 
-**All `.cshtml` view files under `BidByBits/Views/`** (22 views, all migrated to
+**All `.cshtml` view files under `BidByBits/Views/`** (22 page views, all migrated to
 the Tailwind/daisyUI design system):
 ```
 BidByBits/Views/
 ├── Auth/          Login, Register, ForgotPassword
-├── Dashboard/     MyItems, SoldItems
-├── Items/         Browse, Detail, Create, Edit
-├── Orders/        MyOrders, OrderDetail, ShipOrder, RefuseOrder
-├── UserProfile/   Me, View, Edit
+├── Bids/          PlaceBid
+├── Dashboard/     MyItems (the SoldItems action reuses this view)
 ├── Home/          Index, Help, Terms, Privacy
+├── Items/         Browse, Detail, Create, Edit
+├── Orders/        MyOrders, OrderDetail, ConfirmPurchase, SellerOrders, RefuseOrder
+├── UserProfile/   Me, View, Edit
 └── Shared/        _Layout.cshtml, Error.cshtml
 ```
 
@@ -62,7 +63,7 @@ integration tests):
 | `/Orders/*` | Working — checkout, ship, deliver, refuse |
 | `/UserProfile/Me|View/{id}|Edit` | Working — rating modal, profile edit |
 | `Home/Help`, `Terms`, `Privacy`, styled 404 | Working |
-| BG/EN language switch | Working — full resx parity (595/595 keys) |
+| BG/EN language switch | Working — full resx parity (596/596 keys) |
 
 ## Design System (Tailwind CSS v4 + daisyUI 5)
 
@@ -114,7 +115,7 @@ Vanilla JS only — no jQuery. Shared contracts:
 - Every user-visible string goes through `@Localizer["Key"]`
   (`IHtmlLocalizer<SharedResource>`).
 - New keys must be added to **both** `BidByBits.Data/Resources/SharedResource.resx`
-  and `SharedResource.en.resx` — keep the key sets identical (currently 595/595).
+  and `SharedResource.en.resx` — keep the key sets identical (currently 596/596).
 - Enum option labels must never be raw `ToString()`: use
   `EnumResourceKeys` (`BidByBits/Models/EnumResourceKeys.cs`) — it maps
   Condition/ShippingType/ReturnPolicy/CostResponsible/ItemStatus to resx keys.
