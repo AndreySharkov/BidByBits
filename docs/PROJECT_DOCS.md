@@ -22,7 +22,7 @@
 2. **Дизайн на архитектура** — избор на технологичен стек (ASP.NET Core MVC + EF Core + SQL/SQLite)
 3. **Проектиране на база данни** — модели за потребители, артикули, оферти, поръчки, рейтинги и логуване на доверие
 4. **Реализация на бекенд** — CRUD операции, бизнес логика за търгове, обработка на поръчки
-5. **Реализация на фронтенд** — потребителски интерфейс с ASP.NET MVC Views (Bootstrap)
+5. **Реализация на фронтенд** — потребителски интерфейс с ASP.NET MVC Views (Tailwind CSS v4 + daisyUI 5)
 6. **Система за автентикация и оторизация** — регистрация, вход, роли (купувач/продавач)
 7. **Механизми за защита** — рейтингова система, логуване на откази от доставка, проследяване на доказателства
 
@@ -57,7 +57,7 @@
 | Backend       | ASP.NET Core 10  | Крос-платформен, висок performans, официална поддръжка до 2026 |
 | ORM           | Entity Framework Core | Code-first подход, миграции, LINQ |
 | Database      | SQLite (dev) / SQL Server (prod) | SQLite за разработка, SQL Server за production |
-| Frontend      | ASP.NET MVC + Bootstrap 5 | Server-side rendering, responsive дизайн |
+| Frontend      | ASP.NET MVC + Tailwind CSS v4 + daisyUI 5 | Server-side rendering; utility-first CSS с готова компонентна библиотека (single `bbb` тема). Първоначалният избор беше Bootstrap 5; заместен е с Tailwind/daisyUI за по-модерен визуален резултат и по-малко собствено CSS. |
 | Auth          | ASP.NET Core Identity (custom) | Гъвкавост за ролева система |
 | Version Control | Git + GitHub   | Стандарт в индустрията              |
 
@@ -113,31 +113,54 @@ BidByBits/
 │   │   ├── CredibilityLog.cs    # Логуване на откази
 │   │   └── Category.cs          # Категории артикули
 │   ├── ApplicationDbContext.cs  # EF Core DbContext
-│   └── Migrations/              # DB миграции
+│   ├── Migrations/              # DB миграции
+│   └── Resources/               # SharedResource.resx (BG) + SharedResource.en.resx (EN)
+├── BidByBits.Services/          # Бизнес логика (Auth, Items, Bids, Orders, Seeding)
 ├── BidByBits/                   # Web Application (MVC)
 │   ├── Controllers/             # Контролери
-│   ├── Views/                   # Razor Views
-│   ├── wwwroot/                 # Static files (CSS, JS)
+│   ├── Views/                   # Razor Views (Tailwind + daisyUI)
+│   ├── Middleware/              # JWT автентикация
+│   ├── wwwroot/
+│   │   ├── css/app.input.css    # Tailwind v4 entry: тема `bbb` + дизайн система
+│   │   ├── css/app.css          # Генериран CSS (commit-нат; npm run build)
+│   │   └── js/site.js           # Toasts, countdown, lightbox, bid hints
 │   └── Program.cs               # App startup
+├── BidByBits.Tests/             # xUnit интеграционни тестове (SQLite test host)
+├── package.json                 # Tailwind CSS CLI + daisyUI build pipeline
 ├── docs/                        # Документация
 │   ├── DB_SCHEMA.md             # Дизайн на базата данни
 │   └── PROJECT_DOCS.md          # Тази документация
 └── BidByBits.sln                # Solution file
 ```
 
+### 4.1 Фронтенд архитектура (Tailwind CSS v4 + daisyUI 5)
+
+- **Компиляция:** `app.input.css` е единственият източник; `npm run build`
+  (Tailwind CSS CLI v4 + daisyUI 5 от `package.json` в root-а) генерира
+  `wwwroot/css/app.css`, който е commit-нат — приложението работи и без Node.js.
+- **Тема:** една собствена daisyUI тема `bbb` (вградените палери са изключени):
+  indigo-600 primary, amber CTA, светла неутрална база, Inter шрифт.
+- **Дизайн система:** daisyUI класове за компоненти (btn, card, badge, navbar,
+  drawer, modal, table, alert…); малък `@layer components` блок в `app.input.css`
+  за споделяни/JS-зависими примитиви (icon система, item cards, countdown DOM,
+  lightbox, upload zone, toast анимации).
+- **Локализация:** всеки видим текст минава през `IHtmlLocalizer<SharedResource>`;
+  ключове се добавят едновременно в `SharedResource.resx` и `SharedResource.en.resx`
+  (595/595 паритет). Enum-опциите се локализират през `EnumResourceKeys`.
+
 ---
 
 ## 5. План за разработка
 
-| Фаза | Описание | Срок (приблизителен) |
-|------|----------|-----------------------|
-| 1    | Базова структура + DB + Auth | Наскоро завършена |
-| 2    | CRUD за артикули + категории | Седмица 2-3 |
-| 3    | Система за оферти (bidding) | Седмица 4-5 |
-| 4    | Поръчки и доставка | Седмица 6-7 |
-| 5    | Рейтинги и Credibility Log | Седмица 8-9 |
-| 6    | UI/UX полиране + тестове | Седмица 10-11 |
-| 7    | Финална документация | Седмица 12 |
+| Фаза | Описание | Статус |
+|------|----------|--------|
+| 1    | Базова структура + DB + Auth | Завършена |
+| 2    | CRUD за артикули + категории | Завършена |
+| 3    | Система за оферти (bidding) | Завършена |
+| 4    | Поръчки и доставка | Завършена |
+| 5    | Рейтинги и Credibility Log | Завършена |
+| 6    | UI/UX полиране + тестове | Завършена (Tailwind v4 + daisyUI 5 редизайн на всичките 22 изгледа; 29/29 интеграционни теста + 69 E2E проверки) |
+| 7    | Финална документация | Завършена (тази документация, DB_SCHEMA.md, STATUS.md) |
 
 ---
 

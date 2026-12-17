@@ -2,100 +2,130 @@
 
 ## Project Overview
 
-BidByBits is a bid-and-buy marketplace platform built with **ASP.NET Core 9 MVC**, **Entity Framework Core** (SQLite), and **Bootstrap 5**. Authentication uses server-side sessions (no JWT in localStorage). The app runs on **port 5121**.
+BidByBits is a bid-and-buy marketplace platform built with **ASP.NET Core 10 MVC**,
+**Entity Framework Core** (SQLite), **Tailwind CSS v4 + daisyUI 5**, and vanilla
+JavaScript. Authentication uses server-side sessions (JWT is only used by the REST
+API). The app runs on **port 5121**.
 
 - **Repo:** `/home/andy/Documents/Repos/BidByBits`
 - **Project file:** `BidByBits/BidByBits.csproj`
-- **Build command:** `dotnet build BidByBits/BidByBits.csproj`
-- **Run command:** `bash /tmp/start_server.sh` (starts on port 5121)
-- **Branch for frontend work:** `feat/frontend`
+- **Build command:** `dotnet build BidByBits.sln`
+- **Run command:** `dotnet run --project BidByBits/BidByBits.csproj`
+- **CSS build:** `npm run build` (repo root) — `BidByBits/wwwroot/css/app.input.css` → `app.css`
+
+Bootstrap and jQuery have been **removed completely**. Do not reintroduce them.
 
 ## Your Territory (What You Own)
 
-**All `.cshtml` view files under `BidByBits/Views/`:**
+**All `.cshtml` view files under `BidByBits/Views/`** (22 views, all migrated to
+the Tailwind/daisyUI design system):
 ```
 BidByBits/Views/
-├── Auth/          Login.cshtml, Register.cshtml
-├── Dashboard/     MyItems.cshtml
-├── Items/         Detail.cshtml, Browse.cshtml, Create.cshtml (if exists)
-└── Shared/        _Layout.cshtml, _NavPartial.cshtml, Error.cshtml
+├── Auth/          Login, Register, ForgotPassword
+├── Dashboard/     MyItems, SoldItems
+├── Items/         Browse, Detail, Create, Edit
+├── Orders/        MyOrders, OrderDetail, ShipOrder, RefuseOrder
+├── UserProfile/   Me, View, Edit
+├── Home/          Index, Help, Terms, Privacy
+└── Shared/        _Layout.cshtml, Error.cshtml
 ```
 
-**Static assets:** `BidByBits/wwwroot/css/`, `BidByBits/wwwroot/js/`, `BidByBits/wwwroot/images/`
+**Static assets:** `BidByBits/wwwroot/css/app.input.css` (source),
+`wwwroot/css/app.css` (generated), `wwwroot/js/site.js`.
 
 ## My Territory (What I Own — Do Not Modify These)
 
 - `Controllers/` — all controller logic
-- `Services/` — business logic layer
-- `Models/` — entity and DTO classes
-- `Data/` — DbContext, migrations
+- `Services/` (BidByBits.Services) — business logic layer
+- `Models/` — entity, DTO and view-model classes
+- `Data/` — DbContext, migrations, `.resx` resources
 - `Middleware/` — auth middleware
 - `Program.cs` — app configuration
-- `wwwroot/css/`, `wwwroot/js/` — I manage these
+- `BidByBits.Tests/` — integration tests
 
-**If you need to add a new controller, service, model, or database migration, tell me (the backend model) instead of doing it yourself.**
+**If you need a new controller, service, model, view-model property, or database
+migration, tell me (the backend model) instead of doing it yourself.**
 
 ## Current State (What's Working)
 
-| Page | Status | Notes |
-|------|--------|-------|
-| `/auth/login` | Working | Session-based login, CSRF protected |
-| `/auth/register` | Working | Creates Buyer role users |
-| `/dashboard/my-items` | Working | Lists logged-in user's items with edit/cancel |
-| `/items/browse` | Working | Shows all active items in cards |
-| `/items/detail/{id}` | Working | Shows item info, bid history, bid form (if not seller) |
-| Home page (`/`) | Partially working | Search box present but not connected to backend yet |
+Everything below is verified end-to-end (69-check HTTP E2E suite + 29 xUnit
+integration tests):
 
-## Design Goals for Frontend Work
+| Page | Status |
+|------|--------|
+| Home (`/`) | Working — search box wired to Browse |
+| `/Auth/*` (login, register, forgot password) | Working — sessions, antiforgery |
+| `/Items/Browse` | Working — category/condition/type filters, search |
+| `/Items/Detail/{id}` | Working — gallery + lightbox, countdown, bid modal + hints, bid history, buy-now |
+| `/Items/Create`, `/Items/Edit/{id}` | Working — auction/fixed-price toggles, category datalist sync, shipping/return conditionals |
+| `/Dashboard/MyItems`, `/Dashboard/SoldItems` | Working — status pills, cancel/refuse flows |
+| `/Orders/*` | Working — checkout, ship, deliver, refuse |
+| `/UserProfile/Me|View/{id}|Edit` | Working — rating modal, profile edit |
+| `Home/Help`, `Terms`, `Privacy`, styled 404 | Working |
+| BG/EN language switch | Working — full resx parity (595/595 keys) |
 
-### 1. Visual Polish & Consistency
-- The current design is functional but basic. Make it feel like a modern marketplace (think eBay, StockX, or Depop).
-- Use Bootstrap 5 utilities and custom CSS. Keep the dark/light theme consistent.
-- Ensure all pages share the same nav bar, footer, card styles, button styles.
+## Design System (Tailwind CSS v4 + daisyUI 5)
 
-### 2. Navigation & UX Flow
-- The top nav should clearly show: logo, Browse, My Items (when logged in), Dashboard (when logged in), Logout (when logged in).
-- Show "Log in" and "Register" when not authenticated.
-- Breadcrumbs or clear page titles so users always know where they are.
+### Build pipeline
 
-### 3. Item Cards (Browse Page)
-Each item card should show:
-- Primary image (with placeholder if none)
-- Title (truncated to 2 lines)
-- Current highest bid OR starting price (if no bids)
-- Bid count ("X bids") or "No bids yet"
-- Time remaining for auctions (e.g., "3d 5h left") — calculate client-side from `AuctionEnd`
-- Condition badge
-- Status indicator (Active, Sold, Cancelled)
+- `app.input.css` is the single source. It imports Tailwind, scans
+  `../../Views` and `../js` for class names, loads the daisyUI plugin with
+  built-in themes disabled, and defines the one custom theme **`bbb`**
+  (indigo-600 primary, amber secondary/CTA, light neutral canvas, Inter font).
+- `npm run build` regenerates `wwwroot/css/app.css` (committed, so the app runs
+  without Node). Use `npm run watch` while developing styles.
+- **Never hand-edit `app.css`** — edit `app.input.css` and rebuild.
 
-### 4. Item Detail Page
-- Large image area (main image + thumbnails if multiple images)
-- Clear pricing: starting price, current bid, time remaining countdown
-- Bid form: input field + Place Bid button (only visible to non-sellers who are logged in)
-- "Log in to place a bid" message for guests
-- Seller info: name, credibility score if available
-- Full description, shipping details, return policy
-- Bid history table with user, amount, date/time
-- Owner actions: Edit Item, Cancel Listing (only visible to item owner)
+### Component rules
 
-### 5. Create/Edit Listing Form
-- Title, description, category dropdown, condition selector
-- Starting price input
-- Buy It Now price (optional)
-- Auction duration selector or end date picker
-- Shipping details and return policy fields
-- Image upload area (drag & drop + file picker) — if I add the backend support
+- Use **daisyUI classes** for components: `btn btn-primary`, `card`, `badge`,
+  `navbar`, `drawer`, `modal` (CSS-only `modal-toggle` checkbox pattern),
+  `table`, `alert`, `join`, `divider`, `breadcrumbs`, `dropdown`, `toggle`,
+  `radio`, `select`, `input`, `loading`, `skeleton`, `stats`.
+- Use **Tailwind utilities** for layout/spacing/typography.
+- The `@layer components` block in `app.input.css` holds the few shared or
+  JS-contract primitives: `.icon`/`.icon-sm|md|lg` (inline SVG), `.item-card`
+  family, `countdown-*`, `lightbox-*`, `bid-hints`, `upload-zone(.dragover)`,
+  `status-*` pills, `filter-*`, `empty-state`, `avatar-circle`, `toast`
+  animations. Reuse these instead of inventing new one-off classes.
+- daisyUI 5 notes: no `file-input-bordered` (modifier removed in v5); `group`
+  is a marker class and cannot be `@apply`'d — use descendant hover rules.
+- Primary actions: `btn-primary` (indigo). Money/CTA emphasis: amber
+  (`btn-secondary` / `text-amber-600`). Destructive: `btn-error`/`btn-outline-error`.
 
-### 6. Dashboard / My Items
-- Grid of user's items with status badges
-- Quick actions: Edit, Cancel, View Details
-- Summary stats at top: total items, active listings, sold items, total revenue
+### JavaScript contracts (`wwwroot/js/site.js`)
 
-### 7. Responsive Design
-- Mobile-first approach
-- Cards stack vertically on mobile, grid on desktop
-- Forms should be usable on all screen sizes
-- Navigation collapses to hamburger menu on mobile
+Vanilla JS only — no jQuery. Shared contracts:
+
+- **Toasts:** `showToast(message, type)` — daisyUI `.toast` container created on
+  demand; `.removing` class animates out.
+- **Countdowns:** elements with `[data-time-left-seconds]` or
+  `[data-auction-end]` (ISO date) are rendered live with localized labels from
+  `data-label-*` attributes.
+- **Lightbox:** ids `lightbox-overlay`, `lightbox-img` on Detail.
+- **Bid hints:** `setupBidHints(inputId, minBid, containerId)` renders min-bid
+  chips into the container; bid inputs use `id="bidAmount"`.
+- **Modals:** prefer daisyUI CSS-only modals (`modal-toggle` checkbox +
+  `<label class="modal-backdrop">`); only use JS modal init when a library
+  requires it.
+
+### Localization rules (hard requirement)
+
+- Every user-visible string goes through `@Localizer["Key"]`
+  (`IHtmlLocalizer<SharedResource>`).
+- New keys must be added to **both** `BidByBits.Data/Resources/SharedResource.resx`
+  and `SharedResource.en.resx` — keep the key sets identical (currently 595/595).
+- Enum option labels must never be raw `ToString()`: use
+  `EnumResourceKeys` (`BidByBits/Models/EnumResourceKeys.cs`) — it maps
+  Condition/ShippingType/ReturnPolicy/CostResponsible/ItemStatus to resx keys.
+  Add a mapper there if you introduce a new enum-driven select.
+
+### Forms
+
+- Keep ASP.NET Core tag helpers on every bound field (`asp-for`,
+  `asp-validation-for`, `@Html.AntiForgeryToken()`) — values must survive
+  validation re-render.
+- Validation is DataAnnotations + HTML5 native (no jQuery Validate).
 
 ## Coding Conventions
 
@@ -112,115 +142,61 @@ Each item card should show:
 ```cshtml
 @{
     var userId = ViewContext.HttpContext.Session.GetString("UserId");
-    var userName = ViewContext.HttpContext.Session.GetString("UserName");
     var isLoggedIn = !string.IsNullOrEmpty(userId);
 }
-@if (isLoggedIn) {
-    <span>Welcome, @userName</span>
-}
-```
-
-### CSRF Protection
-All forms MUST include:
-```cshtml
-@Html.AntiForgeryToken()
 ```
 
 ### Form Helpers
-Use ASP.NET Core Tag Helpers where possible:
 ```cshtml
 <form asp-action="ActionName" method="post">
-    <input asp-for="PropertyName" class="form-control" />
-    <span asp-validation-for="PropertyName" class="text-danger"></span>
+    @Html.AntiForgeryToken()
+    <input asp-for="PropertyName" class="input w-full" />
+    <span asp-validation-for="PropertyName" class="text-error text-xs"></span>
 </form>
 ```
 
-### Model Binding in Views
-- Use `@model` directive at the top of each view
-- Access model properties via `Model.PropertyName`
-- For lists: `@foreach (var item in Model.Items)`
-- Enum values: `@if (Model.Status == ItemStatus.Active)` — enums are in `BidByBits.Data.Models`
-
-### CSS Conventions
-- Custom styles go in `wwwroot/css/site.css`
-- Use Bootstrap 5 classes first, custom CSS only when needed
-- Class naming: use BEM-like or descriptive names (`.item-card`, `.bid-form`, `.nav-link-custom`)
-- Dark theme elements use dark backgrounds with light text
-
-### JavaScript Conventions
-- Scripts go in `wwwroot/js/`
-- Use vanilla JS or Bootstrap's JS components
-- For countdown timers, calculate from `data-auction-end` attributes on HTML elements
-- Avoid jQuery unless Bootstrap requires it (Bootstrap 5 is vanilla JS)
-
-## Key Models (For Reference When Building Views)
-
-### Item
-- `Id`, `Title` (max 80), `Description` (ntext), `Type` (Auction/FixedPrice)
-- `StartPrice`, `BuyItNowPrice` (nullable), `ReservePrice` (nullable)
-- `CurrentHighestBid`, `BidCount`
-- `Status` (Active, Sold, Cancelled), `Condition` (New/Like New/Good/Fair)
-- `CategoryId`, `OwnerId`
-- `AuctionStart`, `AuctionEnd` (for auctions)
-- `Duration` (enum: 1day, 3days, 7days, etc.)
-- `PrimaryImageUrl`, `ShippingType`, `ShippingCost`, `FreeShipping`
-- `ReturnPolicy`, `ReturnDays`
-- `CreatedAt`, `UpdatedAt`
-
-### Bid
-- `Id`, `ItemId`, `UserId` (bidder), `BuyerId` (alias for UserId)
-- `Amount`, `PlacedAt`
-
-### User
-- `Id`, `Email`, `PasswordHash`, `DisplayName`
-- `Role` (Admin/Buyer/Seller — actually Buyer and Seller are the same role enum value)
-- `CreatedAt`
-
-### Category
-- `Id`, `Name`, `ParentId`, `Parent` (navigation), `SubCategories` (collection)
-
-## Collaboration Rules With Backend Model (Me)
-
-1. **Do NOT modify** any file outside `Views/` and `wwwroot/images/`
-2. If you need a new model property, controller action, or API endpoint — describe what you need in your commit message or tell me directly
-3. If a view references a model property that doesn't exist — flag it to me, don't create the model yourself
-4. When you add CSS/JS that's needed by backend logic (e.g., a countdown timer that needs data attributes), document what data attributes you expect
-5. Commit your changes frequently with clear messages so I can review and test
+### Enum selects
+```cshtml
+@foreach (var val in Enum.GetValues<BidByBits.Data.Models.ShippingType>())
+{
+    <option value="@val" selected="@(Model?.ShippingType == val)">
+        @Localizer[EnumResourceKeys.ShippingType(val)]
+    </option>
+}
+```
 
 ## Testing Your Changes
 
-After making view changes:
-1. Build to verify no Razor errors: `dotnet build BidByBits/BidByBits.csproj`
-2. Restart server if needed: kill port 5121 process, run `bash /tmp/start_server.sh`
-3. Test in browser at `http://localhost:5121`
-4. Verify all pages load without errors (check browser console for JS errors)
+After making view/CSS changes:
+1. `dotnet build BidByBits.sln` — verify no Razor errors.
+2. If you touched `app.input.css`: `npm run build`, then confirm `app.css` changed.
+3. Restart the server (views compile into the assembly): kill the process on
+   port 5121, then `dotnet run --project BidByBits/BidByBits.csproj`.
+4. Test at `http://localhost:5121`; check the browser console for JS errors.
+5. For anything touching forms/state: run the E2E suite
+   (`bash /tmp/opencode/e2e.sh` — 69 checks) and `dotnet test BidByBits.sln`.
 
 ## What NOT to Do
 
-- Don't change authentication logic or session handling
-- Don't add new database tables or migrations
-- Don't modify controller actions or service methods
-- Don't use external CSS frameworks beyond Bootstrap 5 (no Tailwind, no Material UI)
-- Don't add client-side auth (localStorage tokens, Bearer headers) — auth is server-side session only
-
-## Suggested Starting Points
-
-1. **Browse page** — improve item cards layout, add filters that actually work visually
-2. **Detail page** — better image gallery, countdown timer, bid form styling
-3. **Dashboard** — stats cards, better item grid
-4. **Create listing form** — polish the form UX, add visual feedback
-5. **Home page** — hero section, featured items carousel, how-it-works section
-6. **Error pages** — custom 404, 500 pages that match the theme
+- Don't reintroduce Bootstrap, jQuery, or any other CSS framework.
+- Don't hand-edit `wwwroot/css/app.css`, `bin/`, `obj/`, or generated migrations.
+- Don't add a second daisyUI theme or hardcoded hex colors where theme tokens exist.
+- Don't add user-visible strings without adding the key to **both** resx files.
+- Don't change authentication logic, controllers, services, or add migrations
+  yourself — ask the backend model.
+- Don't add client-side auth (localStorage tokens, Bearer headers) — auth is
+  server-side session only.
 
 ## Questions to Ask Yourself
 
-- Does this page feel like a modern marketplace?
-- Is the navigation clear and consistent across all pages?
-- Are form inputs easy to use on mobile?
-- Do users know what action to take next on each page?
-- Is the pricing/bidding information immediately visible?
+- Does this page feel like a modern marketplace (eBay/StockX tier)?
+- Is every string localized in both BG and EN?
+- Do form values survive a validation re-render?
+- Are countdowns, toasts and modals using the shared site.js/daisyUI contracts?
+- Is the pricing/bidding information immediately visible on every page?
 
 ---
 
-**Last updated:** 2026-11-29
-**Backend model status:** Working on search/filtering + Buy Now flow on `feat/backend` branch.
+**Last updated:** 2026-12-17
+**Status:** Redesign complete — all 22 views on Tailwind CSS v4 + daisyUI 5;
+build 0 errors, 29/29 tests, 69/69 E2E checks passing.

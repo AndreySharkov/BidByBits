@@ -20,31 +20,41 @@ Bid By Bits bridges the gap between traditional second-hand trading and modern e
 
 - **Backend:** C# / .NET 10 / ASP.NET Core MVC
 - **Data:** Entity Framework Core + SQLite (dev) / SQL Server (production)
-- **Frontend:** Razor Views + Bootstrap 5
+- **Frontend:** Razor Views + Tailwind CSS v4 + daisyUI 5 (single `bbb` theme; Bootstrap and jQuery removed)
 - **Version Control:** Git + GitHub
 
-## Planned Features
+## Implemented Features
 
 | Feature | Status |
 |---------|--------|
-| User registration & authentication | Planned |
-| Item listing (auction & fixed price) | Planned |
-| Bidding system | Planned |
-| Order & delivery tracking | Planned |
-| Seller credibility ratings | Planned |
-| Refusal logging & proof submission | Planned |
+| User registration & authentication (sessions, buyer/seller roles) | Done |
+| Item listing (auction & fixed price) | Done |
+| Bidding system (concurrency-safe, reserve price, best offer) | Done |
+| Order & delivery tracking (ship → deliver → refuse flows) | Done |
+| Seller credibility ratings (1–5 stars + comments) | Done |
+| Refusal logging & proof submission | Done |
+| BG/EN localization (UI, validation, enum labels) | Done |
+| REST API (`/api/items`) with JWT | Done |
 | Admin panel | Phase 2 |
 
 ## Project Structure
 
 ```
 BidByBits/
-├── BidByBits.Data/          # Domain models, DbContext, migrations
-│   └── Models/              # User, Item, Bid, Order, Rating, etc.
+├── BidByBits.Data/          # Domain models, DbContext, migrations, .resx resources
+│   ├── Models/              # User, Item, Bid, Order, Rating, etc.
+│   └── Resources/           # SharedResource.resx (BG) + SharedResource.en.resx (EN)
+├── BidByBits.Services/      # Business logic (Auth, Items, Bids, Orders, Seeding)
 ├── BidByBits/               # Web Application (MVC)
 │   ├── Controllers/
-│   ├── Views/
+│   ├── Views/               # Razor views (Tailwind + daisyUI)
+│   ├── Middleware/          # JWT auth middleware
 │   └── wwwroot/
+│       ├── css/app.input.css   # Tailwind v4 entry (theme + design system)
+│       ├── css/app.css         # Generated — committed, rebuild with `npm run build`
+│       └── js/site.js          # Toasts, countdowns, lightbox, bid hints
+├── BidByBits.Tests/         # xUnit integration tests (SQLite test host)
+├── package.json             # Tailwind CSS CLI + daisyUI build pipeline
 └── docs/                    # Documentation
     ├── DB_SCHEMA.md         # Database design
     └── PROJECT_DOCS.md      # Full project documentation
@@ -61,6 +71,15 @@ dotnet build
 
 # Run (creates SQLite database automatically)
 dotnet run --project BidByBits/BidByBits.csproj
+```
+
+The compiled stylesheet `wwwroot/css/app.css` is committed, so no Node.js
+toolchain is needed to run the app. To change styles, edit
+`BidByBits/wwwroot/css/app.input.css` and rebuild the CSS:
+
+```bash
+npm install        # once
+npm run build      # app.input.css → app.css (or: npm run watch)
 ```
 
 ## Documentation & Links
