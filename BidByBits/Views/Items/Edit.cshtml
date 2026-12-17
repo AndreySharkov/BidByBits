@@ -4,38 +4,38 @@
     ViewData["Title"] = Localizer["ItemEdit_Title"];
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0 fs-4 d-flex align-items-center gap-2">
-        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="flex items-center gap-2 text-xl font-bold tracking-tight text-gray-900">
+        <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
         @Localizer["ItemEdit_Heading"]
-    </h2>
-    <a asp-controller="Items" asp-action="Detail" asp-route-id="@ViewBag.ItemId" class="btn btn-outline-secondary btn-sm fw-semibold">&larr; @Localizer["ItemEdit_BackToItem"]</a>
+    </h1>
+    <a asp-controller="Items" asp-action="Detail" asp-route-id="@ViewBag.ItemId" class="btn btn-ghost btn-sm font-semibold text-gray-500">&larr; @Localizer["ItemEdit_BackToItem"]</a>
 </div>
 
 <form asp-controller="Items" asp-action="Edit" asp-route-id="@ViewBag.ItemId" method="post" enctype="multipart/form-data">
     @Html.AntiForgeryToken()
-    <div class="row g-4">
-        <div class="col-lg-8">
+    <div class="grid gap-6 lg:grid-cols-3">
+        <div class="lg:col-span-2">
             <!-- Basic Info -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-header form-card-header py-3 d-flex align-items-center gap-2">
-                    <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span> <span>@Localizer["ItemEdit_BasicInformation"]</span>
+            <div class="mb-5 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
+                    <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span> @Localizer["ItemEdit_BasicInformation"]
                 </div>
-                <div class="card-body p-4">
-                    <div class="mb-3">
-                        <label for="title" class="form-label">@Localizer["ItemEdit_Title"] <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="title" name="Title" value="@Model?.Title" maxlength="80">
+                <div class="p-5">
+                    <div class="mb-4">
+                        <label for="title" class="filter-label">@Localizer["ItemEdit_Title"] <span class="text-red-500">*</span></label>
+                        <input type="text" class="input w-full" id="title" name="Title" value="@Model?.Title" maxlength="80">
                     </div>
 
-                    <div class="mb-3">
-                        <label for="description" class="form-label">@Localizer["ItemEdit_Description"]</label>
-                        <textarea class="form-control" id="description" name="Description" rows="5">@Model?.Description</textarea>
+                    <div class="mb-4">
+                        <label for="description" class="filter-label">@Localizer["ItemEdit_Description"]</label>
+                        <textarea class="textarea w-full" id="description" name="Description" rows="5">@Model?.Description</textarea>
                     </div>
 
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="categoryId" class="form-label">@Localizer["ItemEdit_Category"]</label>
-                            <select class="form-select" id="categoryId" name="CategoryId">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div>
+                            <label for="categoryId" class="filter-label">@Localizer["ItemEdit_Category"]</label>
+                            <select class="select w-full" id="categoryId" name="CategoryId">
                                 <option value="">@Localizer["ItemEdit_SelectCategory"]</option>
                                 @foreach (var cat in ViewBag.Categories)
                                 {
@@ -44,9 +44,9 @@
                                 }
                             </select>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="condition" class="form-label">@Localizer["ItemEdit_Condition"]</label>
-                            <select class="form-select" id="condition" name="Condition">
+                        <div>
+                            <label for="condition" class="filter-label">@Localizer["ItemEdit_Condition"]</label>
+                            <select class="select w-full" id="condition" name="Condition">
                                 @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ItemCondition>())
                                 {
                                     <option value="@val" selected="@(Model?.Condition == val)">@Localizer[EnumResourceKeys.Condition(val)]</option>
@@ -58,144 +58,142 @@
             </div>
 
             <!-- Photos -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-header form-card-header py-3 d-flex align-items-center gap-2">
-                    <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span> <span>@Localizer["ItemEdit_Photos"]</span>
+            <div class="mb-5 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
+                    <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span> @Localizer["ItemEdit_Photos"]
                 </div>
-                <div class="card-body p-4">
+                <div class="p-5">
                     @if (Model?.ExistingImages != null && Model.ExistingImages.Any())
                     {
-                        <p class="text-muted small mb-2">@Localizer["ItemEdit_TickToRemove"]</p>
-                        <div class="d-flex flex-wrap gap-3 mb-3">
+                        <p class="mb-2 text-xs text-gray-500">@Localizer["ItemEdit_TickToRemove"]</p>
+                        <div class="mb-4 flex flex-wrap gap-4">
                             @foreach (var img in Model.ExistingImages)
                             {
-                                <div class="text-center" style="width:120px;">
+                                <div class="w-30 text-center">
                                     <img src="@img.Url" alt="@img.AltText" class="edit-thumb" />
-                                    <div class="form-check justify-content-center d-flex mt-1">
-                                        <input class="form-check-input me-1" type="checkbox" name="RemoveImageIds" value="@img.Id" id="remove_@img.Id" />
-                                        <label class="form-check-label small text-danger" for="remove_@img.Id">@Localizer["ItemEdit_Remove"]</label>
-                                    </div>
+                                    <label class="mt-1 flex cursor-pointer items-center justify-center gap-1.5 text-xs font-medium text-red-600">
+                                        <input class="checkbox checkbox-error checkbox-xs" type="checkbox" name="RemoveImageIds" value="@img.Id" id="remove_@img.Id" />
+                                        @Localizer["ItemEdit_Remove"]
+                                    </label>
                                 </div>
                             }
                         </div>
                     }
                     else
                     {
-                        <p class="text-muted small mb-3">@Localizer["ItemEdit_NoPhotos"]</p>
+                        <p class="mb-3 text-xs text-gray-500">@Localizer["ItemEdit_NoPhotos"]</p>
                     }
 
                     <label for="images" class="upload-zone">
                         <span class="icon icon-xl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
                         <span>@Localizer["ItemEdit_AddMorePhotos"]</span>
                     </label>
-                    <input type="file" class="visually-hidden" id="images" name="Images"
+                    <input type="file" class="sr-only" id="images" name="Images"
                            accept="image/jpeg,image/png,image/webp,image/gif" multiple />
                 </div>
             </div>
 
             <!-- Pricing -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-header form-card-header py-3 d-flex align-items-center gap-2">
-                    <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> <span>@Localizer["ItemEdit_Pricing"]</span>
+            <div class="mb-5 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
+                    <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> @Localizer["ItemEdit_Pricing"]
                 </div>
-                <div class="card-body p-4">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="startPrice" class="form-label">@Localizer["ItemEdit_StartPrice"]</label>
-                            <input type="number" class="form-control" id="startPrice" name="StartPrice" value="@Model?.StartPrice" step="0.01">
+                <div class="p-5">
+                    <div class="mb-4 grid gap-4 md:grid-cols-2">
+                        <div>
+                            <label for="startPrice" class="filter-label">@Localizer["ItemEdit_StartPrice"]</label>
+                            <input type="number" class="input w-full" id="startPrice" name="StartPrice" value="@Model?.StartPrice" step="0.01">
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="buyItNowPrice" class="form-label">@Localizer["ItemEdit_BuyItNowPrice"]</label>
-                            <input type="number" class="form-control" id="buyItNowPrice" name="BuyItNowPrice" value="@Model?.BuyItNowPrice" step="0.01">
+                        <div>
+                            <label for="buyItNowPrice" class="filter-label">@Localizer["ItemEdit_BuyItNowPrice"]</label>
+                            <input type="number" class="input w-full" id="buyItNowPrice" name="BuyItNowPrice" value="@Model?.BuyItNowPrice" step="0.01">
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="reservePrice" class="form-label">@Localizer["ItemEdit_ReservePrice"]</label>
-                        <input type="number" class="form-control" id="reservePrice" name="ReservePrice" value="@Model?.ReservePrice" step="0.01">
+                    <div class="mb-4">
+                        <label for="reservePrice" class="filter-label">@Localizer["ItemEdit_ReservePrice"]</label>
+                        <input type="number" class="input w-full" id="reservePrice" name="ReservePrice" value="@Model?.ReservePrice" step="0.01">
                     </div>
 
-                    <div class="form-check form-switch mb-0">
-                        <input class="form-check-input" type="checkbox" id="bestOfferEnabled" name="BestOfferEnabled" value="true" 
+                    <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-700">
+                        <input type="checkbox" class="toggle toggle-primary toggle-sm" id="bestOfferEnabled" name="BestOfferEnabled" value="true"
                                checked="@(Model?.BestOfferEnabled == true)">
-                        <label class="form-check-label" for="bestOfferEnabled">@Localizer["ItemEdit_AcceptBestOffers"]</label>
-                    </div>
+                        @Localizer["ItemEdit_AcceptBestOffers"]
+                    </label>
                 </div>
             </div>
 
             <!-- Shipping -->
-            <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-header form-card-header py-3 d-flex align-items-center gap-2">
-                    <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> <span>@Localizer["ItemEdit_ShippingReturns"]</span>
+            <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
+                    <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> @Localizer["ItemEdit_ShippingReturns"]
                 </div>
-                <div class="card-body p-4">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="shippingType" class="form-label">@Localizer["ItemEdit_ShippingType"]</label>
-                            <select class="form-select" id="shippingType" name="ShippingType">
+                <div class="p-5">
+                    <div class="mb-4 grid gap-4 md:grid-cols-2">
+                        <div>
+                            <label for="shippingType" class="filter-label">@Localizer["ItemEdit_ShippingType"]</label>
+                            <select class="select w-full" id="shippingType" name="ShippingType">
                                 @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ShippingType>())
                                 {
                                     <option value="@val" selected="@(Model?.ShippingType == val)">@val.ToString()</option>
                                 }
                             </select>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="shippingCost" class="form-label">@Localizer["ItemEdit_ShippingCost"]</label>
-                            <input type="number" class="form-control" id="shippingCost" name="ShippingCost" value="@Model?.ShippingCost" step="0.01">
+                        <div>
+                            <label for="shippingCost" class="filter-label">@Localizer["ItemEdit_ShippingCost"]</label>
+                            <input type="number" class="input w-full" id="shippingCost" name="ShippingCost" value="@Model?.ShippingCost" step="0.01">
                         </div>
                     </div>
 
-                    <div class="form-check form-switch mb-3">
-                        <input class="form-check-input" type="checkbox" id="freeShipping" name="FreeShipping" value="true" 
+                    <label class="mb-4 flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-700">
+                        <input type="checkbox" class="toggle toggle-primary toggle-sm" id="freeShipping" name="FreeShipping" value="true"
                                checked="@(Model?.FreeShipping == true)">
-                        <label class="form-check-label" for="freeShipping">@Localizer["ItemEdit_FreeShipping"]</label>
-                    </div>
+                        @Localizer["ItemEdit_FreeShipping"]
+                    </label>
 
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label for="returnPolicy" class="form-label">@Localizer["ItemEdit_ReturnPolicy"]</label>
-                            <select class="form-select" id="returnPolicy" name="ReturnPolicy">
+                    <div class="mb-4 grid gap-4 md:grid-cols-2">
+                        <div>
+                            <label for="returnPolicy" class="filter-label">@Localizer["ItemEdit_ReturnPolicy"]</label>
+                            <select class="select w-full" id="returnPolicy" name="ReturnPolicy">
                                 @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ReturnPolicyType>())
                                 {
                                     <option value="@val" selected="@(Model?.ReturnPolicy == val)">@val.ToString()</option>
                                 }
                             </select>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label for="returnDays" class="form-label">@Localizer["ItemEdit_ReturnWindow"]</label>
-                            <input type="number" class="form-control" id="returnDays" name="ReturnDays" value="@Model?.ReturnDays" min="1" max="90">
+                        <div>
+                            <label for="returnDays" class="filter-label">@Localizer["ItemEdit_ReturnWindow"]</label>
+                            <input type="number" class="input w-full" id="returnDays" name="ReturnDays" value="@Model?.ReturnDays" min="1" max="90">
                         </div>
                     </div>
 
-                    <div class="mb-0">
-                        <label for="shippingDetails" class="form-label">@Localizer["ItemEdit_ShippingDetails"]</label>
-                        <input type="text" class="form-control" id="shippingDetails" name="ShippingDetails" value="@Model?.ShippingDetails" maxlength="500">
+                    <div>
+                        <label for="shippingDetails" class="filter-label">@Localizer["ItemEdit_ShippingDetails"]</label>
+                        <input type="text" class="input w-full" id="shippingDetails" name="ShippingDetails" value="@Model?.ShippingDetails" maxlength="500">
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Sidebar -->
-        <div class="col-lg-4">
-            <div class="card mb-4 border-0 shadow-sm sidebar-sticky">
-                <div class="card-header form-card-header py-3 d-flex align-items-center gap-2">
-                    <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> <span>@Localizer["ItemEdit_ShippingCostResponsibility"]</span>
+        <div class="lg:col-span-1">
+            <div class="mb-5 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200 lg:sticky lg:top-20">
+                <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
+                    <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> @Localizer["ItemEdit_ShippingCostResponsibility"]
                 </div>
-                <div class="card-body p-4">
-                    <div class="mb-3">
-                        <label for="shippingCostResponsible" class="form-label">@Localizer["ItemEdit_WhoPaysShipping"]</label>
-                        <select class="form-select" id="shippingCostResponsible" name="ShippingCostResponsible">
-                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.CostResponsible>())
-                            {
-                                <option value="@val" selected="@(Model?.ShippingCostResponsible == val)">@val.ToString()</option>
-                            }
-                        </select>
-                    </div>
+                <div class="p-5">
+                    <label for="shippingCostResponsible" class="filter-label">@Localizer["ItemEdit_WhoPaysShipping"]</label>
+                    <select class="select w-full" id="shippingCostResponsible" name="ShippingCostResponsible">
+                        @foreach (var val in Enum.GetValues<BidByBits.Data.Models.CostResponsible>())
+                        {
+                            <option value="@val" selected="@(Model?.ShippingCostResponsible == val)">@val.ToString()</option>
+                        }
+                    </select>
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold mb-2">@Localizer["ItemEdit_SaveChanges"]</button>
-            <a asp-controller="Items" asp-action="Detail" asp-route-id="@ViewBag.ItemId" class="btn btn-outline-secondary btn-lg w-100 fw-semibold">@Localizer["ItemEdit_Cancel"]</a>
+            <button type="submit" class="btn btn-primary btn-lg mb-2 w-full font-bold">@Localizer["ItemEdit_SaveChanges"]</button>
+            <a asp-controller="Items" asp-action="Detail" asp-route-id="@ViewBag.ItemId" class="btn btn-ghost w-full font-semibold text-gray-500">@Localizer["ItemEdit_Cancel"]</a>
         </div>
     </div>
 </form>

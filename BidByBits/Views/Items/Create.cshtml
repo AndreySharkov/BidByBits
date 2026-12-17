@@ -6,34 +6,35 @@
 }
 
 <div class="page-heading">
-    <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> @Localizer["Create_Heading"]
+    <span class="flex items-center gap-2">
+        <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> @Localizer["Create_Heading"]
+    </span>
 </div>
 
 <form asp-action="Create" enctype="multipart/form-data" id="createItemForm">
     @if (!ViewData.ModelState.IsValid)
     {
-        <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 mb-3"></div>
+        <div asp-validation-summary="All" class="alert alert-error mb-4 py-2 text-sm"></div>
     }
-    <div class="row g-4">
+    <div class="grid gap-6 lg:grid-cols-3">
         <!-- Left Column — Main Info -->
-        <div class="col-lg-8">
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h5 class="fs-6 fw-bold mb-3">
-                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span> @Localizer["Create_ListingDetails"]
-                    </h5>
-
+        <div class="lg:col-span-2">
+            <div class="mb-5 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
+                    <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span> @Localizer["Create_ListingDetails"]
+                </div>
+                <div class="p-5">
                     <!-- Title -->
-                    <div class="mb-3">
-                        <label for="Title" class="form-label">@Localizer["Create_TitleLabel"]</label>
-                        <input type="text" class="form-control" id="Title" name="Title" asp-for="Title" maxlength="80" placeholder="@Localizer["Create_TitlePlaceholder"]" required />
-                        <small class="text-muted">@Localizer["Create_TitleHint"]</small>
+                    <div class="mb-4">
+                        <label for="Title" class="filter-label">@Localizer["Create_TitleLabel"]</label>
+                        <input type="text" class="input w-full" id="Title" name="Title" asp-for="Title" maxlength="80" placeholder="@Localizer["Create_TitlePlaceholder"]" required />
+                        <p class="mt-1 text-xs text-gray-500">@Localizer["Create_TitleHint"]</p>
                     </div>
 
                     <!-- Category -->
-                    <div class="mb-3">
-                        <label for="CategoryIdInput" class="form-label">@Localizer["Create_CategoryLabel"]</label>
-                        <input list="categoryList" id="CategoryIdInput" name="CategoryIdSearch" class="form-control" placeholder="@Localizer["Create_CategoryPlaceholder"]" />
+                    <div class="mb-4">
+                        <label for="CategoryIdInput" class="filter-label">@Localizer["Create_CategoryLabel"]</label>
+                        <input list="categoryList" id="CategoryIdInput" name="CategoryIdSearch" class="input w-full" placeholder="@Localizer["Create_CategoryPlaceholder"]" />
                         <input type="hidden" id="CategoryId" name="CategoryId" asp-for="CategoryId" required />
                         <datalist id="categoryList">
                             @if (ViewBag.Categories != null)
@@ -44,13 +45,13 @@
                                 }
                             }
                         </datalist>
-                        <small class="text-muted">@Localizer["Create_CategoryHint"]</small>
+                        <p class="mt-1 text-xs text-gray-500">@Localizer["Create_CategoryHint"]</p>
                     </div>
 
                     <!-- Condition -->
-                    <div class="mb-3">
-                        <label for="Condition" class="form-label">@Localizer["Create_ConditionLabel"]</label>
-                        <select class="form-select" id="Condition" name="Condition" asp-for="Condition" required>
+                    <div class="mb-4">
+                        <label for="Condition" class="filter-label">@Localizer["Create_ConditionLabel"]</label>
+                        <select class="select w-full" id="Condition" name="Condition" asp-for="Condition" required>
                             <option value="">@Localizer["Create_ConditionSelect"]</option>
                             <option value="0">@Localizer["Create_ConditionOther"]</option>
                             <option value="1">@Localizer["Create_ConditionNew"]</option>
@@ -60,97 +61,95 @@
                     </div>
 
                     <!-- Description -->
-                    <div class="mb-3">
-                        <label for="Description" class="form-label">@Localizer["Create_DescriptionLabel"]</label>
-                        <textarea class="form-control" id="Description" name="Description" asp-for="Description" rows="5" placeholder="@Localizer["Create_DescriptionPlaceholder"]" required></textarea>
-                        <small class="text-muted">@Localizer["Create_DescriptionHint"]</small>
+                    <div class="mb-1">
+                        <label for="Description" class="filter-label">@Localizer["Create_DescriptionLabel"]</label>
+                        <textarea class="textarea w-full" id="Description" name="Description" asp-for="Description" rows="5" placeholder="@Localizer["Create_DescriptionPlaceholder"]" required></textarea>
+                        <p class="mt-1 text-xs text-gray-500">@Localizer["Create_DescriptionHint"]</p>
                     </div>
                 </div>
             </div>
 
             <!-- Photos -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h5 class="fs-6 fw-bold mb-3">
-                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span> @Localizer["Create_Photos"]
-                    </h5>
+            <div class="mb-5 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
+                    <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span> @Localizer["Create_Photos"]
+                </div>
+                <div class="p-5">
                     <label for="Images" class="upload-zone" id="uploadZone">
                         <span class="icon icon-xl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
                         <span>@Localizer["Create_PhotosHint"]</span>
                     </label>
-                    <input type="file" class="visually-hidden" id="Images" name="Images" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="previewImages(event)" />
-                    <div id="imagePreviewArea" class="mt-3 row g-2"></div>
+                    <input type="file" class="sr-only" id="Images" name="Images" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="previewImages(event)" />
+                    <div id="imagePreviewArea" class="mt-3 grid grid-cols-3 gap-3"></div>
                 </div>
             </div>
 
             <!-- Pricing -->
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h5 class="fs-6 fw-bold mb-3">
-                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> @Localizer["Create_Pricing"]
-                    </h5>
-
+            <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
+                    <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span> @Localizer["Create_Pricing"]
+                </div>
+                <div class="p-5">
                     <!-- Auction Toggle -->
-                    <div class="mb-3">
-                        <label class="form-label">@Localizer["Create_ListingType"]</label>
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="form-check form-switch">
-                                <input class="form-check-input switch-lg" type="checkbox" id="typeToggle" role="switch" onchange="togglePricingType()">
-                                <label class="form-check-label fw-semibold" for="typeToggle">@Localizer["Create_Auction"]</label>
-                            </div>
-                            <span class="text-muted small">@Localizer["Create_DefaultFixedPrice"]</span>
+                    <div class="mb-4">
+                        <span class="filter-label">@Localizer["Create_ListingType"]</span>
+                        <div class="flex items-center gap-3">
+                            <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-700">
+                                <input type="checkbox" class="toggle toggle-primary" id="typeToggle" onchange="togglePricingType()">
+                                @Localizer["Create_Auction"]
+                            </label>
+                            <span class="text-xs text-gray-500">@Localizer["Create_DefaultFixedPrice"]</span>
                         </div>
                     </div>
 
                     <!-- Start Price -->
-                    <div class="mb-3">
-                        <label for="StartPrice" class="form-label">@Localizer["Create_StartPrice"]</label>
-                        <input type="number" step="0.01" min="0.01" class="form-control form-control-lg" id="StartPrice" name="StartPrice" asp-for="StartPrice" placeholder="0.00" required />
+                    <div class="mb-4">
+                        <label for="StartPrice" class="filter-label">@Localizer["Create_StartPrice"]</label>
+                        <input type="number" step="0.01" min="0.01" class="input input-lg w-full" id="StartPrice" name="StartPrice" asp-for="StartPrice" placeholder="0.00" required />
                     </div>
 
                     <!-- Buy It Now -->
-                    <div class="mb-3">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input switch-lg" type="checkbox" id="BuyItNowEnabled" name="BuyItNowEnabled" asp-for="BuyItNowEnabled" onchange="toggleBuyItNow()">
-                            <label class="form-check-label fw-semibold" for="BuyItNowEnabled">@Localizer["Create_EnableBuyItNow"]</label>
-                        </div>
-                        <div id="buyItNowFields" class="mt-2" style="display: none;">
-                            <label for="BuyItNowPrice" class="form-label">@Localizer["Create_BuyItNowPrice"]</label>
-                            <input type="number" step="0.01" min="0.01" class="form-control" id="BuyItNowPrice" name="BuyItNowPrice" asp-for="BuyItNowPrice" placeholder="0.00" />
-                            <small class="text-muted">@Localizer["Create_BuyItNowHint"]</small>
+                    <div class="mb-4">
+                        <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-700">
+                            <input type="checkbox" class="toggle toggle-primary toggle-sm" id="BuyItNowEnabled" name="BuyItNowEnabled" asp-for="BuyItNowEnabled" onchange="toggleBuyItNow()">
+                            @Localizer["Create_EnableBuyItNow"]
+                        </label>
+                        <div id="buyItNowFields" class="mt-2 hidden">
+                            <label for="BuyItNowPrice" class="filter-label">@Localizer["Create_BuyItNowPrice"]</label>
+                            <input type="number" step="0.01" min="0.01" class="input w-full" id="BuyItNowPrice" name="BuyItNowPrice" asp-for="BuyItNowPrice" placeholder="0.00" />
+                            <p class="mt-1 text-xs text-gray-500">@Localizer["Create_BuyItNowHint"]</p>
                         </div>
                     </div>
 
                     <!-- Best Offer -->
-                    <div class="mb-3">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input switch-lg" type="checkbox" id="BestOfferEnabled" name="BestOfferEnabled" asp-for="BestOfferEnabled">
-                            <label class="form-check-label fw-semibold" for="BestOfferEnabled">@Localizer["Create_AcceptBestOffer"]</label>
-                        </div>
+                    <div class="mb-4">
+                        <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-700">
+                            <input type="checkbox" class="toggle toggle-primary toggle-sm" id="BestOfferEnabled" name="BestOfferEnabled">
+                            @Localizer["Create_AcceptBestOffer"]
+                        </label>
                     </div>
 
                     <!-- Reserve Price (Auction Only) -->
-                    <div class="mb-3" id="reservePriceField" style="display: none;">
-                        <label for="ReservePrice" class="form-label">@Localizer["Create_ReservePrice"]</label>
-                        <input type="number" step="0.01" min="0.01" class="form-control" id="ReservePrice" name="ReservePrice" asp-for="ReservePrice" placeholder="0.00" />
-                        <small class="text-muted">@Localizer["Create_ReservePriceHint"]</small>
+                    <div class="hidden" id="reservePriceField">
+                        <label for="ReservePrice" class="filter-label">@Localizer["Create_ReservePrice"]</label>
+                        <input type="number" step="0.01" min="0.01" class="input w-full" id="ReservePrice" name="ReservePrice" placeholder="0.00" />
+                        <p class="mt-1 text-xs text-gray-500">@Localizer["Create_ReservePriceHint"]</p>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Right Column — Shipping & Options -->
-        <div class="col-lg-4">
-            <div class="card border-0 shadow-sm mb-4">
-                <div class="card-body p-4">
-                    <h5 class="fs-6 fw-bold mb-3">
-                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> @Localizer["Create_Shipping"]
-                    </h5>
-
+        <div class="lg:col-span-1">
+            <div class="mb-5 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+                <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
+                    <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> @Localizer["Create_Shipping"]
+                </div>
+                <div class="p-5">
                     <!-- Shipping Type -->
-                    <div class="mb-3">
-                        <label for="ShippingType" class="form-label">@Localizer["Create_ShippingMethod"]</label>
-                        <select class="form-select" id="ShippingType" name="ShippingType" asp-for="ShippingType" onchange="toggleShippingOptions()" required>
+                    <div class="mb-4">
+                        <label for="ShippingType" class="filter-label">@Localizer["Create_ShippingMethod"]</label>
+                        <select class="select w-full" id="ShippingType" name="ShippingType" asp-for="ShippingType" onchange="toggleShippingOptions()" required>
                             <option value="2">@Localizer["Create_ShippingSelfPickup"]</option>
                             <option value="0">@Localizer["Create_ShippingFree"]</option>
                             <option value="1">@Localizer["Create_ShippingFlatRate"]</option>
@@ -159,44 +158,44 @@
                     </div>
 
                     <!-- Pickup Location -->
-                    <div class="mb-3" id="pickupLocationField">
-                        <label for="PickupLocation" class="form-label">@Localizer["Create_PickupLocation"]</label>
-                        <input type="text" class="form-control" id="PickupLocation" name="PickupLocation" asp-for="PickupLocation" placeholder="@Localizer["Create_PickupLocationPlaceholder"]" />
+                    <div class="mb-4" id="pickupLocationField">
+                        <label for="PickupLocation" class="filter-label">@Localizer["Create_PickupLocation"]</label>
+                        <input type="text" class="input w-full" id="PickupLocation" name="PickupLocation" placeholder="@Localizer["Create_PickupLocationPlaceholder"]" />
                     </div>
 
                     <!-- Shipping Cost Responsible -->
-                    <div class="mb-3" id="shippingCostField" style="display: none;">
-                        <label class="form-label">@Localizer["Create_WhoCoversShipping"]</label>
-                        <div class="d-flex gap-3">
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" id="buyerPaysShipping" name="ShippingCostResponsible" value="0" checked onchange="toggleShippingCost()">
-                                <label class="form-check-label" for="buyerPaysShipping">@Localizer["Create_BuyerPays"]</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" id="sellerPaysShipping" name="ShippingCostResponsible" value="1" onchange="toggleShippingCost()">
-                                <label class="form-check-label" for="sellerPaysShipping">@Localizer["Create_SellerPays"]</label>
-                            </div>
+                    <div class="mb-4 hidden" id="shippingCostField">
+                        <span class="filter-label">@Localizer["Create_WhoCoversShipping"]</span>
+                        <div class="flex gap-4">
+                            <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                                <input type="radio" class="radio radio-primary radio-sm" id="buyerPaysShipping" name="ShippingCostResponsible" value="0" checked onchange="toggleShippingCost()">
+                                @Localizer["Create_BuyerPays"]
+                            </label>
+                            <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                                <input type="radio" class="radio radio-primary radio-sm" id="sellerPaysShipping" name="ShippingCostResponsible" value="1" onchange="toggleShippingCost()">
+                                @Localizer["Create_SellerPays"]
+                            </label>
                         </div>
                     </div>
 
                     <!-- Shipping Cost Amount -->
-                    <div class="mb-3" id="shippingCostAmountField" style="display: none;">
-                        <label for="ShippingCost" class="form-label">@Localizer["Create_ShippingCost"]</label>
-                        <input type="number" step="0.01" min="0" class="form-control" id="ShippingCost" name="ShippingCost" asp-for="ShippingCost" placeholder="0.00" />
+                    <div class="mb-4 hidden" id="shippingCostAmountField">
+                        <label for="ShippingCost" class="filter-label">@Localizer["Create_ShippingCost"]</label>
+                        <input type="number" step="0.01" min="0" class="input w-full" id="ShippingCost" name="ShippingCost" placeholder="0.00" />
                     </div>
 
                     <!-- Free Shipping Toggle -->
-                    <div class="mb-3" id="freeShippingField" style="display: none;">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input switch-lg" type="checkbox" id="FreeShipping" name="FreeShipping" asp-for="FreeShipping">
-                            <label class="form-check-label fw-semibold" for="FreeShipping">@Localizer["Create_OfferFreeShipping"]</label>
-                        </div>
+                    <div class="mb-4 hidden" id="freeShippingField">
+                        <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-700">
+                            <input type="checkbox" class="toggle toggle-primary toggle-sm" id="FreeShipping" name="FreeShipping" asp-for="FreeShipping">
+                            @Localizer["Create_OfferFreeShipping"]
+                        </label>
                     </div>
 
                     <!-- Return Policy -->
-                    <div class="mb-3">
-                        <label for="ReturnPolicy" class="form-label">@Localizer["Create_ReturnPolicy"]</label>
-                        <select class="form-select" id="ReturnPolicy" name="ReturnPolicy" asp-for="ReturnPolicy" onchange="toggleReturnDays()">
+                    <div class="mb-4">
+                        <label for="ReturnPolicy" class="filter-label">@Localizer["Create_ReturnPolicy"]</label>
+                        <select class="select w-full" id="ReturnPolicy" name="ReturnPolicy" asp-for="ReturnPolicy" onchange="toggleReturnDays()">
                             <option value="0">@Localizer["Create_ReturnNoReturns"]</option>
                             <option value="1">@Localizer["Create_ReturnMoneyBack"]</option>
                             <option value="2">@Localizer["Create_ReturnReplacement"]</option>
@@ -205,19 +204,19 @@
                     </div>
 
                     <!-- Return Days -->
-                    <div class="mb-3" id="returnDaysField" style="display: none;">
-                        <label for="ReturnDays" class="form-label">@Localizer["Create_ReturnPeriod"]</label>
-                        <input type="number" min="1" max="90" class="form-control" id="ReturnDays" name="ReturnDays" asp-for="ReturnDays" value="30" />
-                    </div>
-
-                    <!-- Submit -->
-                    <div class="d-grid gap-2 mt-4">
-                        <button type="submit" class="btn btn-accent btn-lg fw-bold">
-                            <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> @Localizer["Create_CreateListing"]
-                        </button>
-                        <a asp-action="Browse" class="btn btn-outline-secondary">@Localizer["Create_Cancel"]</a>
+                    <div class="hidden" id="returnDaysField">
+                        <label for="ReturnDays" class="filter-label">@Localizer["Create_ReturnPeriod"]</label>
+                        <input type="number" min="1" max="90" class="input w-full" id="ReturnDays" name="ReturnDays" value="30" />
                     </div>
                 </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="grid gap-2">
+                <button type="submit" class="btn btn-warning btn-lg w-full font-bold">
+                    <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> @Localizer["Create_CreateListing"]
+                </button>
+                <a asp-action="Browse" class="btn btn-ghost w-full text-gray-500">@Localizer["Create_Cancel"]</a>
             </div>
         </div>
     </div>
@@ -227,7 +226,7 @@
     <script>
         function togglePricingType() {
             const isAuction = document.getElementById('typeToggle').checked;
-            document.getElementById('reservePriceField').style.display = isAuction ? 'block' : 'none';
+            document.getElementById('reservePriceField').classList.toggle('hidden', !isAuction);
             const typeInput = document.createElement('input');
             typeInput.type = 'hidden';
             typeInput.name = 'Type';
@@ -240,16 +239,16 @@
 
         function toggleBuyItNow() {
             const enabled = document.getElementById('BuyItNowEnabled').checked;
-            document.getElementById('buyItNowFields').style.display = enabled ? 'block' : 'none';
+            document.getElementById('buyItNowFields').classList.toggle('hidden', !enabled);
         }
 
         function toggleShippingOptions() {
             const shippingType = parseInt(document.getElementById('ShippingType').value);
             const isPickup = shippingType === 2;
             const hasShipping = shippingType !== 0 && shippingType !== 2;
-            document.getElementById('pickupLocationField').style.display = isPickup ? 'block' : 'none';
-            document.getElementById('shippingCostField').style.display = hasShipping ? 'block' : 'none';
-            document.getElementById('freeShippingField').style.display = hasShipping ? 'block' : 'none';
+            document.getElementById('pickupLocationField').classList.toggle('hidden', !isPickup);
+            document.getElementById('shippingCostField').classList.toggle('hidden', !hasShipping);
+            document.getElementById('freeShippingField').classList.toggle('hidden', !hasShipping);
             if (isPickup) {
                 document.getElementById('FreeShipping').checked = false;
                 document.getElementById('FreeShipping').disabled = true;
@@ -261,12 +260,12 @@
 
         function toggleShippingCost() {
             const buyerPays = document.getElementById('buyerPaysShipping').checked;
-            document.getElementById('shippingCostAmountField').style.display = buyerPays ? 'block' : 'none';
+            document.getElementById('shippingCostAmountField').classList.toggle('hidden', !buyerPays);
         }
 
         function toggleReturnDays() {
             const policy = parseInt(document.getElementById('ReturnPolicy').value);
-            document.getElementById('returnDaysField').style.display = (policy > 0) ? 'block' : 'none';
+            document.getElementById('returnDaysField').classList.toggle('hidden', (policy === 0));
         }
 
         function previewImages(event) {
@@ -278,16 +277,10 @@
                 if (!file.type.startsWith('image/')) return;
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    const col = document.createElement('div');
-                    col.className = 'col-4';
-                    const imgContainer = document.createElement('div');
-                    imgContainer.className = 'position-relative d-inline-block';
                     const img = document.createElement('img');
                     img.src = e.target.result;
                     img.className = 'preview-thumb';
-                    col.appendChild(imgContainer);
-                    imgContainer.appendChild(img);
-                    previewArea.appendChild(col);
+                    previewArea.appendChild(img);
                 };
                 reader.readAsDataURL(file);
             });

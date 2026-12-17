@@ -4,40 +4,38 @@
     var order = ViewBag.Order as BidByBits.Data.Models.Dtos.OrderDetailDto;
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="fs-4 fw-bold mb-3">@Localizer["Refuse_RefuseOrderNo"]@(order?.Id)</h2>
-                <p class="text-muted">
-                    @Localizer["Refuse_RefusingFor"] <strong>@order?.ItemTitle</strong>.
-                    @Localizer["Refuse_WillBeRelisted"]
-                </p>
+<div class="mx-auto max-w-xl">
+    <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
+        <div class="p-6">
+            <h1 class="mb-3 text-xl font-bold tracking-tight text-gray-900">@Localizer["Refuse_RefuseOrderNo"]@(order?.Id)</h1>
+            <p class="mb-5 text-sm text-gray-500">
+                @Localizer["Refuse_RefusingFor"] <strong class="text-gray-900">@order?.ItemTitle</strong>.
+                @Localizer["Refuse_WillBeRelisted"]
+            </p>
 
-                @if (order != null)
-                {
-                    <form asp-controller="Orders" asp-action="Refuse" asp-route-id="@order.Id" method="post" enctype="multipart/form-data">
-                        @Html.AntiForgeryToken()
+            @if (order != null)
+            {
+                <form asp-controller="Orders" asp-action="Refuse" asp-route-id="@order.Id" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
 
-                        <div class="mb-3">
-                            <label for="returnProof" class="form-label">@Localizer["Refuse_ReturnProof"]</label>
-                            <input type="file" class="form-control" id="returnProof" name="returnProof"
-                                   accept="image/jpeg,image/png,image/webp,image/gif" />
-                            <div class="form-text">@Localizer["Refuse_AttachHint"]</div>
-                        </div>
+                    <div class="mb-5">
+                        <label for="returnProof" class="filter-label">@Localizer["Refuse_ReturnProof"]</label>
+                        <input type="file" class="file-input w-full" id="returnProof" name="returnProof"
+                               accept="image/jpeg,image/png,image/webp,image/gif" />
+                        <p class="mt-1 text-xs text-gray-500">@Localizer["Refuse_AttachHint"]</p>
+                    </div>
 
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-danger fw-semibold px-4"
-                                    onclick="return confirm('@Localizer["Refuse_ConfirmRefuse"]');">
-                                @Localizer["Refuse_RefuseOrder"]
-                            </button>
-                            <a asp-controller="Orders" asp-action="Detail" asp-route-id="@order.Id" class="btn btn-outline-secondary px-4">
-                                @Localizer["Refuse_Cancel"]
-                            </a>
-                        </div>
-                    </form>
-                }
-            </div>
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-error px-5 font-semibold"
+                                onclick="return confirm('@Localizer["Refuse_ConfirmRefuse"]');">
+                            @Localizer["Refuse_RefuseOrder"]
+                        </button>
+                        <a asp-controller="Orders" asp-action="Detail" asp-route-id="@order.Id" class="btn btn-ghost px-5 text-gray-500">
+                            @Localizer["Refuse_Cancel"]
+                        </a>
+                    </div>
+                </form>
+            }
         </div>
     </div>
 </div>

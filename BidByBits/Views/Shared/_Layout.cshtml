@@ -5,144 +5,269 @@
     var currentCulture = CultureInfo.CurrentUICulture.Name;
     var returnUrl = ViewContext.HttpContext.Request.Path + ViewContext.HttpContext.Request.QueryString;
     var authActions = new[] { "Login", "Register", "ForgotPassword" };
-    var isAuthPage = string.Equals(ViewContext.RouteData.Values["Controller"]?.ToString(), "Auth", StringComparison.OrdinalIgnoreCase)
-        && authActions.Contains(ViewContext.RouteData.Values["Action"]?.ToString());
+    var routeController = ViewContext.RouteData.Values["Controller"]?.ToString();
+    var routeAction = ViewContext.RouteData.Values["Action"]?.ToString();
+    var isAuthPage = string.Equals(routeController, "Auth", StringComparison.OrdinalIgnoreCase)
+        && authActions.Contains(routeAction);
+    var userIdStr = ViewContext.HttpContext.Session.GetString("UserId");
+    var isLoggedIn = !string.IsNullOrEmpty(userIdStr);
+
+    string NavClass(string controller, string action) =>
+        string.Equals(routeController, controller, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(routeAction, action, StringComparison.OrdinalIgnoreCase)
+            ? "btn btn-ghost btn-sm text-indigo-700 bg-indigo-50"
+            : "btn btn-ghost btn-sm text-gray-600";
 }
 <!DOCTYPE html>
-<html lang="@currentCulture">
+<html lang="@currentCulture" data-theme="bbb">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - BidByBits</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/BidByBits.styles.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
 </head>
-<body>
-    <!-- Navbar -->
-    <header>
-        <nav class="navbar navbar-expand-sm">
-            <div class="container">
-                <!-- Brand -->
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="brand-icon">◆</span> BidByBits
-                </a>
+<body class="flex min-h-screen flex-col bg-gray-50 font-sans text-gray-900 antialiased">
+    <div class="drawer">
+        <input id="nav-drawer" type="checkbox" class="drawer-toggle" />
 
-                <!-- Mobile toggle -->
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+        <div class="drawer-content flex min-h-screen flex-col">
+            <!-- ===== Navbar ===== -->
+            <header class="sticky top-0 z-40 border-b border-gray-200 bg-white/95 backdrop-blur">
+                <div class="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4">
+                    <!-- Mobile menu -->
+                    <label for="nav-drawer" class="btn btn-ghost btn-square btn-sm lg:hidden" aria-label="@Localizer["Nav_Menu"]">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
+                    </label>
 
-                <div class="navbar-collapse collapse">
-                    <!-- Nav links -->
-                    <ul class="navbar-nav me-3 flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" && ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">@Localizer["Nav_Home"]</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Browse" ? "active" : "")" asp-area="" asp-controller="Items" asp-action="Browse">@Localizer["Nav_Browse"]</a>
-                        </li>
-                        @{
-                            var userIdStr = ViewContext.HttpContext.Session.GetString("UserId");
-                        }
-                        @if (!string.IsNullOrEmpty(userIdStr))
+                    <!-- Brand -->
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-gray-900">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+                            <svg viewBox="0 0 24 24" class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6"/><path d="M10.5 6.5L17.5 13.5"/><path d="M3 21h10"/><path d="M6.5 17.5L13.5 10.5"/><path d="M4 10l4-4 6 6-4 4z" fill="currentColor" stroke="none"/></svg>
+                        </span>
+                        BidByBits
+                    </a>
+
+                    <!-- Desktop nav links -->
+                    <nav class="ml-3 hidden items-center gap-1 lg:flex">
+                        <a asp-area="" asp-controller="Home" asp-action="Index" class="@NavClass("Home", "Index")">@Localizer["Nav_Home"]</a>
+                        <a asp-area="" asp-controller="Items" asp-action="Browse" class="@NavClass("Items", "Browse")">@Localizer["Nav_Browse"]</a>
+                        @if (isLoggedIn)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyItems" ? "active" : "")" asp-area="" asp-controller="Dashboard" asp-action="MyItems">@Localizer["Nav_MyItems"]</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "MyOrders" ? "active" : "")" asp-area="" asp-controller="Orders" asp-action="MyOrders">@Localizer["Nav_MyOrders"]</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "SellerOrders" ? "active" : "")" asp-area="" asp-controller="Orders" asp-action="SellerOrders">@Localizer["Nav_Sales"]</a>
-                            </li>
+                            <a asp-area="" asp-controller="Dashboard" asp-action="MyItems" class="@NavClass("Dashboard", "MyItems")">@Localizer["Nav_MyItems"]</a>
+                            <a asp-area="" asp-controller="Orders" asp-action="MyOrders" class="@NavClass("Orders", "MyOrders")">@Localizer["Nav_MyOrders"]</a>
+                            <a asp-area="" asp-controller="Orders" asp-action="SellerOrders" class="@NavClass("Orders", "SellerOrders")">@Localizer["Nav_Sales"]</a>
                         }
-                    </ul>
+                    </nav>
 
-                    <!-- Search bar (desktop) -->
-                    <form asp-controller="Items" asp-action="Browse" method="get" class="navbar-search d-none d-md-flex">
-                        <span class="search-icon icon icon-lg"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-                        <input type="text" name="q" placeholder="@Localizer["Search_Placeholder"]" value="">
+                    <!-- Search (desktop) -->
+                    <form asp-controller="Items" asp-action="Browse" method="get" class="ml-auto hidden w-full max-w-sm md:block">
+                        <div class="flex overflow-hidden rounded-lg ring-1 ring-gray-300 transition focus-within:ring-2 focus-within:ring-indigo-500">
+                            <input type="text" name="q" placeholder="@Localizer["Search_Placeholder"]" value=""
+                                   class="w-full border-0 bg-white px-3 py-2 text-sm text-gray-900 outline-none placeholder:text-gray-400" />
+                            <button type="submit" class="flex items-center bg-indigo-600 px-3.5 text-white transition hover:bg-indigo-700" aria-label="@Localizer["Home_Search"]">
+                                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                            </button>
+                        </div>
                     </form>
 
-                    <!-- Language switcher -->
-                    <div class="lang-switcher d-flex align-items-center gap-1 me-2">
-                        <span class="text-muted small d-none d-lg-inline">@Localizer["Lang_Label"]:</span>
-                        <a class="btn btn-sm @(currentCulture.StartsWith("bg") ? "btn-primary" : "btn-outline-secondary")"
-                           asp-controller="Language" asp-action="Set" asp-route-culture="bg-BG" asp-route-returnUrl="@returnUrl">БГ</a>
-                        <a class="btn btn-sm @(currentCulture.StartsWith("en") ? "btn-primary" : "btn-outline-secondary")"
-                           asp-controller="Language" asp-action="Set" asp-route-culture="en-US" asp-route-returnUrl="@returnUrl">EN</a>
-                    </div>
+                    <!-- Right side -->
+                    <div class="ml-auto flex items-center gap-2 md:ml-2">
+                        <!-- Language switcher -->
+                        <div class="join hidden sm:flex">
+                            <a class="join-item btn btn-xs @(currentCulture.StartsWith("bg") ? "btn-primary" : "btn-ghost text-gray-500")"
+                               asp-controller="Language" asp-action="Set" asp-route-culture="bg-BG" asp-route-returnUrl="@returnUrl">БГ</a>
+                            <a class="join-item btn btn-xs @(currentCulture.StartsWith("en") ? "btn-primary" : "btn-ghost text-gray-500")"
+                               asp-controller="Language" asp-action="Set" asp-route-culture="en-US" asp-route-returnUrl="@returnUrl">EN</a>
+                        </div>
 
-                    <!-- Auth buttons -->
-                    <div class="auth-buttons d-flex gap-2 align-items-center">
-                        @if (!string.IsNullOrEmpty(userIdStr))
+                        @if (isLoggedIn)
                         {
-                            var displayName = ViewContext.HttpContext.Session.GetString("DisplayName") ?? "User";
-                            <span class="text-muted small d-none d-lg-inline">@Localizer["Nav_Hi"] <strong>@displayName</strong></span>
-                            <a asp-controller="UserProfile" asp-action="Me" class="btn btn-sm btn-outline-primary">@Localizer["Nav_Profile"]</a>
-                            <form method="post" asp-controller="Auth" asp-action="Logout" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-sm btn-outline-danger">@Localizer["Nav_Logout"]</button>
-                            </form>
+                            <a asp-controller="Items" asp-action="Create" class="btn btn-warning btn-sm hidden gap-1.5 font-bold sm:inline-flex">
+                                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span> @Localizer["Nav_Sell"]
+                            </a>
+
+                            <!-- User dropdown -->
+                            <div class="dropdown dropdown-end">
+                                <label tabindex="0" class="btn btn-ghost btn-circle avatar btn-sm" aria-label="@Localizer["Nav_Profile"]">
+                                    @{
+                                        var displayName = ViewContext.HttpContext.Session.GetString("DisplayName") ?? "U";
+                                    }
+                                    <div class="avatar placeholder">
+                                        <div class="w-9 rounded-full bg-indigo-600 text-sm font-bold text-white">
+                                            <span>@(displayName.Length > 0 ? displayName[0].ToString().ToUpper() : "?")</span>
+                                        </div>
+                                    </div>
+                                </label>
+                                <ul tabindex="0" class="dropdown-content menu z-50 mt-2 w-60 rounded-box bg-white p-2 shadow-lg ring-1 ring-gray-200">
+                                    <li class="menu-title border-b border-gray-100 pb-2">
+                                        <span class="text-xs font-semibold uppercase tracking-wide text-gray-400">@Localizer["Nav_Hi"]</span>
+                                        <span class="text-sm font-bold text-gray-900">@displayName</span>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="UserProfile" asp-action="Me">
+                                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> @Localizer["Nav_Profile"]
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="Dashboard" asp-action="MyItems">
+                                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span> @Localizer["Nav_MyItems"]
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="Orders" asp-action="MyOrders">
+                                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span> @Localizer["Nav_MyOrders"]
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a asp-controller="Orders" asp-action="SellerOrders">
+                                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> @Localizer["Nav_Sales"]
+                                        </a>
+                                    </li>
+                                    <li class="mt-1 border-t border-gray-100 pt-1">
+                                        <form method="post" asp-controller="Auth" asp-action="Logout">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-ghost btn-sm w-full justify-start gap-2 text-red-600 hover:bg-red-50">
+                                                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span> @Localizer["Nav_Logout"]
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
                         }
                         else
                         {
-                            <a asp-controller="Auth" asp-action="Login" class="btn btn-sm btn-outline-secondary">@Localizer["Nav_Login"]</a>
-                            <a asp-controller="Auth" asp-action="Register" class="btn btn-sm btn-accent">@Localizer["Nav_Register"]</a>
+                            <a asp-controller="Auth" asp-action="Login" class="btn btn-ghost btn-sm text-gray-600">@Localizer["Nav_Login"]</a>
+                            <a asp-controller="Auth" asp-action="Register" class="btn btn-primary btn-sm font-bold">@Localizer["Nav_Register"]</a>
                         }
                     </div>
                 </div>
-            </div>
-        </nav>
-    </header>
+            </header>
 
-    <!-- Main Content -->
-    <div class="@(isAuthPage ? "" : "container py-4")">
-        @if (!isAuthPage)
-        {
-            @if (TempData["Success"] != null)
-            {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    @TempData["Success"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <!-- ===== Main content ===== -->
+            <main role="main" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+                @if (!isAuthPage)
+                {
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success mb-4 shadow-sm" role="alert">
+                            <span class="icon icon-md"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+                            <span class="text-sm font-medium">@TempData["Success"]</span>
+                            <button type="button" class="btn btn-ghost btn-sm btn-circle ml-auto" onclick="this.parentElement.remove()" aria-label="close">
+                                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+                            </button>
+                        </div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-error mb-4 shadow-sm" role="alert">
+                            <span class="icon icon-md"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+                            <span class="text-sm font-medium">@TempData["Error"]</span>
+                            <button type="button" class="btn btn-ghost btn-sm btn-circle ml-auto" onclick="this.parentElement.remove()" aria-label="close">
+                                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+                            </button>
+                        </div>
+                    }
+                }
+                @RenderBody()
+            </main>
+
+            <!-- ===== Footer ===== -->
+            <footer class="mt-auto border-t border-gray-800 bg-gray-900 text-gray-300">
+                <div class="mx-auto w-full max-w-7xl px-4 py-10">
+                    <div class="grid gap-8 md:grid-cols-3">
+                        <div>
+                            <a asp-area="" asp-controller="Home" asp-action="Index" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-white">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500 text-white">
+                                    <svg viewBox="0 0 24 24" class="h-4.5 w-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6"/><path d="M10.5 6.5L17.5 13.5"/><path d="M3 21h10"/><path d="M6.5 17.5L13.5 10.5"/><path d="M4 10l4-4 6 6-4 4z" fill="currentColor" stroke="none"/></svg>
+                                </span>
+                                BidByBits
+                            </a>
+                            <p class="mt-3 max-w-xs text-sm text-gray-400">@Localizer["Footer_Tagline"]</p>
+                        </div>
+                        <div>
+                            <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-white">@Localizer["Footer_Marketplace"]</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li><a asp-area="" asp-controller="Items" asp-action="Browse" class="text-gray-400 transition hover:text-white">@Localizer["Nav_Browse"]</a></li>
+                                <li><a asp-controller="Items" asp-action="Create" class="text-gray-400 transition hover:text-white">@Localizer["Home_StartSelling"]</a></li>
+                                <li><a asp-area="" asp-controller="Home" asp-action="Help" class="text-gray-400 transition hover:text-white">@Localizer["Footer_Help"]</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h3 class="mb-3 text-sm font-bold uppercase tracking-wide text-white">@Localizer["Footer_Legal"]</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li><a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-gray-400 transition hover:text-white">@Localizer["Footer_Privacy"]</a></li>
+                                <li><a asp-area="" asp-controller="Home" asp-action="Terms" class="text-gray-400 transition hover:text-white">@Localizer["Footer_Terms"]</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-8 border-t border-gray-800 pt-6 text-sm text-gray-500">
+                        &copy; @(DateTime.UtcNow.Year) BidByBits — @Localizer["Footer_Tagline"]
+                    </div>
                 </div>
-            }
-            @if (TempData["Error"] != null)
-            {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    @TempData["Error"]
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </footer>
+        </div>
+
+        <!-- ===== Mobile drawer ===== -->
+        <div class="drawer-side z-50">
+            <label for="nav-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
+            <aside class="flex h-full w-72 flex-col bg-white p-4">
+                <div class="mb-4 flex items-center justify-between">
+                    <span class="text-lg font-extrabold tracking-tight text-gray-900">BidByBits</span>
+                    <label for="nav-drawer" class="btn btn-ghost btn-sm btn-circle cursor-pointer" aria-label="close">
+                        <span class="icon icon-md"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+                    </label>
                 </div>
-            }
-        }
-        <main role="main">
-            @RenderBody()
-        </main>
+
+                <form asp-controller="Items" asp-action="Browse" method="get" class="mb-4">
+                    <div class="flex overflow-hidden rounded-lg ring-1 ring-gray-300">
+                        <input type="text" name="q" placeholder="@Localizer["Search_Placeholder"]" value=""
+                               class="w-full border-0 bg-white px-3 py-2 text-sm outline-none placeholder:text-gray-400" />
+                        <button type="submit" class="bg-indigo-600 px-3 text-white" aria-label="@Localizer["Home_Search"]">
+                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                        </button>
+                    </div>
+                </form>
+
+                <nav class="flex flex-col gap-1">
+                    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-ghost btn-sm justify-start">@Localizer["Nav_Home"]</a>
+                    <a asp-area="" asp-controller="Items" asp-action="Browse" class="btn btn-ghost btn-sm justify-start">@Localizer["Nav_Browse"]</a>
+                    @if (isLoggedIn)
+                    {
+                        <a asp-area="" asp-controller="Dashboard" asp-action="MyItems" class="btn btn-ghost btn-sm justify-start">@Localizer["Nav_MyItems"]</a>
+                        <a asp-area="" asp-controller="Orders" asp-action="MyOrders" class="btn btn-ghost btn-sm justify-start">@Localizer["Nav_MyOrders"]</a>
+                        <a asp-area="" asp-controller="Orders" asp-action="SellerOrders" class="btn btn-ghost btn-sm justify-start">@Localizer["Nav_Sales"]</a>
+                        <a asp-controller="Items" asp-action="Create" class="btn btn-warning btn-sm mt-2 justify-start font-bold">@Localizer["Nav_Sell"]</a>
+                        <div class="divider my-2"></div>
+                        <a asp-controller="UserProfile" asp-action="Me" class="btn btn-ghost btn-sm justify-start">@Localizer["Nav_Profile"]</a>
+                        <form method="post" asp-controller="Auth" asp-action="Logout">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-ghost btn-sm w-full justify-start text-red-600">@Localizer["Nav_Logout"]</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="divider my-2"></div>
+                        <a asp-controller="Auth" asp-action="Login" class="btn btn-ghost btn-sm justify-start">@Localizer["Nav_Login"]</a>
+                        <a asp-controller="Auth" asp-action="Register" class="btn btn-primary btn-sm justify-start font-bold">@Localizer["Nav_Register"]</a>
+                    }
+                </nav>
+
+                <div class="mt-auto flex items-center gap-2 pt-4">
+                    <span class="text-sm text-gray-500">@Localizer["Lang_Label"]:</span>
+                    <div class="join">
+                        <a class="join-item btn btn-xs @(currentCulture.StartsWith("bg") ? "btn-primary" : "btn-ghost text-gray-500")"
+                           asp-controller="Language" asp-action="Set" asp-route-culture="bg-BG" asp-route-returnUrl="@returnUrl">БГ</a>
+                        <a class="join-item btn btn-xs @(currentCulture.StartsWith("en") ? "btn-primary" : "btn-ghost text-gray-500")"
+                           asp-controller="Language" asp-action="Set" asp-route-culture="en-US" asp-route-returnUrl="@returnUrl">EN</a>
+                    </div>
+                </div>
+            </aside>
+        </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="site-footer">
-        <div class="container">
-            <div class="footer-main">
-                <a class="footer-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="brand-icon">◆</span> BidByBits
-                </a>
-                <nav class="footer-links d-flex gap-3 flex-wrap">
-                    <a asp-area="" asp-controller="Home" asp-action="Privacy">@Localizer["Footer_Privacy"]</a>
-                    <a asp-area="" asp-controller="Home" asp-action="Terms">@Localizer["Footer_Terms"]</a>
-                    <a asp-area="" asp-controller="Home" asp-action="Help">@Localizer["Footer_Help"]</a>
-                </nav>
-            </div>
-            <div class="footer-bottom">
-                &copy; @(DateTime.UtcNow.Year) BidByBits — @Localizer["Footer_Tagline"]
-            </div>
-        </div>
-    </footer>
-
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @* Global antiforgery token for AJAX (fetch/XHR) requests *@
     @{

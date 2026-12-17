@@ -8,27 +8,27 @@
     <div class="empty-state-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
     </div>
-    <h2 class="mb-3">@Localizer["Error_SomethingWrong"]</h2>
-    <p class="text-muted mb-4">@Localizer["Error_Occurred"]</p>
+    <h1 class="mb-2 text-xl font-bold tracking-tight text-gray-900">@Localizer["Error_SomethingWrong"]</h1>
+    <p class="mb-4 text-sm text-gray-500">@Localizer["Error_Occurred"]</p>
 
     @if (Model.ShowRequestId)
     {
-        <p class="small text-muted mb-4">
-            <strong>@Localizer["Error_RequestId"]</strong> <code>@Model.RequestId</code>
+        <p class="mb-4 text-xs text-gray-500">
+            <strong>@Localizer["Error_RequestId"]</strong> <code class="rounded bg-gray-100 px-1.5 py-0.5">@Model.RequestId</code>
         </p>
     }
 
     @if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
     {
-        <div class="card dev-note shadow-sm">
-            <div class="card-body">
-                <h5 class="text-warning fs-6 fw-bold">@Localizer["Error_DevMode"]</h5>
-                <p class="small text-muted mb-0">@Localizer["Error_DevModeMessage"] <code>ASPNETCORE_ENVIRONMENT</code> @Localizer["Error_DevModeTo"] <code>Production</code>.</p>
-            </div>
+        <div class="w-full rounded-xl bg-amber-50 p-4 text-left ring-1 ring-amber-200">
+            <h2 class="mb-1 text-sm font-bold text-amber-800">@Localizer["Error_DevMode"]</h2>
+            <p class="text-sm text-amber-700">
+                @Localizer["Error_DevModeMessage"] <code class="rounded bg-amber-100 px-1 py-0.5">ASPNETCORE_ENVIRONMENT</code> @Localizer["Error_DevModeTo"] <code class="rounded bg-amber-100 px-1 py-0.5">Production</code>.
+            </p>
         </div>
     }
 
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary fw-semibold mt-3 px-4">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-5 px-5 font-semibold">
         <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> @Localizer["Error_BackToHome"]
     </a>
 </div>

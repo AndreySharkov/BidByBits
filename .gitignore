@@ -88,3 +88,6 @@ BidByBits/wwwroot/uploads/
 
 # Local tool state
 .opencode/
+
+# Node tooling (Tailwind CSS build)
+node_modules/

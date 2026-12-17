@@ -4,27 +4,34 @@
 }
 
 <!-- Hero Section -->
-<div class="hero-section text-center mb-4 fade-in-up">
-    <h1 class="mb-2">@Localizer["Home_HeroTitle"]</h1>
-    <p class="mb-4">@Localizer["Home_HeroSubtitle"]</p>
+<section class="fade-in-up relative mb-8 overflow-hidden rounded-2xl bg-indigo-600 px-6 py-12 text-center text-white sm:py-16">
+    <!-- Decorative glow -->
+    <div class="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-32 -right-16 h-80 w-80 rounded-full bg-indigo-400/30 blur-3xl"></div>
 
-    <!-- Main Search Bar -->
-    <form asp-controller="Items" asp-action="Browse" method="get" class="search-bar-main mx-auto" style="max-width:640px;">
-        <input type="text" class="search-input" name="q" placeholder="@Localizer["Home_SearchPlaceholder"]" value="">
-        <select name="type" style="min-width:130px;border-left:1px solid var(--border);">
-            <option value="">@Localizer["Home_AllTypes"]</option>
-            <option value="Auction">@Localizer["Home_Auctions"]</option>
-            <option value="FixedPrice">@Localizer["Home_FixedPrice"]</option>
-        </select>
-        <button type="submit" class="search-btn">
-            <span class="icon icon-md"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-            @Localizer["Home_Search"]
-        </button>
-    </form>
-</div>
+    <div class="relative">
+        <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">@Localizer["Home_HeroTitle"]</h1>
+        <p class="mx-auto mt-3 max-w-xl text-indigo-100">@Localizer["Home_HeroSubtitle"]</p>
+
+        <!-- Main Search Bar -->
+        <form asp-controller="Items" asp-action="Browse" method="get" class="mx-auto mt-7 flex max-w-2xl overflow-hidden rounded-xl bg-white shadow-lg">
+            <input type="text" name="q" placeholder="@Localizer["Home_SearchPlaceholder"]" value=""
+                   class="w-full border-0 px-4 py-3.5 text-gray-900 outline-none placeholder:text-gray-400">
+            <select name="type" class="hidden border-l border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none sm:block">
+                <option value="">@Localizer["Home_AllTypes"]</option>
+                <option value="Auction">@Localizer["Home_Auctions"]</option>
+                <option value="FixedPrice">@Localizer["Home_FixedPrice"]</option>
+            </select>
+            <button type="submit" class="flex shrink-0 items-center gap-2 bg-amber-400 px-5 font-bold text-gray-900 transition hover:bg-amber-300">
+                <span class="icon icon-md"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <span class="hidden sm:inline">@Localizer["Home_Search"]</span>
+            </button>
+        </form>
+    </div>
+</section>
 
 <!-- Category Pills -->
-<div class="category-pills mb-4 fade-in-up" style="animation-delay:0.05s;">
+<div class="fade-in-up mb-8 flex flex-wrap justify-center gap-2" style="animation-delay:0.05s;">
     <a asp-controller="Items" asp-action="Browse" class="category-pill active">@Localizer["Home_All"]</a>
     <a asp-controller="Items" asp-action="Browse" asp-route-type="Auction" class="category-pill">@Localizer["Home_Auctions"]</a>
     <a asp-controller="Items" asp-action="Browse" asp-route-type="FixedPrice" class="category-pill">@Localizer["Home_FixedPrice"]</a>
@@ -34,75 +41,73 @@
 </div>
 
 <!-- Latest Listings -->
-<div class="mb-5 fade-in-up" style="animation-delay:0.1s;">
+<section class="fade-in-up mb-10" style="animation-delay:0.1s;">
     <div class="page-heading">
-        @Localizer["Home_LatestListings"]
-        <a asp-controller="Items" asp-action="Browse" class="btn btn-sm btn-outline-primary">@Localizer["Home_ViewAll"] <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></a>
+        <span>@Localizer["Home_LatestListings"]</span>
+        <a asp-controller="Items" asp-action="Browse" class="btn btn-ghost btn-sm font-semibold text-indigo-600">@Localizer["Home_ViewAll"] <span class="icon icon-sm"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></a>
     </div>
     @{ var items = ViewBag.LatestItems as System.Collections.Generic.IEnumerable<BidByBits.Data.Models.Dtos.ItemSummaryDto>; }
     @if (items != null && items.Any())
     {
-        <div class="row g-3">
+        <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
             @foreach (var item in items)
             {
-                <div class="col-xl-3 col-lg-4 col-md-6">
-                    <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="item-card text-decoration-none">
-                        <div class="item-img-wrapper">
-                            @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
+                <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="item-card">
+                    <div class="item-img-wrapper">
+                        @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
+                        {
+                            <img src="@item.PrimaryImageUrl" alt="@item.Title" loading="lazy">
+                        }
+                        else
+                        {
+                            <div class="item-img-placeholder">
+                                <span class="icon icon-xl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                            </div>
+                        }
+                        <span class="item-badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "badge-auction" : "badge-fixed")">
+                            @(item.Type == BidByBits.Data.Models.ItemType.Auction ? Localizer["Home_AuctionBadge"].Value : Localizer["Home_FixedBadge"].Value)
+                        </span>
+                    </div>
+                    <div class="item-body">
+                        <div class="item-title">@item.Title</div>
+                        <div class="item-meta">@(item.CategoryName ?? Localizer["Home_Uncategorized"].Value) · @Localizer[EnumResourceKeys.Condition(item.Condition)]</div>
+                        <div class="item-price">лв @item.StartPrice.ToString("F2")</div>
+                        @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.BidCount > 0)
+                        {
+                            <div class="item-stats">
+                                <span class="inline-flex items-center gap-1">
+                                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                                    @item.BidCount @(item.BidCount != 1 ? Localizer["Home_Bids"].Value : Localizer["Home_Bid"].Value)
+                                </span>
+                            </div>
+                        }
+                        @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.AuctionEnd.HasValue)
+                        {
+                            var timeLeft = item.AuctionEnd.Value - DateTime.UtcNow;
+                            if (timeLeft.TotalSeconds > 0)
                             {
-                                <img src="@item.PrimaryImageUrl" alt="@item.Title" loading="lazy">
-                            }
-                            else
-                            {
-                                <div class="item-img-placeholder">
-                                    <span class="icon icon-xl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                                <div class="item-time-left" data-time-left-seconds="@((long)timeLeft.TotalSeconds)">
+                                    @if (timeLeft.TotalDays >= 1)
+                                    {
+                                        @( $"{timeLeft.Days}{Localizer["Home_DaysSuffix"].Value} {timeLeft.Hours}{Localizer["Home_HoursSuffix"].Value} {Localizer["Home_Left"].Value}" )
+                                    }
+                                    else if (timeLeft.TotalHours > 1)
+                                    {
+                                        @( $"{timeLeft.Hours}{Localizer["Home_HoursSuffix"].Value} {timeLeft.Minutes}{Localizer["Home_MinutesSuffix"].Value} {Localizer["Home_Left"].Value}" )
+                                    }
+                                    else if (timeLeft.TotalMinutes > 1)
+                                    {
+                                        @( $"{timeLeft.Minutes}{Localizer["Home_MinutesSuffix"].Value} {Localizer["Home_Left"].Value}" )
+                                    }
+                                    else
+                                    {
+                                        <span class="pulse">@($"{timeLeft.Seconds}{Localizer["Home_SecondsSuffix"].Value} {Localizer["Home_Left"].Value}")</span>
+                                    }
                                 </div>
                             }
-                            <span class="item-badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "badge-auction" : "badge-fixed")">
-                                @(item.Type == BidByBits.Data.Models.ItemType.Auction ? Localizer["Home_AuctionBadge"].Value : Localizer["Home_FixedBadge"].Value)
-                            </span>
-                        </div>
-                        <div class="item-body">
-                            <div class="item-title">@item.Title</div>
-                            <div class="item-meta">@(item.CategoryName ?? Localizer["Home_Uncategorized"].Value) · @Localizer[EnumResourceKeys.Condition(item.Condition)]</div>
-                            <div class="item-price">лв @item.StartPrice.ToString("F2")</div>
-                            @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.BidCount > 0)
-                            {
-                                <div class="item-stats">
-                                    <span class="stat">
-                                        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-                                        @item.BidCount @(item.BidCount != 1 ? Localizer["Home_Bids"].Value : Localizer["Home_Bid"].Value)
-                                    </span>
-                                </div>
-                            }
-                            @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.AuctionEnd.HasValue)
-                            {
-                                var timeLeft = item.AuctionEnd.Value - DateTime.UtcNow;
-                                if (timeLeft.TotalSeconds > 0)
-                                {
-                                    <div class="item-time-left" data-time-left-seconds="@((long)timeLeft.TotalSeconds)">
-                                        @if (timeLeft.TotalDays >= 1)
-                                        {
-                                            @( $"{timeLeft.Days}{Localizer["Home_DaysSuffix"].Value} {timeLeft.Hours}{Localizer["Home_HoursSuffix"].Value} {Localizer["Home_Left"].Value}" )
-                                        }
-                                        else if (timeLeft.TotalHours > 1)
-                                        {
-                                            @( $"{timeLeft.Hours}{Localizer["Home_HoursSuffix"].Value} {timeLeft.Minutes}{Localizer["Home_MinutesSuffix"].Value} {Localizer["Home_Left"].Value}" )
-                                        }
-                                        else if (timeLeft.TotalMinutes > 1)
-                                        {
-                                            @( $"{timeLeft.Minutes}{Localizer["Home_MinutesSuffix"].Value} {Localizer["Home_Left"].Value}" )
-                                        }
-                                        else
-                                        {
-                                            <span class="pulse">@($"{timeLeft.Seconds}{Localizer["Home_SecondsSuffix"].Value} {Localizer["Home_Left"].Value}")</span>
-                                        }
-                                    </div>
-                                }
-                            }
-                        </div>
-                    </a>
-                </div>
+                        }
+                    </div>
+                </a>
             }
         </div>
     }
@@ -112,37 +117,31 @@
             <div class="empty-state-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
             </div>
-            <h3>@Localizer["Home_NoItemsYet"]</h3>
-            <p class="text-muted mb-3">@Localizer["Home_BeFirst"]</p>
-            <a asp-controller="Auth" asp-action="Register" class="btn btn-accent">@Localizer["Home_StartSelling"]</a>
+            <h3 class="mb-1 text-lg font-bold text-gray-900">@Localizer["Home_NoItemsYet"]</h3>
+            <p class="mb-4 text-sm text-gray-500">@Localizer["Home_BeFirst"]</p>
+            <a asp-controller="Auth" asp-action="Register" class="btn btn-warning font-bold">@Localizer["Home_StartSelling"]</a>
         </div>
     }
-</div>
+</section>
 
 <!-- How It Works -->
-<div class="how-it-works mb-5 fade-in-up" style="animation-delay:0.15s;">
-    <h2 class="text-center mb-4" style="font-size:1.35rem;font-weight:800;">@Localizer["Home_HowItWorks"]</h2>
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="step-card">
-                <div class="step-icon">1</div>
-                <h5 class="fs-6 fw-bold mb-2">@Localizer["Home_BrowseDiscover"]</h5>
-                <p class="text-muted small mb-0">@Localizer["Home_BrowseDiscoverDesc"]</p>
-            </div>
+<section class="fade-in-up mb-6" style="animation-delay:0.15s;">
+    <h2 class="mb-6 text-center text-2xl font-bold tracking-tight text-gray-900">@Localizer["Home_HowItWorks"]</h2>
+    <div class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-xl bg-white p-6 text-center ring-1 ring-gray-200">
+            <div class="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-lg font-extrabold text-white">1</div>
+            <h3 class="mb-2 text-base font-bold text-gray-900">@Localizer["Home_BrowseDiscover"]</h3>
+            <p class="text-sm text-gray-500">@Localizer["Home_BrowseDiscoverDesc"]</p>
         </div>
-        <div class="col-md-4">
-            <div class="step-card">
-                <div class="step-icon">2</div>
-                <h5 class="fs-6 fw-bold mb-2">@Localizer["Home_BidOrBuy"]</h5>
-                <p class="text-muted small mb-0">@Localizer["Home_BidOrBuyDesc"]</p>
-            </div>
+        <div class="rounded-xl bg-white p-6 text-center ring-1 ring-gray-200">
+            <div class="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-lg font-extrabold text-white">2</div>
+            <h3 class="mb-2 text-base font-bold text-gray-900">@Localizer["Home_BidOrBuy"]</h3>
+            <p class="text-sm text-gray-500">@Localizer["Home_BidOrBuyDesc"]</p>
         </div>
-        <div class="col-md-4">
-            <div class="step-card">
-                <div class="step-icon">3</div>
-                <h5 class="fs-6 fw-bold mb-2">@Localizer["Home_SellYourItems"]</h5>
-                <p class="text-muted small mb-0">@Localizer["Home_SellYourItemsDesc"]</p>
-            </div>
+        <div class="rounded-xl bg-white p-6 text-center ring-1 ring-gray-200">
+            <div class="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-lg font-extrabold text-white">3</div>
+            <h3 class="mb-2 text-base font-bold text-gray-900">@Localizer["Home_SellYourItems"]</h3>
+            <p class="text-sm text-gray-500">@Localizer["Home_SellYourItemsDesc"]</p>
         </div>
     </div>
-</div>
+</section>

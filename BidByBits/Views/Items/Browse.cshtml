@@ -2,34 +2,40 @@
 @model IEnumerable<BidByBits.Data.Models.Dtos.ItemSummaryDto>
 @{
     ViewData["Title"] = Localizer["Browse_Title"];
+    var currentPage = (int)(ViewBag.Page ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 0);
+    var startPage = Math.Max(1, currentPage - 2);
+    var endPage = Math.Min(totalPages, currentPage + 2);
 }
 
 <div class="page-heading">
-    @Localizer["Browse_Heading"]
-    @if (Model.Any())
-    {
-        <span class="text-muted small fw-normal">@ViewBag.TotalCount @Localizer["Browse_Results"]</span>
-    }
+    <span>
+        @Localizer["Browse_Heading"]
+        @if (Model.Any())
+        {
+            <span class="ml-2 text-sm font-normal text-gray-500">@ViewBag.TotalCount @Localizer["Browse_Results"]</span>
+        }
+    </span>
 </div>
 
-<div class="row g-4">
+<div class="grid gap-6 lg:grid-cols-4">
     <!-- Sidebar Filters -->
-    <div class="col-lg-3 col-xl-2">
-        <div class="filter-sidebar">
-            <h5>
-                <span class="icon icon-md"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></span> @Localizer["Browse_Filters"]
-            </h5>
+    <aside class="lg:col-span-1">
+        <div class="filter-sidebar lg:sticky lg:top-20">
+            <h2 class="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-gray-900">
+                <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></span> @Localizer["Browse_Filters"]
+            </h2>
             <form asp-controller="Items" asp-action="Browse" method="get">
                 <!-- Search -->
                 <div class="filter-group">
-                    <label>@Localizer["Browse_Search"]</label>
-                    <input type="text" class="form-control form-control-sm" name="q" value="@(ViewBag.SearchQuery as string)" placeholder="@Localizer["Browse_Keywords"]">
+                    <label class="filter-label">@Localizer["Browse_Search"]</label>
+                    <input type="text" class="input input-sm w-full" name="q" value="@(ViewBag.SearchQuery as string)" placeholder="@Localizer["Browse_Keywords"]">
                 </div>
 
                 <!-- Type -->
                 <div class="filter-group">
-                    <label>@Localizer["Browse_Type"]</label>
-                    <select class="form-select form-select-sm" name="type">
+                    <label class="filter-label">@Localizer["Browse_Type"]</label>
+                    <select class="select select-sm w-full" name="type">
                         <option value="">@Localizer["Browse_All"]</option>
                         <option value="Auction" selected="@(ViewBag.SelectedType?.ToString() == "Auction")">@Localizer["Browse_Auction"]</option>
                         <option value="FixedPrice" selected="@(ViewBag.SelectedType?.ToString() == "FixedPrice")">@Localizer["Browse_FixedPrice"]</option>
@@ -38,8 +44,8 @@
 
                 <!-- Condition — values must match ItemCondition { Other, New, Used, Refurbished } -->
                 <div class="filter-group">
-                    <label>@Localizer["Browse_Condition"]</label>
-                    <select class="form-select form-select-sm" name="condition">
+                    <label class="filter-label">@Localizer["Browse_Condition"]</label>
+                    <select class="select select-sm w-full" name="condition">
                         <option value="">@Localizer["Browse_Any"]</option>
                         <option value="New" selected="@(ViewBag.SelectedCondition?.ToString() == "New")">@Localizer["Create_ConditionNew"]</option>
                         <option value="Used" selected="@(ViewBag.SelectedCondition?.ToString() == "Used")">@Localizer["Create_ConditionUsed"]</option>
@@ -50,9 +56,9 @@
 
                 <!-- Category -->
                 <div class="filter-group">
-                    <label>@Localizer["Browse_Category"]</label>
+                    <label class="filter-label">@Localizer["Browse_Category"]</label>
                     @{ var cats = ViewBag.Categories as System.Collections.Generic.List<BidByBits.Data.Models.Dtos.CategoryFlatDto> ?? new(); }
-                    <select class="form-select form-select-sm" name="categoryId">
+                    <select class="select select-sm w-full" name="categoryId">
                         <option value="">@Localizer["Browse_AllCategories"]</option>
                         @foreach (var cat in cats)
                         {
@@ -64,25 +70,25 @@
 
                 <!-- Price Range -->
                 <div class="filter-group">
-                    <label>@Localizer["Browse_PriceRange"]</label>
-                    <div class="d-flex gap-2">
-                        <input type="number" class="form-control form-control-sm" name="minPrice" value="@(ViewBag.MinPrice as string)" placeholder="@Localizer["Browse_Min"]" step="0.01" min="0" style="min-width:0;">
-                        <input type="number" class="form-control form-control-sm" name="maxPrice" value="@(ViewBag.MaxPrice as string)" placeholder="@Localizer["Browse_Max"]" step="0.01" min="0" style="min-width:0;">
+                    <label class="filter-label">@Localizer["Browse_PriceRange"]</label>
+                    <div class="flex gap-2">
+                        <input type="number" class="input input-sm w-full min-w-0" name="minPrice" value="@(ViewBag.MinPrice as string)" placeholder="@Localizer["Browse_Min"]" step="0.01" min="0">
+                        <input type="number" class="input input-sm w-full min-w-0" name="maxPrice" value="@(ViewBag.MaxPrice as string)" placeholder="@Localizer["Browse_Max"]" step="0.01" min="0">
                     </div>
                 </div>
 
                 <!-- Best offer only -->
                 <div class="filter-group">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="bestOffer" value="true" id="bestOfferFilter" checked="@(ViewBag.BestOfferOnly == true)">
-                        <label class="form-check-label small" for="bestOfferFilter">@Localizer["Browse_BestOfferOnly"]</label>
-                    </div>
+                    <label class="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+                        <input type="checkbox" class="checkbox checkbox-primary checkbox-sm" name="bestOffer" value="true" id="bestOfferFilter" checked="@(ViewBag.BestOfferOnly == true)">
+                        @Localizer["Browse_BestOfferOnly"]
+                    </label>
                 </div>
 
                 <!-- Sort -->
                 <div class="filter-group">
-                    <label>@Localizer["Browse_SortBy"]</label>
-                    <select class="form-select form-select-sm" name="sortBy">
+                    <label class="filter-label">@Localizer["Browse_SortBy"]</label>
+                    <select class="select select-sm w-full" name="sortBy">
                         <option value="newest" selected="@(ViewBag.SortBy == "newest")">@Localizer["Browse_NewestFirst"]</option>
                         <option value="ending_soon" selected="@(ViewBag.SortBy == "ending_soon")">@Localizer["Browse_EndingSoon"]</option>
                         <option value="price_asc" selected="@(ViewBag.SortBy == "price_asc")">@Localizer["Browse_PriceLowHigh"]</option>
@@ -90,130 +96,119 @@
                     </select>
                 </div>
 
-                <button type="submit" class="btn btn-primary w-100 mb-2">@Localizer["Browse_ApplyFilters"]</button>
-                <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-secondary w-100 btn-sm">@Localizer["Browse_ClearAll"]</a>
+                <button type="submit" class="btn btn-primary mb-2 w-full font-bold">@Localizer["Browse_ApplyFilters"]</button>
+                <a asp-controller="Items" asp-action="Browse" class="btn btn-ghost btn-sm w-full text-gray-500">@Localizer["Browse_ClearAll"]</a>
             </form>
         </div>
-    </div>
+    </aside>
 
     <!-- Results Grid -->
-    <div class="col-lg-9 col-xl-10">
+    <div class="lg:col-span-3">
         @if (Model.Any())
         {
-            <div class="row g-3">
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
                 @foreach (var item in Model)
                 {
                     var isEndingSoon = item.Type == BidByBits.Data.Models.ItemType.Auction && item.AuctionEnd.HasValue && (item.AuctionEnd.Value - DateTime.UtcNow).TotalSeconds < 3600;
-        <div class="col-xl-3 col-lg-4 col-md-6">
-                        <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="item-card @(isEndingSoon ? "ending-soon" : "") text-decoration-none">
-                            <div class="item-img-wrapper">
-                                @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
+                    <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id" class="item-card @(isEndingSoon ? "ending-soon" : "")">
+                        <div class="item-img-wrapper">
+                            @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
+                            {
+                                <img src="@item.PrimaryImageUrl" alt="@item.Title" loading="lazy">
+                            }
+                            else
+                            {
+                                <div class="item-img-placeholder">
+                                    <span class="icon icon-xl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+                                </div>
+                            }
+                            <span class="item-badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "badge-auction" : "badge-fixed")">
+                                @(item.Type == BidByBits.Data.Models.ItemType.Auction ? Localizer["Browse_Auction"] : Localizer["Browse_Fixed"])
+                            </span>
+                        </div>
+                        <div class="item-body">
+                            <div class="item-title">@item.Title</div>
+                            <div class="item-meta">@(item.CategoryName ?? Localizer["Browse_Uncategorized"].Value)</div>
+                            <div class="item-price">лв @item.StartPrice.ToString("F2")</div>
+                            @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.BidCount > 0)
+                            {
+                                <div class="item-stats">
+                                    <span class="inline-flex items-center gap-1">
+                                        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                                        @item.BidCount @(item.BidCount == 1 ? Localizer["Browse_Bid"] : Localizer["Browse_Bids"])
+                                    </span>
+                                </div>
+                            }
+                            @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.AuctionEnd.HasValue)
+                            {
+                                var timeLeft = item.AuctionEnd.Value - DateTime.UtcNow;
+                                if (timeLeft.TotalSeconds > 0)
                                 {
-                                    <img src="@item.PrimaryImageUrl" alt="@item.Title" loading="lazy">
+                                    <div class="item-time-left" data-time-left-seconds="@((long)timeLeft.TotalSeconds)">
+                                        @if (timeLeft.TotalDays >= 1)
+                                        {
+                                            @( Localizer["Browse_TimeLeftDays", timeLeft.Days, timeLeft.Hours] )
+                                        }
+                                        else if (timeLeft.TotalHours > 1)
+                                        {
+                                            @( Localizer["Browse_TimeLeftHours", timeLeft.Hours, timeLeft.Minutes] )
+                                        }
+                                        else if (timeLeft.TotalMinutes > 1)
+                                        {
+                                            @( Localizer["Browse_TimeLeftMinutes", timeLeft.Minutes] )
+                                        }
+                                        else
+                                        {
+                                            <span class="pulse">@Localizer["Browse_TimeLeftSeconds", timeLeft.Seconds]</span>
+                                        }
+                                    </div>
                                 }
                                 else
                                 {
-                                    <div class="item-img-placeholder">
-                                        <span class="icon icon-xl"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
-                                    </div>
+                                    <span class="status-pill status-cancelled mt-1 self-start">@Localizer["Browse_Ended"]</span>
                                 }
-                                <span class="item-badge @(item.Type == BidByBits.Data.Models.ItemType.Auction ? "badge-auction" : "badge-fixed")">
-                                    @(item.Type == BidByBits.Data.Models.ItemType.Auction ? Localizer["Browse_Auction"] : Localizer["Browse_Fixed"])
-                                </span>
-                            </div>
-                            <div class="item-body">
-                                <div class="item-title">@item.Title</div>
-                                <div class="item-meta">@(item.CategoryName ?? Localizer["Browse_Uncategorized"].Value)</div>
-                                <div class="item-price">лв @item.StartPrice.ToString("F2")</div>
-                                @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.BidCount > 0)
-                                {
-                                    <div class="item-stats">
-                                        <span class="stat">
-                                            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-                                            @item.BidCount @(item.BidCount == 1 ? Localizer["Browse_Bid"] : Localizer["Browse_Bids"])
-                                        </span>
-                                    </div>
-                                }
-                                @if (item.Type == BidByBits.Data.Models.ItemType.Auction && item.AuctionEnd.HasValue)
-                                {
-                                    var timeLeft = item.AuctionEnd.Value - DateTime.UtcNow;
-                                    if (timeLeft.TotalSeconds > 0)
-                                    {
-                                        <div class="item-time-left" data-time-left-seconds="@((long)timeLeft.TotalSeconds)">
-                                            @if (timeLeft.TotalDays >= 1)
-                                            {
-                                                @( Localizer["Browse_TimeLeftDays", timeLeft.Days, timeLeft.Hours] )
-                                            }
-                                            else if (timeLeft.TotalHours > 1)
-                                            {
-                                                @( Localizer["Browse_TimeLeftHours", timeLeft.Hours, timeLeft.Minutes] )
-                                            }
-                                            else if (timeLeft.TotalMinutes > 1)
-                                            {
-                                                @( Localizer["Browse_TimeLeftMinutes", timeLeft.Minutes] )
-                                            }
-                                            else
-                                            {
-                                                <span class="pulse">@Localizer["Browse_TimeLeftSeconds", timeLeft.Seconds]</span>
-                                            }
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary mt-1">@Localizer["Browse_Ended"]</span>
-                                    }
-                                }
-                            </div>
-                        </a>
-                    </div>
+                            }
+                        </div>
+                    </a>
                 }
             </div>
 
             <!-- Pagination -->
-            var currentPage = (int)(ViewBag.Page ?? 1);
-            var totalPages = (int)(ViewBag.TotalPages ?? 0);
             @if (totalPages > 1)
             {
-                <nav aria-label="@Localizer["Browse_PageNav"]" class="mt-4 d-flex justify-content-center">
-                    <ul class="pagination mb-0">
+                <nav aria-label="@Localizer["Browse_PageNav"]" class="mt-6 flex justify-center">
+                    <div class="join">
                         @if (currentPage > 1)
                         {
-                            <li class="page-item">
-                                <a class="page-link" asp-controller="Items" asp-action="Browse" asp-route-page="@(currentPage - 1)" asp-route-sortBy="@ViewBag.SortBy" asp-route-q="@ViewBag.SearchQuery" asp-route-type="@ViewBag.SelectedType" asp-route-condition="@ViewBag.SelectedCondition" asp-route-categoryId="@ViewBag.SelectedCategory" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-bestOffer="@ViewBag.BestOfferOnly">
-                                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> @Localizer["Browse_Prev"]
-                                </a>
-                            </li>
+                            <a class="join-item btn btn-sm gap-1" asp-controller="Items" asp-action="Browse" asp-route-page="@(currentPage - 1)" asp-route-sortBy="@ViewBag.SortBy" asp-route-q="@ViewBag.SearchQuery" asp-route-type="@ViewBag.SelectedType" asp-route-condition="@ViewBag.SelectedCondition" asp-route-categoryId="@ViewBag.SelectedCategory" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-bestOffer="@ViewBag.BestOfferOnly">
+                                <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> @Localizer["Browse_Prev"]
+                            </a>
                         }
                         else
                         {
-                            <li class="page-item disabled"><span class="page-link">
+                            <span class="join-item btn btn-sm btn-disabled gap-1">
                                 <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> @Localizer["Browse_Prev"]
-                            </span></li>
+                            </span>
                         }
 
-                        @{ var startPage = Math.Max(1, currentPage - 2); var endPage = Math.Min(totalPages, currentPage + 2); }
                         @for (var p = startPage; p <= endPage; p++)
                         {
-                            <li class="page-item @(p == currentPage ? "active" : "")">
-                                <a class="page-link" asp-controller="Items" asp-action="Browse" asp-route-page="@p" asp-route-sortBy="@ViewBag.SortBy" asp-route-q="@ViewBag.SearchQuery" asp-route-type="@ViewBag.SelectedType" asp-route-condition="@ViewBag.SelectedCondition" asp-route-categoryId="@ViewBag.SelectedCategory" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-bestOffer="@ViewBag.BestOfferOnly">@p</a>
-                            </li>
+                            <a class="join-item btn btn-sm @(p == currentPage ? "btn-active" : "")" asp-controller="Items" asp-action="Browse" asp-route-page="@p" asp-route-sortBy="@ViewBag.SortBy" asp-route-q="@ViewBag.SearchQuery" asp-route-type="@ViewBag.SelectedType" asp-route-condition="@ViewBag.SelectedCondition" asp-route-categoryId="@ViewBag.SelectedCategory" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-bestOffer="@ViewBag.BestOfferOnly">@p</a>
                         }
 
                         @if (currentPage < totalPages)
                         {
-                            <li class="page-item">
-                                <a class="page-link" asp-controller="Items" asp-action="Browse" asp-route-page="@(currentPage + 1)" asp-route-sortBy="@ViewBag.SortBy" asp-route-q="@ViewBag.SearchQuery" asp-route-type="@ViewBag.SelectedType" asp-route-condition="@ViewBag.SelectedCondition" asp-route-categoryId="@ViewBag.SelectedCategory" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-bestOffer="@ViewBag.BestOfferOnly">
-                                    @Localizer["Browse_Next"] <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
-                                </a>
-                            </li>
+                            <a class="join-item btn btn-sm gap-1" asp-controller="Items" asp-action="Browse" asp-route-page="@(currentPage + 1)" asp-route-sortBy="@ViewBag.SortBy" asp-route-q="@ViewBag.SearchQuery" asp-route-type="@ViewBag.SelectedType" asp-route-condition="@ViewBag.SelectedCondition" asp-route-categoryId="@ViewBag.SelectedCategory" asp-route-minPrice="@ViewBag.MinPrice" asp-route-maxPrice="@ViewBag.MaxPrice" asp-route-bestOffer="@ViewBag.BestOfferOnly">
+                                @Localizer["Browse_Next"] <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+                            </a>
                         }
                         else
                         {
-                            <li class="page-item disabled"><span class="page-link">
+                            <span class="join-item btn btn-sm btn-disabled gap-1">
                                 @Localizer["Browse_Next"] <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
-                            </span></li>
+                            </span>
                         }
-                    </ul>
+                    </div>
                 </nav>
             }
         }
@@ -223,9 +218,9 @@
                 <div class="empty-state-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 </div>
-                <h3>@Localizer["Browse_NoItemsFound"]</h3>
-                <p class="text-muted mb-3">@Localizer["Browse_AdjustFilters"]</p>
-                <a asp-controller="Items" asp-action="Browse" class="btn btn-primary">@Localizer["Browse_ClearFilters"]</a>
+                <h3 class="mb-1 text-lg font-bold text-gray-900">@Localizer["Browse_NoItemsFound"]</h3>
+                <p class="mb-4 text-sm text-gray-500">@Localizer["Browse_AdjustFilters"]</p>
+                <a asp-controller="Items" asp-action="Browse" class="btn btn-primary font-bold">@Localizer["Browse_ClearFilters"]</a>
             </div>
         }
     </div>

@@ -4,68 +4,61 @@
     ViewData["Title"] = Localizer["Register_Title"];
 }
 
-<div class="auth-page-bg">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-5">
-                <div class="card auth-card">
-                    <div class="auth-header">
-                        <h2>@Localizer["Register_Join"]</h2>
-                        <p>@Localizer["Register_Subtitle"]</p>
-                    </div>
-                    <div class="card-body p-4">
-                        @if (TempData["Error"] != null)
-                        {
-                            <div class="alert alert-danger py-2 px-3 mb-3">@TempData["Error"]</div>
-                        }
+<div class="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center py-6">
+    <div class="rounded-2xl bg-white p-8 shadow-sm ring-1 ring-gray-200">
+        <div class="mb-6 text-center">
+            <h1 class="text-2xl font-bold tracking-tight text-gray-900">@Localizer["Register_Join"]</h1>
+            <p class="mt-1 text-sm text-gray-500">@Localizer["Register_Subtitle"]</p>
+        </div>
 
-                        <form asp-action="Register" method="post">
-                            @Html.AntiForgeryToken()
-                            @if (!ViewData.ModelState.IsValid)
-                        {
-                            <div asp-validation-summary="All" class="alert alert-danger py-2 px-3 mb-3"></div>
-                        }
-                            <div class="mb-3">
-                                <label class="form-label">@Localizer["Register_IWantTo"]</label>
-                                <div class="d-flex gap-2">
-                                    <label class="role-card" for="roleBuyer">
-                                        <input class="form-check-input" type="radio" name="Role" id="roleBuyer" value="Buyer" checked />
-                                        <span>@Localizer["Register_BuyItems"]</span>
-                                    </label>
-                                    <label class="role-card" for="roleSeller">
-                                        <input class="form-check-input" type="radio" name="Role" id="roleSeller" value="Seller" />
-                                        <span>@Localizer["Register_SellItems"]</span>
-                                    </label>
-                                </div>
-                            </div>
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-error mb-4 py-2 text-sm">@TempData["Error"]</div>
+        }
 
-                            <div class="mb-3">
-                                <label for="DisplayName" class="form-label">@Localizer["Register_DisplayName"]</label>
-                                <input type="text" class="form-control form-control-lg" id="DisplayName" name="DisplayName" asp-for="DisplayName" maxlength="50" placeholder="@Localizer["Register_DisplayNamePlaceholder"]" required />
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="Email" class="form-label">@Localizer["Register_Email"]</label>
-                                <input type="email" class="form-control form-control-lg" id="Email" name="Email" asp-for="Email" placeholder="you@example.com" required />
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="Password" class="form-label">@Localizer["Register_Password"]</label>
-                                <input type="password" class="form-control form-control-lg" id="Password" name="Password" asp-for="Password" placeholder="@Localizer["Register_MinCharsPlaceholder"]" required />
-                                <small class="text-muted">@Localizer["Register_AtLeast8"]</small>
-                            </div>
-
-                            <button type="submit" class="btn btn-accent w-100 btn-lg fw-bold">@Localizer["Register_CreateAccount"]</button>
-                        </form>
-
-                        <hr class="my-4" />
-
-                        <div class="text-center">
-                            <p class="text-muted small mb-0">@Localizer["Register_HaveAccount"] <a asp-action="Login" class="fw-semibold">@Localizer["Register_LogIn"]</a></p>
-                        </div>
-                    </div>
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div asp-validation-summary="All" class="alert alert-error mb-4 py-2 text-sm"></div>
+            }
+            <div class="mb-4">
+                <span class="filter-label">@Localizer["Register_IWantTo"]</span>
+                <div class="flex gap-2">
+                    <label class="role-card" for="roleBuyer">
+                        <input class="sr-only" type="radio" name="Role" id="roleBuyer" value="Buyer" checked />
+                        <span>@Localizer["Register_BuyItems"]</span>
+                    </label>
+                    <label class="role-card" for="roleSeller">
+                        <input class="sr-only" type="radio" name="Role" id="roleSeller" value="Seller" />
+                        <span>@Localizer["Register_SellItems"]</span>
+                    </label>
                 </div>
             </div>
+
+            <div class="mb-4">
+                <label for="DisplayName" class="filter-label">@Localizer["Register_DisplayName"]</label>
+                <input type="text" class="input input-lg w-full" id="DisplayName" name="DisplayName" asp-for="DisplayName" maxlength="50" placeholder="@Localizer["Register_DisplayNamePlaceholder"]" required />
+            </div>
+
+            <div class="mb-4">
+                <label for="Email" class="filter-label">@Localizer["Register_Email"]</label>
+                <input type="email" class="input input-lg w-full" id="Email" name="Email" asp-for="Email" placeholder="you@example.com" required />
+            </div>
+
+            <div class="mb-5">
+                <label for="Password" class="filter-label">@Localizer["Register_Password"]</label>
+                <input type="password" class="input input-lg w-full" id="Password" name="Password" asp-for="Password" placeholder="@Localizer["Register_MinCharsPlaceholder"]" required />
+                <p class="mt-1 text-xs text-gray-500">@Localizer["Register_AtLeast8"]</p>
+            </div>
+
+            <button type="submit" class="btn btn-warning btn-lg w-full font-bold">@Localizer["Register_CreateAccount"]</button>
+        </form>
+
+        <div class="divider my-5"></div>
+
+        <div class="text-center">
+            <p class="text-sm text-gray-500">@Localizer["Register_HaveAccount"] <a asp-action="Login" class="font-semibold text-indigo-600 hover:underline">@Localizer["Register_LogIn"]</a></p>
         </div>
     </div>
 </div>

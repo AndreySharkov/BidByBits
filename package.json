@@ -1,0 +1,15 @@
+{
+  "name": "bidbybits-assets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tailwind CSS + daisyUI build pipeline for the BidByBits marketplace UI",
+  "scripts": {
+    "build": "tailwindcss -i ./BidByBits/wwwroot/css/app.input.css -o ./BidByBits/wwwroot/css/app.css",
+    "watch": "tailwindcss -i ./BidByBits/wwwroot/css/app.input.css -o ./BidByBits/wwwroot/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "daisyui": "^5.0.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
