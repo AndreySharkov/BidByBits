@@ -135,7 +135,7 @@
                             <select class="select w-full" id="shippingType" name="ShippingType">
                                 @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ShippingType>())
                                 {
-                                    <option value="@val" selected="@(Model?.ShippingType == val)">@val.ToString()</option>
+                                    <option value="@val" selected="@(Model?.ShippingType == val)">@Localizer[EnumResourceKeys.ShippingType(val)]</option>
                                 }
                             </select>
                         </div>
@@ -157,7 +157,7 @@
                             <select class="select w-full" id="returnPolicy" name="ReturnPolicy">
                                 @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ReturnPolicyType>())
                                 {
-                                    <option value="@val" selected="@(Model?.ReturnPolicy == val)">@val.ToString()</option>
+                                    <option value="@val" selected="@(Model?.ReturnPolicy == val)">@Localizer[EnumResourceKeys.ReturnPolicy(val)]</option>
                                 }
                             </select>
                         </div>
@@ -186,7 +186,7 @@
                     <select class="select w-full" id="shippingCostResponsible" name="ShippingCostResponsible">
                         @foreach (var val in Enum.GetValues<BidByBits.Data.Models.CostResponsible>())
                         {
-                            <option value="@val" selected="@(Model?.ShippingCostResponsible == val)">@val.ToString()</option>
+                            <option value="@val" selected="@(Model?.ShippingCostResponsible == val)">@Localizer[EnumResourceKeys.CostResponsible(val)]</option>
                         }
                     </select>
                 </div>

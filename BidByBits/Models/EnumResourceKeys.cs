@@ -1,6 +1,7 @@
 using BidByBits.Data.Models;
 using ShippingTypeEnum = BidByBits.Data.Models.ShippingType;
 using ItemStatusEnum = BidByBits.Data.Models.ItemStatus;
+using CostResponsibleEnum = BidByBits.Data.Models.CostResponsible;
 
 namespace BidByBits.Models;
 
@@ -25,6 +26,22 @@ public static class EnumResourceKeys
         ShippingTypeEnum.Calculated => "Create_ShippingCalculated",
         ShippingTypeEnum.Pickup => "Create_ShippingSelfPickup",
         _ => "Create_ShippingFree",
+    };
+
+    public static string ReturnPolicy(ReturnPolicyType returnPolicy) => returnPolicy switch
+    {
+        ReturnPolicyType.NoReturns => "Create_ReturnNoReturns",
+        ReturnPolicyType.MoneyBack => "Create_ReturnMoneyBack",
+        ReturnPolicyType.Replacement => "Create_ReturnReplacement",
+        ReturnPolicyType.SellerDiscretion => "Create_ReturnSellerDiscretion",
+        _ => "Create_ReturnNoReturns",
+    };
+
+    public static string CostResponsible(CostResponsible costResponsible) => costResponsible switch
+    {
+        CostResponsibleEnum.Buyer => "Create_BuyerPays",
+        CostResponsibleEnum.Seller => "Create_SellerPays",
+        _ => "Create_BuyerPays",
     };
 
     public static string ItemStatus(ItemStatus status) => status switch

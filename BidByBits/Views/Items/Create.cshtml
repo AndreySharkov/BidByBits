@@ -41,7 +41,7 @@
                             {
                                 foreach (var cat in (List<BidByBits.Data.Models.Dtos.CategoryFlatDto>)ViewBag.Categories)
                                 {
-                                    <option value="@cat.Id" label="@cat.Name"></option>
+                                    <option value="@cat.Name" data-id="@cat.Id"></option>
                                 }
                             }
                         </datalist>
@@ -124,7 +124,7 @@
                     <!-- Best Offer -->
                     <div class="mb-4">
                         <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-700">
-                            <input type="checkbox" class="toggle toggle-primary toggle-sm" id="BestOfferEnabled" name="BestOfferEnabled">
+                            <input type="checkbox" class="toggle toggle-primary toggle-sm" id="BestOfferEnabled" name="BestOfferEnabled" asp-for="BestOfferEnabled">
                             @Localizer["Create_AcceptBestOffer"]
                         </label>
                     </div>
@@ -132,7 +132,7 @@
                     <!-- Reserve Price (Auction Only) -->
                     <div class="hidden" id="reservePriceField">
                         <label for="ReservePrice" class="filter-label">@Localizer["Create_ReservePrice"]</label>
-                        <input type="number" step="0.01" min="0.01" class="input w-full" id="ReservePrice" name="ReservePrice" placeholder="0.00" />
+                        <input type="number" step="0.01" min="0.01" class="input w-full" id="ReservePrice" name="ReservePrice" asp-for="ReservePrice" placeholder="0.00" />
                         <p class="mt-1 text-xs text-gray-500">@Localizer["Create_ReservePriceHint"]</p>
                     </div>
                 </div>
@@ -160,7 +160,7 @@
                     <!-- Pickup Location -->
                     <div class="mb-4" id="pickupLocationField">
                         <label for="PickupLocation" class="filter-label">@Localizer["Create_PickupLocation"]</label>
-                        <input type="text" class="input w-full" id="PickupLocation" name="PickupLocation" placeholder="@Localizer["Create_PickupLocationPlaceholder"]" />
+                        <input type="text" class="input w-full" id="PickupLocation" name="PickupLocation" asp-for="PickupLocation" placeholder="@Localizer["Create_PickupLocationPlaceholder"]" />
                     </div>
 
                     <!-- Shipping Cost Responsible -->
@@ -181,7 +181,7 @@
                     <!-- Shipping Cost Amount -->
                     <div class="mb-4 hidden" id="shippingCostAmountField">
                         <label for="ShippingCost" class="filter-label">@Localizer["Create_ShippingCost"]</label>
-                        <input type="number" step="0.01" min="0" class="input w-full" id="ShippingCost" name="ShippingCost" placeholder="0.00" />
+                        <input type="number" step="0.01" min="0" class="input w-full" id="ShippingCost" name="ShippingCost" asp-for="ShippingCost" placeholder="0.00" />
                     </div>
 
                     <!-- Free Shipping Toggle -->
@@ -206,7 +206,7 @@
                     <!-- Return Days -->
                     <div class="hidden" id="returnDaysField">
                         <label for="ReturnDays" class="filter-label">@Localizer["Create_ReturnPeriod"]</label>
-                        <input type="number" min="1" max="90" class="input w-full" id="ReturnDays" name="ReturnDays" value="30" />
+                        <input type="number" min="1" max="90" class="input w-full" id="ReturnDays" name="ReturnDays" asp-for="ReturnDays" value="30" />
                     </div>
                 </div>
             </div>
@@ -268,6 +268,19 @@
             document.getElementById('returnDaysField').classList.toggle('hidden', (policy === 0));
         }
 
+        // Keep the hidden CategoryId in sync with the category search box:
+        // picking a datalist entry fills the input with the option value
+        // (the category name); the option's data-id carries the real id.
+        function syncCategoryId() {
+            const search = document.getElementById('CategoryIdInput');
+            const hidden = document.getElementById('CategoryId');
+            if (!search || !hidden) return;
+            const text = search.value.trim().toLowerCase();
+            const match = Array.from(document.querySelectorAll('#categoryList option'))
+                .find(o => o.value.toLowerCase() === text);
+            hidden.value = match ? match.getAttribute('data-id') : '';
+        }
+
         function previewImages(event) {
             const previewArea = document.getElementById('imagePreviewArea');
             previewArea.innerHTML = '';
@@ -290,6 +303,12 @@
             togglePricingType();
             toggleShippingOptions();
             toggleReturnDays();
+
+            const catSearch = document.getElementById('CategoryIdInput');
+            if (catSearch) {
+                catSearch.addEventListener('input', syncCategoryId);
+                catSearch.addEventListener('change', syncCategoryId);
+            }
 
             // Drag & drop support for the photo upload zone
             const zone = document.getElementById('uploadZone');
