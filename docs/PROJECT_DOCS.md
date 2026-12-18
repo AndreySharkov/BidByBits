@@ -270,7 +270,7 @@ BidByBits/
 
 ### 5.8 Фронтенд реализация
 
-Всичките 22 изгледа са изградени върху Tailwind CSS v4 + daisyUI 5 (тема `bbb`): drawer навигация с потребителско меню, card мрежи с countdown и статус етикети, CSS-only модали за оферта/оценка, lightbox галерия, drag & drop качване на снимки, toast известия, responsive grid → stack поведение. Детайлите за дизайн системата и JS контраките са в §4.4 и в `docs/frontend-model-instructions.md`.
+Всичките 22 изгледа са изградени върху Tailwind CSS v4 + daisyUI 5 (тема `bbb`): drawer навигация с потребителско меню, card мрежи с countdown и статус етикети, CSS-only модали за оферта/оценка, lightbox галерия, drag & drop качване на снимки, toast известия, responsive grid → stack поведение. Детайлите за дизайн системата и JS контраките са описани в §4.4.
 
 ---
 
