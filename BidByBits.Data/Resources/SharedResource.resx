@@ -123,6 +123,9 @@
     <data name="Home_All" xml:space="preserve"><value>Всички</value></data>
     <data name="Home_New" xml:space="preserve"><value>Ново</value></data>
     <data name="Home_LatestListings" xml:space="preserve"><value>Последни обяви</value></data>
+    <data name="Home_ActiveAuctions" xml:space="preserve"><value>активни наддавания</value></data>
+    <data name="Home_LiveLot" xml:space="preserve"><value>Жив търг</value></data>
+    <data name="Home_BrowseCta" xml:space="preserve"><value>Разгледай обяви</value></data>
     <data name="Home_ViewAll" xml:space="preserve"><value>Виж всички</value></data>
     <data name="Home_AuctionBadge" xml:space="preserve"><value>Наддаване</value></data>
     <data name="Home_FixedBadge" xml:space="preserve"><value>Фиксирана</value></data>

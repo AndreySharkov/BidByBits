@@ -123,6 +123,9 @@
     <data name="Home_All" xml:space="preserve"><value>All</value></data>
     <data name="Home_New" xml:space="preserve"><value>New</value></data>
     <data name="Home_LatestListings" xml:space="preserve"><value>Latest Listings</value></data>
+    <data name="Home_ActiveAuctions" xml:space="preserve"><value>active auctions</value></data>
+    <data name="Home_LiveLot" xml:space="preserve"><value>Live lot</value></data>
+    <data name="Home_BrowseCta" xml:space="preserve"><value>Browse listings</value></data>
     <data name="Home_ViewAll" xml:space="preserve"><value>View All</value></data>
     <data name="Home_AuctionBadge" xml:space="preserve"><value>Auction</value></data>
     <data name="Home_FixedBadge" xml:space="preserve"><value>Fixed</value></data>
