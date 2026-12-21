@@ -3,34 +3,45 @@
     ViewData["Title"] = Localizer["Privacy_Title"];
 }
 
-<div class="mx-auto max-w-3xl">
-    <h1 class="mb-5 flex items-center gap-2 text-xl font-bold tracking-tight text-gray-900">
-        <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span> @Localizer["Privacy_Policy"]
+<div class="mx-auto max-w-3xl animate-rise">
+    <h1 class="mb-2 flex items-center gap-3 font-display text-3xl text-ink">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+            <bbb-icon name="shield-check" class="h-5 w-5" />
+        </span>
+        @Localizer["Privacy_Policy"]
     </h1>
+    <p class="mb-6 pl-14 text-xs text-faint">@Localizer["Privacy_LastUpdated"] @(DateTime.UtcNow.ToString("MMMM dd, yyyy"))</p>
 
-    <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
-        <p class="mb-5 text-sm text-gray-500">@Localizer["Privacy_LastUpdated"] @(DateTime.UtcNow.ToString("MMMM dd, yyyy"))</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Privacy_Section1"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Privacy_Section1Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Privacy_Section2"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Privacy_Section2Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Privacy_Section3"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Privacy_Section3Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Privacy_Section4"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Privacy_Section4Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Privacy_Section5"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Privacy_Section5Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Privacy_Section6"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Privacy_Section6Text"]</p>
+    <div class="overflow-hidden rounded-2xl border border-edge bg-surface shadow-card">
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Privacy_Section1"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Privacy_Section1Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Privacy_Section2"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Privacy_Section2Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Privacy_Section3"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Privacy_Section3Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Privacy_Section4"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Privacy_Section4Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Privacy_Section5"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Privacy_Section5Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Privacy_Section6"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Privacy_Section6Text"]</p>
+        </div>
     </div>
 
-    <a asp-controller="Home" asp-action="Index" class="btn btn-ghost mt-4 font-semibold text-gray-500">
-        <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> @Localizer["Privacy_BackToHome"]
-    </a>
+    <div class="mt-5">
+        <bbb-button variant="ghost" href="/">
+            <bbb-icon name="arrow-left" class="h-4 w-4" /> @Localizer["Privacy_BackToHome"]
+        </bbb-button>
+    </div>
 </div>

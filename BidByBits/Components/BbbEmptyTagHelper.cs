@@ -22,7 +22,9 @@ public class BbbEmptyTagHelper : TagHelper
         output.TagName = "div";
         output.Attributes.SetAttribute(
             "class",
-            "flex flex-col items-center justify-center rounded-xl border border-edge bg-surface px-6 py-16 text-center shadow-card");
+            string.Join(' ',
+                "flex flex-col items-center justify-center rounded-xl border border-edge bg-surface px-6 py-16 text-center shadow-card",
+                context.CallerClass()));
 
         var iconSvg = Icons.Get(Icon);
         var title = WebUtility.HtmlEncode(Title);

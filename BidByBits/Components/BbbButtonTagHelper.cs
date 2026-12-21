@@ -46,7 +46,8 @@ public class BbbButtonTagHelper : TagHelper
     {
         output.TagName = Href is null ? "button" : "a";
 
-        var classes = $"{BaseClasses} {VariantClasses(Variant)} {SizeClasses(Size)}";
+        var classes = string.Join(' ',
+            BaseClasses, VariantClasses(Variant), SizeClasses(Size), context.CallerClass());
         output.Attributes.SetAttribute("class", classes);
 
         if (Href is not null)

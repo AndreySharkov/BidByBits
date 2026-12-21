@@ -3,28 +3,38 @@
     ViewData["Title"] = Localizer["Help_PageTitle"];
 }
 
-<div class="mx-auto max-w-3xl">
-    <h1 class="mb-5 flex items-center gap-2 text-xl font-bold tracking-tight text-gray-900">
-        <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span> @Localizer["Help_Heading"]
+<div class="mx-auto max-w-3xl animate-rise">
+    <h1 class="mb-6 flex items-center gap-3 font-display text-3xl text-ink">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+            <bbb-icon name="info" class="h-5 w-5" />
+        </span>
+        @Localizer["Help_Heading"]
     </h1>
 
-    <div class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Help_S1"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Help_S1Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Help_S2"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Help_S2Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Help_S3"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Help_S3Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Help_S4"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Help_S4Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Help_S5"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Help_S5Text"]</p>
-
-        <h2 class="mb-2 mt-5 text-sm font-bold text-gray-900 first:mt-0">@Localizer["Help_S6"]</h2>
-        <p class="text-sm leading-relaxed text-gray-600">@Localizer["Help_S6Text"]</p>
+    <div class="overflow-hidden rounded-2xl border border-edge bg-surface shadow-card">
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Help_S1"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Help_S1Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Help_S2"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Help_S2Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Help_S3"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Help_S3Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Help_S4"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Help_S4Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Help_S5"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Help_S5Text"]</p>
+        </div>
+        <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
+            <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Help_S6"]</h2>
+            <p class="text-sm leading-relaxed text-muted">@Localizer["Help_S6Text"]</p>
+        </div>
     </div>
 </div>
