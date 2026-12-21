@@ -42,6 +42,18 @@
   <data name="Nav_Menu" xml:space="preserve">
     <value>Меню</value>
   </data>
+  <data name="Nav_Theme" xml:space="preserve">
+    <value>Смени светлата/тъмната тема</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Затвори</value>
+  </data>
+  <data name="Countdown_DaySuffix" xml:space="preserve">
+    <value>д</value>
+  </data>
+  <data name="Countdown_Ended" xml:space="preserve">
+    <value>Търгът приключи</value>
+  </data>
   <data name="Nav_Sell" xml:space="preserve">
     <value>Продай</value>
   </data>

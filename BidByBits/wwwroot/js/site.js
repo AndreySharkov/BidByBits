@@ -1,27 +1,23 @@
 ﻿// ===== TOAST NOTIFICATIONS =====
-// Markup uses daisyUI's toast + alert components (see wwwroot/css/app.input.css).
+// Markup uses the semantic design tokens (docs/DESIGN.md); the .removing exit
+// animation lives in app.input.css and is triggered by dismissToast below.
 function showToast(message, type = 'info', duration = 4000) {
   const container = document.getElementById('toast-container') || createToastContainer();
   const toast = document.createElement('div');
-  const alertClass = {
-    success: 'alert-success',
-    error: 'alert-error',
-    info: 'alert-info',
-    warning: 'alert-warning'
-  }[type] || 'alert-info';
-  toast.className = `alert ${alertClass} shadow-lg`;
-
-  const icons = {
-    success: '<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
-    error: '<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-    info: '<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
-    warning: '<svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+  const styles = {
+    success: { border: 'border-buy/40', icon: 'text-buy', glyph: '<polyline points="20 6 9 17 4 12"/>' },
+    error: { border: 'border-out/40', icon: 'text-out', glyph: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' },
+    info: { border: 'border-edge', icon: 'text-brand', glyph: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>' },
+    warning: { border: 'border-urgent/40', icon: 'text-urgent', glyph: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' }
   };
+  const s = styles[type] || styles.info;
+
+  toast.className = `flex items-start gap-3 rounded-xl border ${s.border} bg-surface px-4 py-3 shadow-lift animate-tick-in`;
 
   toast.innerHTML = `
-    ${icons[type] || icons.info}
-    <span class="flex-1 text-sm font-medium">${message}</span>
-    <button type="button" class="btn btn-ghost btn-sm btn-circle" onclick="dismissToast(this.parentElement)">&times;</button>
+    <svg class="h-5 w-5 shrink-0 ${s.icon}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.glyph}</svg>
+    <span class="flex-1 text-sm font-medium text-ink">${message}</span>
+    <button type="button" class="rounded p-1 text-muted transition-colors hover:text-ink" onclick="dismissToast(this.parentElement)" aria-label="&times;">&times;</button>
   `;
 
   container.appendChild(toast);

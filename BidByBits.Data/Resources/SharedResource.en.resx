@@ -42,6 +42,18 @@
   <data name="Nav_Menu" xml:space="preserve">
     <value>Menu</value>
   </data>
+  <data name="Nav_Theme" xml:space="preserve">
+    <value>Switch light/dark theme</value>
+  </data>
+  <data name="Common_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Countdown_DaySuffix" xml:space="preserve">
+    <value>d</value>
+  </data>
+  <data name="Countdown_Ended" xml:space="preserve">
+    <value>Auction ended</value>
+  </data>
   <data name="Nav_Sell" xml:space="preserve">
     <value>Sell</value>
   </data>

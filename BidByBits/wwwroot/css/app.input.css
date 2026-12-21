@@ -8,9 +8,136 @@
 
 @import "tailwindcss";
 
-/* Scan Razor views and vanilla JS for class names. */
+/* Scan Razor views, tag helpers and vanilla JS for class names. */
 @source "../../Views";
+@source "../../Components";
 @source "../js";
+
+/* ===== Design system (docs/DESIGN.md) =====
+   One identity, two themes. Semantic tokens flip via [data-theme="dark"];
+   views/helpers only ever use the semantic utilities (bg-canvas, text-ink,
+   border-edge, bg-brand, text-buy, …) — never raw hex. */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+    --color-canvas: var(--c-canvas);
+    --color-surface: var(--c-surface);
+    --color-surface2: var(--c-surface2);
+    --color-edge: var(--c-edge);
+    --color-ink: var(--c-ink);
+    --color-muted: var(--c-muted);
+    --color-faint: var(--c-faint);
+    --color-brand: var(--c-brand);
+    --color-brand-deep: var(--c-brand-deep);
+    --color-brand-soft: var(--c-brand-soft);
+    --color-brand-fill: var(--c-brand-fill);
+    --color-brand-fill-hover: var(--c-brand-fill-hover);
+    --color-on-brand: var(--c-on-brand);
+    --color-star: var(--c-star);
+    --color-buy: var(--c-buy);
+    --color-on-buy: var(--c-on-buy);
+    --color-urgent: var(--c-urgent);
+    --color-on-urgent: var(--c-on-urgent);
+    --color-out: var(--c-out);
+    --color-on-out: var(--c-on-out);
+    --color-win: var(--c-win);
+    --color-on-win: var(--c-on-win);
+    --shadow-card: var(--s-card);
+    --shadow-lift: var(--s-lift);
+}
+
+@theme {
+    /* Typography — DESIGN.md §2. All three carry Cyrillic subsets. */
+    --font-display: "Prata", "Playfair Display", Georgia, serif;
+    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Motion — DESIGN.md §5. */
+    --animate-rise: rise-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    --animate-pulse-dot: pulse-dot 1.6s ease-out infinite;
+    --animate-marquee: marquee-x 42s linear infinite;
+    --animate-tick-in: tick-in 0.4s ease-out both;
+}
+
+:root {
+    /* Light theme (default) — warm paper + editorial violet. */
+    --c-canvas: #f7f5f0;
+    --c-surface: #ffffff;
+    --c-surface2: #fafaf9;
+    --c-edge: #e7e2d8;
+    --c-ink: #1c1917;
+    --c-muted: #57534e;
+    --c-faint: #a8a29e;
+    --c-brand: #6d28d9;
+    --c-brand-deep: #4c1d95;
+    --c-brand-soft: #ede9fe;
+    --c-brand-fill: #6d28d9;
+    --c-brand-fill-hover: #4c1d95;
+    --c-on-brand: #ffffff;
+    --c-star: #d97706;
+    --c-buy: #15803d;
+    --c-on-buy: #ffffff;
+    --c-urgent: #b45309;
+    --c-on-urgent: #ffffff;
+    --c-out: #b91c1c;
+    --c-on-out: #ffffff;
+    --c-win: #15803d;
+    --c-on-win: #ffffff;
+    --s-card: 0 1px 2px rgb(28 25 23 / 0.05), 0 8px 24px -12px rgb(28 25 23 / 0.12);
+    --s-lift: 0 2px 4px rgb(28 25 23 / 0.06), 0 20px 40px -16px rgb(28 25 23 / 0.22);
+    color-scheme: light;
+}
+
+[data-theme="dark"] {
+    /* Dark theme — bidding terminal. Button fills use brand-deep so white
+       labels keep >= 4.5:1 (white on #8B5CF6 fails). */
+    --c-canvas: #020617;
+    --c-surface: #0b1120;
+    --c-surface2: #0e1223;
+    --c-edge: #1e293b;
+    --c-ink: #f1f5f9;
+    --c-muted: #94a3b8;
+    --c-faint: #64748b;
+    --c-brand: #8b5cf6;
+    --c-brand-deep: #6d28d9;
+    --c-brand-soft: rgb(139 92 246 / 0.16);
+    --c-brand-fill: #6d28d9;
+    --c-brand-fill-hover: #5b21b6;
+    --c-on-brand: #ffffff;
+    --c-star: #fbbf24;
+    --c-buy: #34d399;
+    --c-on-buy: #052e1b;
+    --c-urgent: #fbbf24;
+    --c-on-urgent: #451a03;
+    --c-out: #f87171;
+    --c-on-out: #450a0a;
+    --c-win: #34d399;
+    --c-on-win: #052e1b;
+    --s-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 40px -20px rgb(0 0 0 / 0.8);
+    --s-lift: 0 0 0 1px rgb(139 92 246 / 0.4), 0 20px 48px -20px rgb(109 40 217 / 0.35);
+    color-scheme: dark;
+}
+
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+    50% { box-shadow: 0 0 0 6px transparent; }
+}
+
+@keyframes marquee-x {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@keyframes tick-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+}
 
 /* Single custom theme; daisyUI's built-in palettes are disabled. */
 @plugin "daisyui" {
@@ -55,11 +182,22 @@
     --radius-btn: 0.5rem;
 }
 
-@theme {
-    --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-
 @layer components {
+
+    /* ===== <details> dropdowns: hide the default marker (chrome.js dismisses) ===== */
+    details[data-auto-close] > summary {
+        list-style: none;
+    }
+
+    details[data-auto-close] > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    /* ===== Theme toggle: sun in light, moon in dark (CSS-only swap) ===== */
+    [data-theme="dark"] .theme-sun,
+    [data-theme="light"] .theme-moon {
+        display: none;
+    }
 
     /* ===== Icon system (inline SVG primitives) ===== */
     .icon {
