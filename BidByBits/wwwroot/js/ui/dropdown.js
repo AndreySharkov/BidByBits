@@ -34,6 +34,9 @@
 
   function initSelect(wrap) {
     if (wrap.dataset.bbbSelectInit) return;
+    // Tree-select wrappers are enhanced by ui/tree-select.js instead — the
+    // flat listbox must not claim them.
+    if (wrap.hasAttribute('data-bbb-tree-select')) return;
     var select = wrap.querySelector('select');
     if (!select) return;
     wrap.dataset.bbbSelectInit = 'true';

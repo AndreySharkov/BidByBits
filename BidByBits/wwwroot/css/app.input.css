@@ -207,8 +207,50 @@
 
     .bbb-select-error { @apply mt-1.5 text-xs font-medium text-out; }
 
+    /* Tree-select: hierarchical popup for <bbb-select data-bbb-tree-select>
+       (js/ui/tree-select.js). Same width policy as the listbox menu — grows
+       with content, capped at 30rem / 90vw — but rows are treeitems with
+       expand/collapse carets and per-depth indentation. */
+    .bbb-tree-menu {
+        @apply absolute left-0 z-50 mt-1.5 max-h-72 w-max min-w-full max-w-[min(30rem,90vw)] overflow-y-auto rounded-lg border border-edge bg-surface p-1 shadow-lift;
+        transition: opacity 0.14s ease-out, transform 0.14s ease-out;
+    }
+
+    .bbb-tree-menu-up { @apply bottom-full top-auto mb-1.5 mt-0; }
+
+    @starting-style {
+        .bbb-tree-menu { opacity: 0; transform: translateY(-4px); }
+    }
+
+    .bbb-tree-row {
+        @apply flex cursor-pointer items-center gap-1.5 rounded-md py-2 pr-3 text-sm text-ink transition-colors;
+    }
+
+    .bbb-tree-row:hover,
+    .bbb-tree-row:focus-visible { @apply bg-brand-soft text-brand outline-none; }
+
+    .bbb-tree-row[aria-selected="true"] .bbb-tree-label { @apply font-semibold text-brand; }
+
+    .bbb-tree-caret {
+        @apply inline-flex h-4 w-4 shrink-0 items-center justify-center text-faint;
+    }
+
+    .bbb-tree-caret-icon {
+        @apply h-3.5 w-3.5;
+        transition: rotate 0.14s ease-out;
+    }
+
+    li[aria-expanded="true"] > .bbb-tree-row .bbb-tree-caret-icon { rotate: 90deg; }
+
+    .bbb-tree-caret-spacer { @apply inline-block h-4 w-4 shrink-0; }
+
+    .bbb-tree-children { @apply m-0 p-0; }
+    .bbb-tree-children[hidden] { display: none; }
+
+    .bbb-tree-label { @apply min-w-0 flex-1 whitespace-normal break-words; }
+
     @media (prefers-reduced-motion: reduce) {
-        .bbb-dropdown-menu, .bbb-listbox-menu { transition: none; }
+        .bbb-dropdown-menu, .bbb-listbox-menu, .bbb-tree-menu, .bbb-tree-caret-icon { transition: none; }
     }
 
     /* ===== Category marquee (home): one-tile-at-a-time auto-scroll =====

@@ -1,6 +1,7 @@
 @using BidByBits.Data.Resources
 @using System.Globalization
 @inject IHtmlLocalizer<SharedResource> Localizer
+@inject BidByBits.Services.Items.IItemService ItemService
 @{
     var currentCulture = CultureInfo.CurrentUICulture.Name;
     var returnUrl = ViewContext.HttpContext.Request.Path + ViewContext.HttpContext.Request.QueryString;
@@ -30,6 +31,15 @@
         currentCulture.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
             ? "bg-brand-fill px-2.5 py-1.5 text-xs font-bold text-on-brand"
             : "px-2.5 py-1.5 text-xs font-bold text-muted transition-colors hover:text-ink";
+
+    // Category options for the header/drawer search pickers. The home page
+    // suppresses those forms (it carries the hero search) and its controller
+    // already loaded the flat list into ViewBag — reuse it instead of
+    // querying twice.
+    var headerCategories = isHomePage
+        ? new List<BidByBits.Data.Models.Dtos.CategoryFlatDto>()
+        : ViewBag.CategoryOptions as List<BidByBits.Data.Models.Dtos.CategoryFlatDto>
+            ?? await ItemService.GetAllCategoriesFlatAsync();
 }
 <!DOCTYPE html>
 <html lang="@currentCulture" data-theme="@theme">
@@ -74,10 +84,24 @@
             @if (!isHomePage)
             {
                 <form asp-controller="Items" asp-action="Browse" method="get" role="search"
-                      class="relative ml-auto hidden w-full max-w-xs md:block">
-                    <bbb-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
-                    <input type="search" name="q" placeholder="@Localizer["Search_Placeholder"]" aria-label="@Localizer["Home_Search"]"
-                           class="w-full rounded-lg border border-edge bg-surface2 py-2 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30" />
+                      class="ml-auto hidden w-full max-w-xs items-center gap-2 md:flex xl:max-w-md">
+                    <div class="relative min-w-0 flex-1">
+                        <bbb-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+                        <input type="search" name="q" placeholder="@Localizer["Search_Placeholder"]" aria-label="@Localizer["Home_Search"]"
+                               class="w-full rounded-lg border border-edge bg-surface2 py-2 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30" />
+                    </div>
+                    @* Hierarchical category picker (tree-select.js) — appears at xl,
+                       where the header has room next to the keyword input. *@
+                    <bbb-select data-bbb-tree-select class="hidden w-40 shrink-0 xl:block">
+                        <select name="categoryId" aria-label="@Localizer["Browse_Category"].Value"
+                                class="w-full rounded-lg border border-edge bg-surface2 px-3 py-2 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/30">
+                            <option value="">@Localizer["Browse_AllCategories"]</option>
+                            @foreach (var cat in headerCategories)
+                            {
+                                <option value="@cat.Id" selected="@(ViewBag.SelectedCategory == cat.Id)">@cat.Path</option>
+                            }
+                        </select>
+                    </bbb-select>
                 </form>
             }
 
@@ -154,10 +178,23 @@
     <div id="mobile-menu" class="fixed inset-0 top-16 z-30 hidden overflow-y-auto bg-canvas p-4 peer-checked:block lg:hidden">
         @if (!isHomePage)
         {
-            <form asp-controller="Items" asp-action="Browse" method="get" role="search" class="relative mb-4">
-                <bbb-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
-                <input type="search" name="q" placeholder="@Localizer["Search_Placeholder"]" aria-label="@Localizer["Home_Search"]"
-                       class="w-full rounded-lg border border-edge bg-surface py-2.5 pl-9 pr-3 text-sm outline-none placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30" />
+            <form asp-controller="Items" asp-action="Browse" method="get" role="search" class="mb-4">
+                <div class="relative">
+                    <bbb-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+                    <input type="search" name="q" placeholder="@Localizer["Search_Placeholder"]" aria-label="@Localizer["Home_Search"]"
+                           class="w-full rounded-lg border border-edge bg-surface py-2.5 pl-9 pr-3 text-sm outline-none placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30" />
+                </div>
+                @* Hierarchical category picker (tree-select.js), full width. *@
+                <bbb-select data-bbb-tree-select class="mt-2">
+                    <select name="categoryId" aria-label="@Localizer["Browse_Category"].Value"
+                            class="w-full rounded-lg border border-edge bg-surface px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/30">
+                        <option value="">@Localizer["Browse_AllCategories"]</option>
+                        @foreach (var cat in headerCategories)
+                        {
+                            <option value="@cat.Id" selected="@(ViewBag.SelectedCategory == cat.Id)">@cat.Path</option>
+                        }
+                    </select>
+                </bbb-select>
             </form>
         }
 
@@ -261,6 +298,7 @@
     <script src="~/js/ui/chrome.js" asp-append-version="true"></script>
     <script src="~/js/ui/countdown.js" asp-append-version="true"></script>
     <script src="~/js/ui/dropdown.js" asp-append-version="true"></script>
+    <script src="~/js/ui/tree-select.js" asp-append-version="true"></script>
     @* Global antiforgery token for AJAX (fetch/XHR) requests *@
     @{
         var antiforgeryTokens = Antiforgery.GetAndStoreTokens(Context);

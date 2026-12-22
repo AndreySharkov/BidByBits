@@ -90,7 +90,7 @@
                 <div>
                     <label class="@label" for="filter-category">@Localizer["Browse_Category"]</label>
                     @{ var cats = ViewBag.Categories as System.Collections.Generic.List<BidByBits.Data.Models.Dtos.CategoryFlatDto> ?? new(); }
-                    <bbb-select>
+                    <bbb-select data-bbb-tree-select>
                         <select class="@field" id="filter-category" name="categoryId">
                             <option value="">@Localizer["Browse_AllCategories"]</option>
                             @foreach (var cat in cats)

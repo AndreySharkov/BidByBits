@@ -552,12 +552,15 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
     public async Task DropdownWidgets_Render_CustomWrappersAroundNativeControls()
     {
         // Browse page: the four filter selects keep their native <select>
-        // (the form-binding contract) inside the custom <bbb-select> widgets.
+        // (the form-binding contract) inside the custom <bbb-select> widgets,
+        // plus the header and drawer search bars each carry a category tree
+        // picker (data-bbb-tree-select) — 6 selects in total.
         var browse = await _client.GetAsync("/Items/Browse");
         browse.StatusCode.Should().Be(HttpStatusCode.OK);
         var html = await browse.Content.ReadAsStringAsync();
-        (html.Split("data-bbb-select").Length - 1).Should().Be(4);
-        (html.Split("<select ").Length - 1).Should().Be(4);
+        (html.Split("data-bbb-select").Length - 1).Should().Be(6);
+        (html.Split("<select ").Length - 1).Should().Be(6);
+        (html.Split("data-bbb-tree-select").Length - 1).Should().Be(3);
 
         // Authenticated header: log in through the MVC form (the session — not
         // the API JWT — is what _Layout reads) and verify the user menu is the
@@ -758,9 +761,11 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         (homeHtml.Split("role=\"search\"").Length - 1).Should().Be(1);
         homeHtml.Should().Contain("name=\"q\"");
         homeHtml.Should().Contain("/Items/Browse");
-        // The hero search bar carries a category picker next to the keyword
-        // input (flat full-path options bind to Browse's categoryId).
+        // The hero search bar carries a hierarchical category picker (tree
+        // select over the flat full-path options) next to the keyword input,
+        // binding to Browse's categoryId.
         homeHtml.Should().Contain("name=\"categoryId\"");
+        (homeHtml.Split("data-bbb-tree-select").Length - 1).Should().Be(1);
 
         var browse = await _client.GetAsync("/Items/Browse");
         browse.StatusCode.Should().Be(HttpStatusCode.OK);
