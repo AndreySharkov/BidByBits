@@ -49,6 +49,19 @@
      Browse stays at one category query), `markSelected()` always-true
      guard removed, Tailwind `@source not` excludes prose markdown
      (phantom `.collapse`/`.max-h-72` rules gone from app.css).
+  6. **Follow-up (user: "the dropdowns cant close")**: audited every
+     close path with REAL CDP input events (trusted pointerdown/click/keys
+     — synthetic `.click()` can't fire the pointerdown-based dismissal or
+     exercise hit-testing). Trigger toggle / outside click / Escape /
+     selection all close correctly on all four widgets; one real gap found
+     + fixed: the tree menu ignored **Tab** (focus escaped, menu stayed
+     open; the flat listbox closes) — Tab handler added mirroring
+     `dropdown.js`, plus a global Escape handler for tree widgets
+     (idempotent `closeList` prevents any row/global fight). The phantom
+     `.collapse` residue was traced to bare "collapse" tokens in comments
+     (app.input.css ×2, tree-select.js ×2) — all reworded; app.css
+     recompiles with zero phantom rules. Reviewer verdict on
+     ebad6c3/f2caf9a: **BLOCKING: no — zero drift**.
 - **Acceptance criteria:**
   1. Picker shows actual nested subcategories (3-tier tree, expand/
      collapse), not one flat list. ✔ (probe: 9 collapsed rows = placeholder
@@ -63,13 +76,16 @@
   4. Build 0 errors, tests green, no JS errors. ✔ (49/49, probe jsErrors [])
 - **Status:** `done — pending user confirmation`
 - **Claimed by:** builder
-- **Last updated:** 2026-12-22 — implemented + headless-probed (Chrome
-  CDP). Two probe-caught bugs fixed during the round: path-key building
-  joined the full segment array (collapsed the tree into 136 flat roots)
-  and the ancestor-expand walk started at the wrong DOM level. Previous
-  rounds below: flat-picker round (superseded by this one — its listbox
-  formatting fix still applies to non-tree selects), backend consistency
-  sweep (closed, reviewer verdict BLOCKING: no).
+- **Last updated:** 2026-12-22 — close-path round (item 6) reviewed by
+  reviewer: **zero drift** at f2caf9a; root cause of "dropdowns cant
+  close" confirmed as the Tab gap. Awaiting user confirmation. Original
+  round: implemented + headless-probed (Chrome CDP); two probe-caught
+  bugs fixed during it: path-key building joined the full segment array
+  (collapsed the tree into 136 flat roots) and the ancestor-expand walk
+  started at the wrong DOM level. Previous rounds below: flat-picker
+  round (superseded by this one — its listbox formatting fix still
+  applies to non-tree selects), backend consistency sweep (closed,
+  reviewer verdict BLOCKING: no).
 
 ## Previous round (superseded) — flat category picker + listbox formatting
 
@@ -208,6 +224,7 @@ message the owner instead of editing.
 
 | Date | Agent | Milestone / evidence |
 |---|---|---|
+| 2026-12-22 | reviewer | Verdict on the close-path round (ebad6c3/f2caf9a): **BLOCKING: no — zero drift**, tree clean at f2caf9a. Tab handler verified as an exact mirror of the listbox pattern (no preventDefault + trigger.focus → natural Tab continuation, Shift+Tab included). Global Escape: the `!w._bbbTreeClose` guard correctly skips flat listboxes (they expose `_bbbSelectClose`), focus-return only when focus was inside (mirrors the bbb-dropdown pattern), and idempotent closeList provably prevents the row/global fight (row handler doesn't stopPropagation → global fires second → no-op). All four phantom-token comment sites reworded; app.css diff is exactly the −3-line `.collapse` removal; 14 tree rules intact. Commit split clean, reviewer status rows intact. User's "dropdowns cant close" root-caused to the Tab gap and fixed. |
 | 2026-12-22 | builder | User report "dropdowns cant close": close-path audit with REAL CDP input events (trusted pointerdown/click/keys — synthetic .click() cannot fire the pointerdown-based dismissal or exercise hit-testing): trigger toggle, outside click, Escape and selection all close correctly on hero tree, Browse sidebar tree, header tree and the flat listbox (zero JS errors; trigger stays hit-testable while open, no flip-up overlap). One real gap found + fixed: the tree menu ignored Tab (focus escaped while the menu stayed open; flat listbox closes) — Tab handler added mirroring dropdown.js; plus a global Escape handler for tree widgets (mirrors the <bbb-dropdown> dismissal) so menus close regardless of focus position; idempotent closeList keeps row-level Escape from fighting it. Reviewer drift NOTE fixed: the .collapse residue was fed by bare "collapse" tokens in my own comments (app.input.css ×2, tree-select.js ×2 — Tailwind scans ../js and self-scans its input); reworded all four — app.css now has zero phantom rules, 14 tree rules intact. Evidence: close-path probe 4/4 targets × 8 gestures PASS, tree regression 9/9 PASS, width/z unchanged (352px hero/Browse, 351px drawer, z 2147483647), build 0 errors, tests 49/49. |
 | 2026-12-22 | builder | Picker follow-up (user: "make it wider and set the z high on max so its on top"): tree menu floor 22rem/90vw (collapsed menu 180px → 352px desktop, 351px in the 390px drawer), max 32-bit z-index (2147483647) on tree + listbox menus and `.bbb-select[data-open]` wrapper lift. Probe-verified: hero + Browse menus 352px in-viewport, flat selects keep trigger width (248px), drawer menu 351px, zero JS errors. Defect found while probing + fixed: chrome.js closed the drawer on any button activation — tapping the tree trigger closed it (picker unusable on mobile); `.bbb-select`/`.bbb-dropdown` taps now exempt. Reviewer NOTEs folded in: dead ViewBag.CategoryOptions layout branch dropped (ViewBag.Categories flat reuse → Browse single category query), markSelected() guard cleanup, `@source not` prose exclusions (phantom .collapse/.max-h-72 gone). Full tree regression: 11/11 probe checks PASS; build 0 errors; tests 49/49. |
 | 2026-12-22 | reviewer | Tree-picker round diff review (cfbc5f1..73597c2) — **BLOCKING: no**, zero drift. Verified: prefix-key algorithm (slice(0, depth+1)) fixes both probe-caught bugs; any-tier selection + ancestor walk + flip-up + keyboard sound; ' > ' split safe (no '>' in seeder names); dropdown.js skip-guard correct (BbbSelectTagHelper sets data-bbb-select on all wrappers); test counts exact (4→6 wrappers, 3 tree attrs, hero categoryId+1); resx reuses existing keys (parity intact); CSS cascade verified (.hidden/.xl:block utilities beat .bbb-select components → header tree xl+ only; BbbSelectTagHelper provides position:relative anchoring). Two NOTEs (non-blocking): layout ViewBag.CategoryOptions reuse is a dead path (only HomeController sets it; home takes the isHomePage empty-list branch → one extra GetAllCategoriesFlatAsync per non-home request, Browse queries categories twice); markSelected() sets aria-selected on row+li with an always-true guard (cosmetic). Builder notified via mesh. |
