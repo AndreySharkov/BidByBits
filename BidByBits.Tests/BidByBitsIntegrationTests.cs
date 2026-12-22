@@ -1,4 +1,5 @@
 using BidByBits.Data;
+using BidByBits.Services.Items;
 using BidByBits.Services.Seeding;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
@@ -541,6 +542,55 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         var response = await _client.GetAsync("/api/items?bestOffer=true");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task CategoryFilter_IncludesSubCategoryItems_AndTreeCountsAggregate()
+    {
+        await EnsureAuthenticatedAsync();
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
+
+        // "Cameras & Photo" (2) is a subcategory of "Electronics" (1).
+        var content = new FormUrlEncodedContent(new[]
+        {
+            new KeyValuePair<string, string>("Title", "Branch Filter Test Camera"),
+            new KeyValuePair<string, string>("Description", "Verifies category branch filtering"),
+            new KeyValuePair<string, string>("CategoryId", "2"),
+            new KeyValuePair<string, string>("Type", "FixedPrice"),
+            new KeyValuePair<string, string>("Condition", "Used"),
+            new KeyValuePair<string, string>("StartPrice", "10.00"),
+            new KeyValuePair<string, string>("ShippingType", "Free"),
+            new KeyValuePair<string, string>("ReturnPolicy", "MoneyBack")
+        });
+        var created = await _client.PostAsync("/api/items", content);
+        created.StatusCode.Should().Be(HttpStatusCode.Created);
+        var createdJson = await created.Content.ReadFromJsonAsync<JsonElement>();
+        var itemId = createdJson.GetProperty("id").GetInt32();
+
+        // The root-category filter must include items from its subcategories…
+        var rootResponse = await _client.GetAsync("/api/items?categoryId=1&page=1&pageSize=100");
+        rootResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var rootJson = await rootResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var rootIds = rootJson.GetProperty("items").EnumerateArray()
+            .Select(i => i.GetProperty("id").GetInt32()).ToList();
+        rootIds.Should().Contain(itemId);
+
+        // …and an unrelated root must not.
+        var otherResponse = await _client.GetAsync("/api/items?categoryId=14&page=1&pageSize=100");
+        otherResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var otherJson = await otherResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var otherIds = otherJson.GetProperty("items").EnumerateArray()
+            .Select(i => i.GetProperty("id").GetInt32()).ToList();
+        otherIds.Should().NotContain(itemId);
+
+        // The category tree aggregates active listing counts up to the roots.
+        using var scope = _factory.Services.CreateScope();
+        var itemService = scope.ServiceProvider.GetRequiredService<IItemService>();
+        var tree = await itemService.GetCategoryTreeAsync();
+        var electronics = tree.Single(c => c.Name == "Electronics");
+        var cameras = electronics.Children.Single(c => c.Name == "Cameras & Photo");
+        cameras.ItemCount.Should().BeGreaterThanOrEqualTo(1);
+        electronics.ItemCount.Should().BeGreaterThanOrEqualTo(cameras.ItemCount);
     }
 
     #endregion
