@@ -394,7 +394,27 @@ public class ItemService : IItemService
                 roots.Add(cat);
         }
 
+        // Active listing counts aggregated up the tree, so a parent category
+        // reports everything listed anywhere in its branch.
+        var ownCounts = (await _db.Items
+            .Where(i => i.Status == ItemStatus.Active)
+            .GroupBy(i => i.CategoryId)
+            .Select(g => new { CategoryId = g.Key, Count = g.Count() })
+            .ToListAsync())
+            .ToDictionary(g => g.CategoryId, g => g.Count);
+
+        foreach (var root in roots)
+            AggregateItemCount(root, ownCounts);
+
         return roots;
+    }
+
+    private static int AggregateItemCount(CategoryTreeDto node, Dictionary<int, int> ownCounts)
+    {
+        node.ItemCount = ownCounts.GetValueOrDefault(node.Id);
+        foreach (var child in node.Children)
+            node.ItemCount += AggregateItemCount(child, ownCounts);
+        return node.ItemCount;
     }
 
     public async Task<List<CategoryFlatDto>> GetAllCategoriesFlatAsync()
@@ -428,7 +448,29 @@ public class ItemService : IItemService
         }
 
         if (categoryId.HasValue)
-            queryable = queryable.Where(i => i.CategoryId == categoryId.Value);
+        {
+            // A category filter matches the selected category and everything
+            // below it, so picking a top-level category shows the whole branch.
+            var allCats = await _db.Categories.Select(c => new { c.Id, c.ParentId }).ToListAsync();
+            var childrenMap = allCats
+                .Where(c => c.ParentId.HasValue)
+                .GroupBy(c => c.ParentId!.Value)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.Id).ToList());
+
+            var branchIds = new HashSet<int> { categoryId.Value };
+            var frontier = new Queue<int>();
+            frontier.Enqueue(categoryId.Value);
+            while (frontier.Count > 0)
+            {
+                var current = frontier.Dequeue();
+                if (childrenMap.TryGetValue(current, out var children))
+                    foreach (var childId in children)
+                        if (branchIds.Add(childId))
+                            frontier.Enqueue(childId);
+            }
+
+            queryable = queryable.Where(i => branchIds.Contains(i.CategoryId));
+        }
 
         if (type.HasValue)
             queryable = queryable.Where(i => i.Type == type.Value);

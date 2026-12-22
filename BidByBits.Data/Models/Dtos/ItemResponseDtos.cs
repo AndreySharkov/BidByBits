@@ -53,6 +53,8 @@ public class CategoryTreeDto
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public int? ParentId { get; set; }
+    /// <summary>Active listings in this category and all of its subcategories.</summary>
+    public int ItemCount { get; set; }
     public List<CategoryTreeDto> Children { get; set; } = new();
 }
 

@@ -26,6 +26,8 @@ public class HomeController : Controller
             ViewBag.LatestItems = result.Data.Items;
         }
 
+        ViewBag.Categories = await _itemService.GetCategoryTreeAsync();
+
         return View();
     }
 

@@ -139,6 +139,47 @@
     }
 </div>
 
+<!-- ===== Category picker ===== -->
+@{
+    var categories = ViewBag.Categories as List<BidByBits.Data.Models.Dtos.CategoryTreeDto> ?? new();
+    static string IconForCategory(string name) => name switch
+    {
+        "Electronics" => "grid",
+        "Collectibles" => "award",
+        "Fashion" => "shirt",
+        "Home & Garden" => "home",
+        "Sporting Goods" => "activity",
+        "Motors" => "car",
+        "Books & Media" => "book-open",
+        "Toys & Hobbies" => "gamepad-2",
+        _ => "package"
+    };
+}
+@if (categories.Count > 0)
+{
+    <section class="mb-12" aria-labelledby="home-categories-heading">
+        <div class="mb-4 border-b border-edge pb-3">
+            <h2 id="home-categories-heading" class="text-xl font-bold tracking-tight text-ink">@Localizer["Home_BrowseByCategory"]</h2>
+        </div>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            @foreach (var cat in categories)
+            {
+                <a asp-controller="Items" asp-action="Browse" asp-route-categoryId="@cat.Id"
+                   class="group flex items-center gap-3 rounded-lg border border-edge bg-surface px-4 py-3 transition-colors hover:border-brand">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-brand-soft text-brand transition-colors group-hover:bg-brand-fill group-hover:text-white">
+                        <bbb-icon name="@IconForCategory(cat.Name)" class="h-5 w-5" />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-sm font-semibold text-ink">@cat.Name</span>
+                        <span class="block font-mono text-xs text-muted">@cat.ItemCount @Localizer["Home_ListingsWord"]</span>
+                    </span>
+                    <bbb-icon name="chevron-right" class="h-4 w-4 shrink-0 text-faint transition-colors group-hover:text-brand" />
+                </a>
+            }
+        </div>
+    </section>
+}
+
 <!-- ===== Latest listings ===== -->
 <section id="lots" class="mb-12 scroll-mt-24">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-edge pb-3">

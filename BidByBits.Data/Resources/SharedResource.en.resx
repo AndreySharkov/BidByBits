@@ -897,4 +897,6 @@
   <data name="Terms_S6Text" xml:space="preserve">
     <value>The platform is provided "as is". Users settle disputes between themselves while observing good trading practices.</value>
   </data>
+    <data name="Home_BrowseByCategory" xml:space="preserve"><value>Browse by category</value></data>
+    <data name="Home_ListingsWord" xml:space="preserve"><value>listings</value></data>
 </root>
