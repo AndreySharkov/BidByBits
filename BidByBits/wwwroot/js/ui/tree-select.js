@@ -1,7 +1,7 @@
 // ===== Tree-select widget: <bbb-select data-bbb-tree-select> =====
 // Enhances a select whose options carry full category paths
 // ("Root > Sub > Sub-sub") into a hierarchical tree popup: roots are
-// listed collapsed, parents expand to reveal real subcategories, and
+// listed closed, parents expand to reveal real subcategories, and
 // any tier is selectable. The native <select> stays the source of truth
 // (form binding, validation, no-JS fallback) and is hidden once enhanced —
 // the same contract as the flat listbox in ui/dropdown.js, which skips
@@ -74,7 +74,7 @@
 
     function ensureNode(segments, depth, parent) {
       // Key covers the path *up to* this tier — joining the full array would
-      // collapse every tier of one option into the same (wrong) node.
+      // flatten every tier of one option into the same (wrong) node.
       var key = segments.slice(0, depth + 1).join(PATH_SEPARATOR);
       if (nodesByKey[key]) return nodesByKey[key];
       var node = { id: undefined, label: segments[depth], depth: depth, parent: parent, children: [], key: key };
@@ -298,6 +298,14 @@
           e.preventDefault();
           closeList(true);
           break;
+        case 'Tab':
+          // Close without preventing the default: focus lands back on the
+          // trigger, then Tab continues to the next control naturally
+          // (mirrors the flat listbox in ui/dropdown.js). Without this the
+          // menu would stay open after focus leaves the widget.
+          closeList(false);
+          trigger.focus();
+          break;
         case 'Home':
           e.preventDefault();
           focusRow(rows[0]);
@@ -379,6 +387,19 @@
   }
 
   // ===== Init =====
+
+  // Global Escape dismissal for every tree widget (mirrors the
+  // <bbb-dropdown> global dismissal in ui/dropdown.js): closes open tree
+  // menus regardless of where focus sits. Row-level Escape remains for the
+  // focus-return path; closeList is idempotent so the two never fight.
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.bbb-select[data-open]').forEach(function (w) {
+      if (!w._bbbTreeClose) return;
+      var wasFocusInside = w.contains(document.activeElement);
+      w._bbbTreeClose(wasFocusInside);
+    });
+  });
 
   function initAll() {
     document.querySelectorAll('[data-bbb-tree-select]').forEach(initTree);

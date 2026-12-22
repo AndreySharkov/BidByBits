@@ -14,8 +14,8 @@
 @source "../js";
 
 /* Prose files must not feed class candidates — Tailwind's auto-scan picked
-   words like "collapse"/"max-h-72" out of WORKFLOW_STATE.md and emitted
-   phantom utility rules. Markdown is never a styling source. */
+   up class-like tokens from prose in WORKFLOW_STATE.md and emitted phantom
+   utility rules. Markdown is never a styling source. */
 @source not "../../../WORKFLOW_STATE.md";
 @source not "../../../AGENTS.md";
 @source not "../../../README.md";
@@ -223,7 +223,7 @@
     /* Tree-select: hierarchical popup for <bbb-select data-bbb-tree-select>
        (js/ui/tree-select.js). Same width policy as the listbox menu — grows
        with content, capped at 30rem / 90vw — but rows are treeitems with
-       expand/collapse carets and per-depth indentation. */
+       caret rotation and per-depth indentation. */
     .bbb-tree-menu {
         /* Wider than the trigger by default (22rem floor, 90vw cap on small
            screens) so rows never feel cramped; grows with expanded content
