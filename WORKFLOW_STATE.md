@@ -8,6 +8,57 @@
 
 ## Current task
 
+- **Goal:** Real hierarchical category picker (user asks, 2026-12-22:
+  "implement this in the header too" + "make the categories actually have
+  subcategories … HAVE ACTUAL SUBCATEGORIES" — expand/collapse tree, not a
+  flat 135-item path list).
+  1. **New `ui/tree-select.js` widget**: `<bbb-select data-bbb-tree-select>`
+     derives the hierarchy by splitting option full-paths on `" > "` (zero
+     category names contain `>`, verified); every tier is selectable
+     (node ids taken from the matching option), placeholder row clears the
+     selection, roots render collapsed with carets, caret click expands,
+     row click selects. Keyboard: Up/Down/Left/Right/Enter/Space/Esc/Home/
+     End; outside-click dismissal; flip-up near the viewport bottom; on
+     reopen the selected row is marked and its ancestors auto-expand. The
+     native `<select>` stays the source of truth (form binding, no-JS
+     fallback) and is hidden once enhanced — same contract as the flat
+     listbox. `dropdown.js` skips tree wrappers (one-line guard).
+  2. **Wired everywhere a category search picker lives**: home hero,
+     Browse sidebar filter, header search form (visible at xl+ where the
+     header has room), mobile drawer search form (full width). Layout
+     injects `IItemService` and reuses `ViewBag.CategoryOptions` on home
+     (no duplicate query). Selection reflected from `ViewBag.SelectedCategory`
+     on Browse (sidebar + header + drawer triggers).
+  3. **CSS**: `.bbb-tree-*` classes in `app.input.css` — menu shares the
+     listbox width policy (`w-max min-w-full max-w-[min(30rem,90vw)]`,
+     `max-h-72` scroll), rows wrap (`whitespace-normal break-words`), caret
+     rotates 90° on expand, reduced-motion respected. `npm run build` run.
+  4. **Tests**: Browse select counts 4 → 6 (header + drawer pickers),
+     `data-bbb-tree-select` asserted (Browse = 3, home hero = 1).
+- **Acceptance criteria:**
+  1. Picker shows actual nested subcategories (3-tier tree, expand/
+     collapse), not one flat list. ✔ (probe: 9 collapsed rows = placeholder
+     + 8 roots; caret → 4 real subs; tier-3 reachable; reopening expands
+     only the selected branch — 16 visible rows, not 136)
+  2. Picker next to the search bars: hero, header, drawer. ✔ (header tree
+     visible at 1280px next to keyword input, menu inside viewport; drawer
+     tree enhanced at 390px; hero tree on home)
+  3. Selection binds + reflects: tier-3 click → `select.value=118`;
+     `?categoryId=118` → row marked, ancestors expanded, sidebar + header
+     triggers show the full path. ✔ (probe)
+  4. Build 0 errors, tests green, no JS errors. ✔ (49/49, probe jsErrors [])
+- **Status:** `done — pending user confirmation`
+- **Claimed by:** builder
+- **Last updated:** 2026-12-22 — implemented + headless-probed (Chrome
+  CDP). Two probe-caught bugs fixed during the round: path-key building
+  joined the full segment array (collapsed the tree into 136 flat roots)
+  and the ancestor-expand walk started at the wrong DOM level. Previous
+  rounds below: flat-picker round (superseded by this one — its listbox
+  formatting fix still applies to non-tree selects), backend consistency
+  sweep (closed, reviewer verdict BLOCKING: no).
+
+## Previous round (superseded) — flat category picker + listbox formatting
+
 - **Goal:** Category picker placement + formatting (user ask, 2026-12-22:
   "fix the categories picker, put it next to the search bar and format it
   properly so the text can be fitted").
@@ -143,6 +194,7 @@ message the owner instead of editing.
 
 | Date | Agent | Milestone / evidence |
 |---|---|---|
+| 2026-12-22 | builder | Hierarchical tree category picker (user asks: header placement + "ACTUAL SUBCATEGORIES"): new `ui/tree-select.js` builds a 3-tier tree from option path text (`" > "` split; safe — zero `>` in names), any tier selectable via node ids from matching options, roots collapsed with rotating carets, placeholder clears, full keyboard support (arrows/Enter/Space/Esc/Home/End), outside-click, flip-up, auto-expand-ancestors on reopen; native select stays source of truth; `dropdown.js` skips tree wrappers. Wired into hero, Browse sidebar, header search (xl+, `IItemService` injected in layout, `ViewBag.CategoryOptions` reused on home), mobile drawer (full width); `ViewBag.SelectedCategory` reflected on Browse. `.bbb-tree-*` CSS shares the listbox width policy; `npm run build` run. Two probe-caught bugs fixed: path keys joined the full segment array (flat 136-root menu) and the ancestor walk started at `row.parentElement` (the row's own li). Probe green: 9 collapsed rows, caret→4 real subs, tier-3 pick binds value 118, reopen expands only the selected branch (16 visible rows), keyboard picks tier 2 (115), `?categoryId=118` reflects in sidebar+header, header tree in-viewport at 1280px, drawer enhanced at 390px, zero JS errors. Build 0 errors; tests 49/49 (counts 4→6 on Browse, tree attrs asserted). |
 | 2026-12-22 | builder | Category picker round (user ask): home hero gains a category `<bbb-select>` between the keyword input and the type filter (form widened to max-w-2xl; flat full-path options from `GetAllCategoriesFlatAsync`; existing resx keys reused). Listbox formatting fixed site-wide: `.bbb-listbox-menu` grows with content (`w-max min-w-full max-w-[min(30rem,90vw)]`, `right-0` dropped) and option spans wrap (`whitespace-normal break-words`) instead of `truncate` — long category paths (68 chars) render as 2-line options in a 480px menu inside a 176px trigger; viewport-fit and scroll (max-h-72) verified. Short-option dropdowns unchanged (160→161px). Browse sidebar category select gets the same treatment (248→480px). `npm run build` run; build 0 errors; tests 49/49 (hero test extended with `name="categoryId"`); headless probe green, zero JS errors. |
 | 2026-12-22 | reviewer | **Final verdict on backend consistency sweep: BLOCKING: no.** Every claim in the builder's BUILD GREEN message verified against the tree: 44 Fact + 5 InlineData = 49 arithmetic; all 7 new test bodies meaningful (per-call-scope rationale for the bid test judged sound); review #2 fixes A–D confirmed at cited sites (guard before image deletion, `Err_ItemHasOrders` both resx, 400-mapping without 404-collision; `b.Amount == CurrentHighestBid` predicate; `Msg_AuctionEnded` reword both languages; `ItemStatus_*` switch with null fallback); E accepted; all 8 date sites + `_ViewImports:2`; pagination 4-tuple/OrderPageSize/numbered-nav/`Orders_PageNavigation`; role-aware cancel redirect; orphan `{0}` clean; pins confirmed; WORKFLOW_STATE drift check clean. Non-blocking observations recorded (see Known issues). Reviewer could not re-run build/tests (no shell in that session) — accepted builder evidence. |
 | 2026-12-22 | builder | Sweep implemented (items 1–5 + orphan `{0}` fix + review #2 findings A–D). Package pins: SQLitePCLRaw 2.1.14, Pkcs 9.0.23 design-time-only, Bcl.Cryptography 10.0.16 — `dotnet list package --vulnerable --include-transitive` clean ×4. Order lifecycle: `ConfirmReceiptAsync` (buyer-only, Delivered-only) + POST `/Orders/ConfirmReceipt` + OrderDetail "Завърши поръчката"; `OrderStatus` values pinned. Seller cancel: rejected on **Expired** items (precise auction-win rule; BIN-on-auction stays cancellable — reviewer catch). Dates: 8 sites `.ToLocalTime()` + `CurrentUICulture`, `System.Globalization` in `_ViewImports`; OrderDetail dropped untranslated literal `at` → 24h `HH:mm`. Pagination: service totals + numbered nav (MyItems style) on MyOrders/SellerOrders; Cancel redirect now role-aware (`actorIsSeller`). Review #2: delete guard `Err_ItemHasOrders` (was 500 via Restrict FK after image deletion; API → 400); bid re-entry after being outbid (predicate `b.Amount == CurrentHighestBid`); `Артикулът` typo + `Msg_AuctionEnded` reword; `Err_CannotUpdateStatus` localized status noun. Nit E (TempData `.Value` consistency) accepted, not fixed. resx parity **613/613** (7 new keys). Tests **49/49** (7 new: confirm-receipt ×2, seller-cancel Expired rejected, BIN-on-auction allowed + item restored, pagination totals/slices, delete guard, bid re-entry; bid test uses per-call scopes — stale change-tracker artifact documented in-test). Probes: all routes 200; Privacy "декември 22, 2026"; Me "Член от декември 2026"; bids "22.12.2026 г. 8:40"; OrderDetail "дек 22, 2026 12:00" + confirm button; zero `{0}` leaks. Probe order seeded + cleaned from dev DB. |
