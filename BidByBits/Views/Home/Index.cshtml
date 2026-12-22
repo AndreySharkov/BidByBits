@@ -120,7 +120,7 @@
     }
 </div>
 
-<!-- ===== Category marquee: auto-scrolling photo strip ===== -->
+<!-- ===== Category marquee: photo strip, one tile per step (js/ui/marquee.js) ===== -->
 @{
     var categories = ViewBag.Categories as List<BidByBits.Data.Models.Dtos.CategoryTreeDto> ?? new();
     static string ImageForCategory(string name) => name switch
@@ -140,7 +140,7 @@
 {
     <section class="mb-12" aria-label="@Localizer["Home_BrowseByCategory"].Value">
         <div class="cat-marquee overflow-hidden">
-            <div class="cat-marquee-track flex w-max animate-marquee">
+            <div class="cat-marquee-track flex">
                 @for (var set = 0; set < 2; set++)
                 {
                     <div class="flex gap-4 pr-4" aria-hidden="@(set == 1 ? "true" : null)">
@@ -148,7 +148,7 @@
                         {
                             <a asp-controller="Items" asp-action="Browse" asp-route-categoryId="@cat.Id"
                                tabindex="@(set == 1 ? -1 : null)"
-                               class="group relative block w-56 shrink-0 overflow-hidden rounded-lg border border-edge sm:w-64">
+                               class="group relative block w-56 shrink-0 snap-start overflow-hidden rounded-lg border border-edge sm:w-64">
                                 <img src="@ImageForCategory(cat.Name)" alt="@cat.Name" loading="lazy"
                                      class="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:group-hover:scale-100" />
                                 <span class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 via-black/40 to-transparent px-3.5 pb-2.5 pt-9">
@@ -267,3 +267,6 @@
         </div>
     </div>
 </section>
+@section Scripts {
+    <script src="~/js/ui/marquee.js" asp-append-version="true"></script>
+}

@@ -102,13 +102,15 @@
                 @Html.AntiForgeryToken()
                 <div class="mb-4">
                     <label for="rateScore" class="@label">@Localizer["ProfileView_Score"]</label>
-                    <select id="rateScore" name="score" class="@field" required>
-                        <option value="5">@Localizer["ProfileView_Score5"]</option>
-                        <option value="4">@Localizer["ProfileView_Score4"]</option>
-                        <option value="3">@Localizer["ProfileView_Score3"]</option>
-                        <option value="2">@Localizer["ProfileView_Score2"]</option>
-                        <option value="1">@Localizer["ProfileView_Score1"]</option>
-                    </select>
+                    <bbb-select>
+                        <select id="rateScore" name="score" class="@field" required>
+                            <option value="5">@Localizer["ProfileView_Score5"]</option>
+                            <option value="4">@Localizer["ProfileView_Score4"]</option>
+                            <option value="3">@Localizer["ProfileView_Score3"]</option>
+                            <option value="2">@Localizer["ProfileView_Score2"]</option>
+                            <option value="1">@Localizer["ProfileView_Score1"]</option>
+                        </select>
+                    </bbb-select>
                 </div>
                 <div class="mb-5">
                     <label for="rateComment" class="@label">@Localizer["ProfileView_CommentOptional"]</label>

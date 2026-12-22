@@ -13,6 +13,7 @@ using System.Net.Http.Json;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace BidByBits.Tests;
 
@@ -542,6 +543,41 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         var response = await _client.GetAsync("/api/items?bestOffer=true");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task DropdownWidgets_Render_CustomWrappersAroundNativeControls()
+    {
+        // Browse page: the four filter selects keep their native <select>
+        // (the form-binding contract) inside the custom <bbb-select> widgets.
+        var browse = await _client.GetAsync("/Items/Browse");
+        browse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var html = await browse.Content.ReadAsStringAsync();
+        (html.Split("data-bbb-select").Length - 1).Should().Be(4);
+        (html.Split("<select ").Length - 1).Should().Be(4);
+
+        // Authenticated header: log in through the MVC form (the session — not
+        // the API JWT — is what _Layout reads) and verify the user menu is the
+        // custom <bbb-dropdown> widget, not the old data-auto-close one.
+        await EnsureAuthenticatedAsync();
+        var loginPage = await _client.GetAsync("/Auth/Login");
+        var loginHtml = await loginPage.Content.ReadAsStringAsync();
+        var tokenMatch = Regex.Match(loginHtml, "__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"");
+        tokenMatch.Success.Should().BeTrue("the login page must carry an antiforgery token");
+        var loginResult = await _client.PostAsync("/Auth/Login", new FormUrlEncodedContent(new[]
+        {
+            new KeyValuePair<string, string>("Email", _testEmail),
+            new KeyValuePair<string, string>("Password", "TestPass1234"),
+            new KeyValuePair<string, string>("__RequestVerificationToken", tokenMatch.Groups[1].Value),
+        }));
+        loginResult.StatusCode.Should().Be(HttpStatusCode.Redirect, "a successful form login redirects");
+
+        var home = await _client.GetAsync("/");
+        home.StatusCode.Should().Be(HttpStatusCode.OK);
+        var homeHtml = await home.Content.ReadAsStringAsync();
+        homeHtml.Should().Contain("data-bbb-dropdown");
+        homeHtml.Should().Contain("bbb-dropdown-menu");
+        homeHtml.Should().NotContain("data-auto-close");
     }
 
     [Fact]

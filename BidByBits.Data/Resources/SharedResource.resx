@@ -899,4 +899,5 @@
     <value>Платформата се предоставя „както е“. Потребителите урегулират спорове помежду си при спазване на добри търговски практики.</value>
   </data>
     <data name="Home_BrowseByCategory" xml:space="preserve"><value>Разгледай по категории</value></data>
+    <data name="Select_Required" xml:space="preserve"><value>Моля, изберете стойност от списъка.</value></data>
 </root>

@@ -1,6 +1,7 @@
-// ===== Chrome behavior: theme toggle, mobile drawer, dropdown dismissal =====
+// ===== Chrome behavior: theme toggle, mobile drawer =====
 // Pure DOM contracts — no framework. Respects the SSR-rendered [data-theme]
 // (cookie-driven, no FOUC); the toggle only flips and persists (DESIGN.md §3).
+// Dropdown/menu dismissal lives in ui/dropdown.js (<bbb-select>/<bbb-dropdown>).
 (function () {
   'use strict';
 
@@ -28,17 +29,4 @@
       if (e.target.closest('a, button')) navToggle.checked = false;
     });
   }
-
-  // --- User dropdown (<details>): close on outside click and on Escape ---
-  document.addEventListener('click', function (e) {
-    document.querySelectorAll('details[data-auto-close]').forEach(function (d) {
-      if (d.open && !d.contains(e.target)) d.open = false;
-    });
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape') return;
-    document.querySelectorAll('details[data-auto-close][open]').forEach(function (d) {
-      d.open = false;
-    });
-  });
 })();

@@ -58,7 +58,6 @@
     /* Motion — DESIGN.md §5. */
     --animate-rise: rise-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     --animate-pulse-dot: pulse-dot 1.6s ease-out infinite;
-    --animate-marquee: marquee-x 42s linear infinite;
     --animate-tick-in: tick-in 0.4s ease-out both;
 }
 
@@ -131,11 +130,6 @@
     50% { box-shadow: 0 0 0 6px transparent; }
 }
 
-@keyframes marquee-x {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-}
-
 @keyframes tick-in {
     from { opacity: 0; transform: translateY(-6px); }
     to { opacity: 1; transform: none; }
@@ -143,27 +137,88 @@
 
 @layer components {
 
-    /* ===== <details> dropdowns: hide the default marker (chrome.js dismisses) ===== */
-    details[data-auto-close] > summary {
-        list-style: none;
+    /* ===== Dropdown widgets (<bbb-select> / <bbb-dropdown>) =====
+       Behavior lives in js/ui/dropdown.js; these are the visual contracts.
+       Both themes come for free from the semantic tokens. */
+
+    /* Menu: native <details> disclosure with an animated popup. */
+    .bbb-dropdown { @apply relative; }
+
+    .bbb-dropdown > summary { list-style: none; }
+    .bbb-dropdown > summary::-webkit-details-marker { display: none; }
+
+    .bbb-dropdown-menu {
+        @apply absolute right-0 top-full z-50 mt-2 w-64 rounded-lg border border-edge bg-surface p-2 shadow-lift;
+        transform-origin: top right;
+        transition: opacity 0.16s ease-out, transform 0.16s ease-out;
     }
 
-    /* ===== Category marquee (home): auto-scrolling photo strip ===== */
+    @starting-style {
+        .bbb-dropdown-menu { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    }
+
+    .bbb-dropdown[open] .bbb-dropdown-chevron { rotate: 180deg; }
+
+    /* Select: wrapper around the native <select> (hidden once enhanced). */
+    .bbb-select { @apply relative block; }
+
+    .bbb-select-trigger {
+        @apply flex w-full cursor-pointer items-center justify-between gap-2 text-left;
+    }
+
+    .bbb-select-value { @apply min-w-0 flex-1 truncate; }
+
+    .bbb-select[data-open] .bbb-chevron { rotate: 180deg; }
+
+    .bbb-listbox-menu {
+        @apply absolute left-0 right-0 z-50 mt-1.5 max-h-72 overflow-y-auto rounded-lg border border-edge bg-surface p-1 shadow-lift;
+        transition: opacity 0.14s ease-out, transform 0.14s ease-out;
+    }
+
+    .bbb-listbox-menu-up { @apply bottom-full top-auto mb-1.5 mt-0; }
+
+    @starting-style {
+        .bbb-listbox-menu { opacity: 0; transform: translateY(-4px); }
+    }
+
+    .bbb-listbox-option {
+        @apply flex cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-sm text-ink transition-colors;
+    }
+
+    .bbb-listbox-option:hover,
+    .bbb-listbox-option:focus-visible { @apply bg-brand-soft text-brand outline-none; }
+
+    .bbb-listbox-option[aria-selected="true"] { @apply font-semibold text-brand; }
+
+    .bbb-listbox-group {
+        @apply px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-faint;
+    }
+
+    .bbb-option-check { @apply invisible text-brand; }
+    .bbb-listbox-option[aria-selected="true"] .bbb-option-check { @apply visible; }
+
+    .bbb-select-error { @apply mt-1.5 text-xs font-medium text-out; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .bbb-dropdown-menu, .bbb-listbox-menu { transition: none; }
+    }
+
+    /* ===== Category marquee (home): one-tile-at-a-time auto-scroll =====
+       The track is a snap scroller; js/ui/marquee.js advances one tile per
+       interval, rewinds silently across the duplicated set, and pauses on
+       hover/focus/manual interaction. Reduced motion: no auto-advance —
+       manual scroll + snap still work. */
     .cat-marquee {
         mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
     }
 
-    .cat-marquee:hover .cat-marquee-track,
-    .cat-marquee:focus-within .cat-marquee-track {
-        animation-play-state: paused;
+    .cat-marquee-track {
+        @apply snap-x snap-mandatory;
+        overflow-x: auto;
+        scrollbar-width: none; /* Firefox */
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .cat-marquee { overflow-x: auto; }
-        .cat-marquee-track { animation: none; }
-    }
-
-    details[data-auto-close] > summary::-webkit-details-marker {
+    .cat-marquee-track::-webkit-scrollbar {
         display: none;
     }
 

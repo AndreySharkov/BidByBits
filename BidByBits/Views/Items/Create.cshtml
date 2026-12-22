@@ -55,13 +55,15 @@
                     <!-- Condition -->
                     <div class="mb-4">
                         <label for="Condition" class="@label">@Localizer["Create_ConditionLabel"]</label>
-                        <select class="@field" id="Condition" name="Condition" asp-for="Condition" required>
-                            <option value="">@Localizer["Create_ConditionSelect"]</option>
-                            <option value="0">@Localizer["Create_ConditionOther"]</option>
-                            <option value="1">@Localizer["Create_ConditionNew"]</option>
-                            <option value="2">@Localizer["Create_ConditionUsed"]</option>
-                            <option value="3">@Localizer["Create_ConditionRefurbished"]</option>
-                        </select>
+                        <bbb-select required-message="@Localizer["Select_Required"].Value">
+                            <select class="@field" id="Condition" name="Condition" asp-for="Condition" required>
+                                <option value="">@Localizer["Create_ConditionSelect"]</option>
+                                <option value="0">@Localizer["Create_ConditionOther"]</option>
+                                <option value="1">@Localizer["Create_ConditionNew"]</option>
+                                <option value="2">@Localizer["Create_ConditionUsed"]</option>
+                                <option value="3">@Localizer["Create_ConditionRefurbished"]</option>
+                            </select>
+                        </bbb-select>
                     </div>
 
                     <!-- Description -->
@@ -160,12 +162,14 @@
                     <!-- Shipping Type -->
                     <div class="mb-4">
                         <label for="ShippingType" class="@label">@Localizer["Create_ShippingMethod"]</label>
-                        <select class="@field" id="ShippingType" name="ShippingType" asp-for="ShippingType" onchange="toggleShippingOptions()" required>
-                            <option value="2">@Localizer["Create_ShippingSelfPickup"]</option>
-                            <option value="0">@Localizer["Create_ShippingFree"]</option>
-                            <option value="1">@Localizer["Create_ShippingFlatRate"]</option>
-                            <option value="3">@Localizer["Create_ShippingCalculated"]</option>
-                        </select>
+                        <bbb-select>
+                            <select class="@field" id="ShippingType" name="ShippingType" asp-for="ShippingType" onchange="toggleShippingOptions()" required>
+                                <option value="2">@Localizer["Create_ShippingSelfPickup"]</option>
+                                <option value="0">@Localizer["Create_ShippingFree"]</option>
+                                <option value="1">@Localizer["Create_ShippingFlatRate"]</option>
+                                <option value="3">@Localizer["Create_ShippingCalculated"]</option>
+                            </select>
+                        </bbb-select>
                     </div>
 
                     <!-- Pickup Location -->
@@ -209,12 +213,14 @@
                     <!-- Return Policy -->
                     <div class="mb-4">
                         <label for="ReturnPolicy" class="@label">@Localizer["Create_ReturnPolicy"]</label>
-                        <select class="@field" id="ReturnPolicy" name="ReturnPolicy" asp-for="ReturnPolicy" onchange="toggleReturnDays()">
-                            <option value="0">@Localizer["Create_ReturnNoReturns"]</option>
-                            <option value="1">@Localizer["Create_ReturnMoneyBack"]</option>
-                            <option value="2">@Localizer["Create_ReturnReplacement"]</option>
-                            <option value="3">@Localizer["Create_ReturnSellerDiscretion"]</option>
-                        </select>
+                        <bbb-select>
+                            <select class="@field" id="ReturnPolicy" name="ReturnPolicy" asp-for="ReturnPolicy" onchange="toggleReturnDays()">
+                                <option value="0">@Localizer["Create_ReturnNoReturns"]</option>
+                                <option value="1">@Localizer["Create_ReturnMoneyBack"]</option>
+                                <option value="2">@Localizer["Create_ReturnReplacement"]</option>
+                                <option value="3">@Localizer["Create_ReturnSellerDiscretion"]</option>
+                            </select>
+                        </bbb-select>
                     </div>
 
                     <!-- Return Days -->

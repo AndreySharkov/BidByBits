@@ -96,15 +96,15 @@
                         <bbb-icon name="plus" class="h-4 w-4" /> @Localizer["Nav_Sell"]
                     </a>
 
-                    <details class="relative" data-auto-close>
+                    <bbb-dropdown>
                         <summary class="flex cursor-pointer items-center gap-1.5 rounded-lg p-1.5 transition-colors hover:bg-surface2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                                  aria-label="@Localizer["Nav_Profile"]">
                             <span class="grid h-8 w-8 place-items-center rounded-full bg-brand-fill text-sm font-bold text-on-brand">
                                 @(displayName.Length > 0 ? displayName[0].ToString().ToUpper() : "?")
                             </span>
-                            <bbb-icon name="chevron-down" class="h-3.5 w-3.5 text-faint" />
+                            <bbb-icon name="chevron-down" class="bbb-dropdown-chevron h-3.5 w-3.5 text-faint transition-transform motion-reduce:transition-none" />
                         </summary>
-                        <div class="absolute right-0 z-50 mt-2 w-64 rounded-lg border border-edge bg-surface p-2 shadow-lift">
+                        <div class="bbb-dropdown-menu">
                             <div class="border-b border-edge px-3 pb-2.5 pt-1.5">
                                 <p class="text-xs font-semibold uppercase tracking-wide text-faint">@Localizer["Nav_Hi"]</p>
                                 <p class="truncate text-sm font-bold text-ink">@displayName</p>
@@ -130,7 +130,7 @@
                                 </form>
                             </nav>
                         </div>
-                    </details>
+                    </bbb-dropdown>
                 }
                 else
                 {
@@ -250,6 +250,7 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/ui/chrome.js" asp-append-version="true"></script>
     <script src="~/js/ui/countdown.js" asp-append-version="true"></script>
+    <script src="~/js/ui/dropdown.js" asp-append-version="true"></script>
     @* Global antiforgery token for AJAX (fetch/XHR) requests *@
     @{
         var antiforgeryTokens = Antiforgery.GetAndStoreTokens(Context);

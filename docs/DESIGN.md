@@ -65,10 +65,14 @@
 | `bbb-countdown` | — | `<bbb-countdown end="…">` — SSR seed + JS tick; става `urgent` под 1 ч |
 | `bbb-rating` | `sm/md/lg`, interactive опция | звезди 1–5, half-state; aria-label със стойността |
 | `bbb-empty` | — | икона + заглавие + текст + CTA slot |
+| `bbb-select` | — | обвива native `<select>` (binding, валидация, no-JS fallback); `dropdown.js` гради от него custom listbox (button trigger + popup, клавиши, required-guard чрез `required-message`) |
+| `bbb-dropdown` | — | `<details>` меню — native disclosure и без JS; `dropdown.js`: arrow-keys, outside-click/Escape с връщане на фокуса; popup контракт `.bbb-dropdown-menu` |
 | `bbb-theme-toggle` | — | смяна light/dark; cookie `bbb-theme` (1 г.) + `data-theme` върху `<html>`; SSR чете cookie-то → няма FOUC |
 
 Формовите полета остават стандартен `asp-for` markup, но стилизирани с
-семантичните токени (label + error slot до полето, не горни).
+семантичните токени (label + error slot до полето, не горни); drop-down-овете
+минават през `bbb-select`/`bbb-dropdown` — никогда повече гол `<select>` или
+`<details>` извън component контракта.
 
 ## 5. Motion
 
@@ -77,7 +81,9 @@
 - Hover: lift −2px + сянка (250ms ease-out); изображения — scale 1.04 (500ms).
 - Live елементи: `pulse-dot` 1.6s; countdown под 1 ч — `urgent` + pulse.
 - Toast: slide-in от долу-дясно; exit по-бърз от входа (150ms).
-- Ticker (само Home): безкраен marquee 40s, пауза при hover/focus.
+- Ticker (само Home): category лентата крачи по една плоска наведнъж
+  (`js/ui/marquee.js`, snap scroller); пауза при hover/focus/ръчно скролиране;
+  при `prefers-reduced-motion` няма авто-крачка.
 - **Задължително:** `motion-reduce:` за всяко движение; никога `transition: all`;
   никога анимация на width/height (само transform/opacity).
 

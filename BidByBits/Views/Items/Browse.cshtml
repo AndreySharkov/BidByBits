@@ -64,36 +64,42 @@
 
                 <div>
                     <label class="@label" for="filter-type">@Localizer["Browse_Type"]</label>
-                    <select class="@field" id="filter-type" name="type">
-                        <option value="">@Localizer["Browse_All"]</option>
-                        <option value="Auction" selected="@(ViewBag.SelectedType?.ToString() == "Auction")">@Localizer["Browse_Auction"]</option>
-                        <option value="FixedPrice" selected="@(ViewBag.SelectedType?.ToString() == "FixedPrice")">@Localizer["Browse_FixedPrice"]</option>
-                    </select>
+                    <bbb-select>
+                        <select class="@field" id="filter-type" name="type">
+                            <option value="">@Localizer["Browse_All"]</option>
+                            <option value="Auction" selected="@(ViewBag.SelectedType?.ToString() == "Auction")">@Localizer["Browse_Auction"]</option>
+                            <option value="FixedPrice" selected="@(ViewBag.SelectedType?.ToString() == "FixedPrice")">@Localizer["Browse_FixedPrice"]</option>
+                        </select>
+                    </bbb-select>
                 </div>
 
                 @* Condition — values must match ItemCondition { Other, New, Used, Refurbished } *@
                 <div>
                     <label class="@label" for="filter-condition">@Localizer["Browse_Condition"]</label>
-                    <select class="@field" id="filter-condition" name="condition">
-                        <option value="">@Localizer["Browse_Any"]</option>
-                        <option value="New" selected="@(ViewBag.SelectedCondition?.ToString() == "New")">@Localizer["Create_ConditionNew"]</option>
-                        <option value="Used" selected="@(ViewBag.SelectedCondition?.ToString() == "Used")">@Localizer["Create_ConditionUsed"]</option>
-                        <option value="Refurbished" selected="@(ViewBag.SelectedCondition?.ToString() == "Refurbished")">@Localizer["Create_ConditionRefurbished"]</option>
-                        <option value="Other" selected="@(ViewBag.SelectedCondition?.ToString() == "Other")">@Localizer["Create_ConditionOther"]</option>
-                    </select>
+                    <bbb-select>
+                        <select class="@field" id="filter-condition" name="condition">
+                            <option value="">@Localizer["Browse_Any"]</option>
+                            <option value="New" selected="@(ViewBag.SelectedCondition?.ToString() == "New")">@Localizer["Create_ConditionNew"]</option>
+                            <option value="Used" selected="@(ViewBag.SelectedCondition?.ToString() == "Used")">@Localizer["Create_ConditionUsed"]</option>
+                            <option value="Refurbished" selected="@(ViewBag.SelectedCondition?.ToString() == "Refurbished")">@Localizer["Create_ConditionRefurbished"]</option>
+                            <option value="Other" selected="@(ViewBag.SelectedCondition?.ToString() == "Other")">@Localizer["Create_ConditionOther"]</option>
+                        </select>
+                    </bbb-select>
                 </div>
 
                 <div>
                     <label class="@label" for="filter-category">@Localizer["Browse_Category"]</label>
                     @{ var cats = ViewBag.Categories as System.Collections.Generic.List<BidByBits.Data.Models.Dtos.CategoryFlatDto> ?? new(); }
-                    <select class="@field" id="filter-category" name="categoryId">
-                        <option value="">@Localizer["Browse_AllCategories"]</option>
-                        @foreach (var cat in cats)
-                        {
-                            var prefix = !string.IsNullOrEmpty(cat.ParentName) ? cat.ParentName + " > " : "";
-                            <option value="@cat.Id" selected="@(ViewBag.SelectedCategory == cat.Id)">@(prefix)@cat.Name</option>
-                        }
-                    </select>
+                    <bbb-select>
+                        <select class="@field" id="filter-category" name="categoryId">
+                            <option value="">@Localizer["Browse_AllCategories"]</option>
+                            @foreach (var cat in cats)
+                            {
+                                var prefix = !string.IsNullOrEmpty(cat.ParentName) ? cat.ParentName + " > " : "";
+                                <option value="@cat.Id" selected="@(ViewBag.SelectedCategory == cat.Id)">@(prefix)@cat.Name</option>
+                            }
+                        </select>
+                    </bbb-select>
                 </div>
 
                 <div>
@@ -114,12 +120,14 @@
 
                 <div>
                     <label class="@label" for="filter-sort">@Localizer["Browse_SortBy"]</label>
-                    <select class="@field" id="filter-sort" name="sortBy">
-                        <option value="newest" selected="@(ViewBag.SortBy == "newest")">@Localizer["Browse_NewestFirst"]</option>
-                        <option value="ending_soon" selected="@(ViewBag.SortBy == "ending_soon")">@Localizer["Browse_EndingSoon"]</option>
-                        <option value="price_asc" selected="@(ViewBag.SortBy == "price_asc")">@Localizer["Browse_PriceLowHigh"]</option>
-                        <option value="price_desc" selected="@(ViewBag.SortBy == "price_desc")">@Localizer["Browse_PriceHighLow"]</option>
-                    </select>
+                    <bbb-select>
+                        <select class="@field" id="filter-sort" name="sortBy">
+                            <option value="newest" selected="@(ViewBag.SortBy == "newest")">@Localizer["Browse_NewestFirst"]</option>
+                            <option value="ending_soon" selected="@(ViewBag.SortBy == "ending_soon")">@Localizer["Browse_EndingSoon"]</option>
+                            <option value="price_asc" selected="@(ViewBag.SortBy == "price_asc")">@Localizer["Browse_PriceLowHigh"]</option>
+                            <option value="price_desc" selected="@(ViewBag.SortBy == "price_desc")">@Localizer["Browse_PriceHighLow"]</option>
+                        </select>
+                    </bbb-select>
                 </div>
 
                 <div class="mt-1 flex flex-col gap-2 border-t border-edge pt-4">

@@ -41,23 +41,27 @@
                     <div class="grid gap-4 md:grid-cols-2">
                         <div>
                             <label for="categoryId" class="@label">@Localizer["ItemEdit_Category"]</label>
-                            <select class="@field" id="categoryId" name="CategoryId">
-                                <option value="">@Localizer["ItemEdit_SelectCategory"]</option>
-                                @foreach (var cat in ViewBag.Categories)
-                                {
-                                    var prefix = !string.IsNullOrEmpty(cat.ParentName) ? cat.ParentName + " > " : "";
-                                    <option value="@cat.Id" selected="@(Model?.CategoryId == cat.Id)">@(prefix)@cat.Name</option>
-                                }
-                            </select>
+                            <bbb-select>
+                                <select class="@field" id="categoryId" name="CategoryId">
+                                    <option value="">@Localizer["ItemEdit_SelectCategory"]</option>
+                                    @foreach (var cat in ViewBag.Categories)
+                                    {
+                                        var prefix = !string.IsNullOrEmpty(cat.ParentName) ? cat.ParentName + " > " : "";
+                                        <option value="@cat.Id" selected="@(Model?.CategoryId == cat.Id)">@(prefix)@cat.Name</option>
+                                    }
+                                </select>
+                            </bbb-select>
                         </div>
                         <div>
                             <label for="condition" class="@label">@Localizer["ItemEdit_Condition"]</label>
-                            <select class="@field" id="condition" name="Condition">
-                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ItemCondition>())
-                                {
-                                    <option value="@val" selected="@(Model?.Condition == val)">@Localizer[EnumResourceKeys.Condition(val)]</option>
-                                }
-                            </select>
+                            <bbb-select>
+                                <select class="@field" id="condition" name="Condition">
+                                    @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ItemCondition>())
+                                    {
+                                        <option value="@val" selected="@(Model?.Condition == val)">@Localizer[EnumResourceKeys.Condition(val)]</option>
+                                    }
+                                </select>
+                            </bbb-select>
                         </div>
                     </div>
                 </div>
@@ -139,12 +143,14 @@
                     <div class="mb-4 grid gap-4 md:grid-cols-2">
                         <div>
                             <label for="shippingType" class="@label">@Localizer["ItemEdit_ShippingType"]</label>
-                            <select class="@field" id="shippingType" name="ShippingType">
-                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ShippingType>())
-                                {
-                                    <option value="@val" selected="@(Model?.ShippingType == val)">@Localizer[EnumResourceKeys.ShippingType(val)]</option>
-                                }
-                            </select>
+                            <bbb-select>
+                                <select class="@field" id="shippingType" name="ShippingType">
+                                    @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ShippingType>())
+                                    {
+                                        <option value="@val" selected="@(Model?.ShippingType == val)">@Localizer[EnumResourceKeys.ShippingType(val)]</option>
+                                    }
+                                </select>
+                            </bbb-select>
                         </div>
                         <div>
                             <label for="shippingCost" class="@label">@Localizer["ItemEdit_ShippingCost"]</label>
@@ -162,12 +168,14 @@
                     <div class="mb-4 grid gap-4 md:grid-cols-2">
                         <div>
                             <label for="returnPolicy" class="@label">@Localizer["ItemEdit_ReturnPolicy"]</label>
-                            <select class="@field" id="returnPolicy" name="ReturnPolicy">
-                                @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ReturnPolicyType>())
-                                {
-                                    <option value="@val" selected="@(Model?.ReturnPolicy == val)">@Localizer[EnumResourceKeys.ReturnPolicy(val)]</option>
-                                }
-                            </select>
+                            <bbb-select>
+                                <select class="@field" id="returnPolicy" name="ReturnPolicy">
+                                    @foreach (var val in Enum.GetValues<BidByBits.Data.Models.ReturnPolicyType>())
+                                    {
+                                        <option value="@val" selected="@(Model?.ReturnPolicy == val)">@Localizer[EnumResourceKeys.ReturnPolicy(val)]</option>
+                                    }
+                                </select>
+                            </bbb-select>
                         </div>
                         <div>
                             <label for="returnDays" class="@label">@Localizer["ItemEdit_ReturnWindow"]</label>
@@ -191,12 +199,14 @@
                 </div>
                 <div class="p-5">
                     <label for="shippingCostResponsible" class="@label">@Localizer["ItemEdit_WhoPaysShipping"]</label>
-                    <select class="@field" id="shippingCostResponsible" name="ShippingCostResponsible">
-                        @foreach (var val in Enum.GetValues<BidByBits.Data.Models.CostResponsible>())
-                        {
-                            <option value="@val" selected="@(Model?.ShippingCostResponsible == val)">@Localizer[EnumResourceKeys.CostResponsible(val)]</option>
-                        }
-                    </select>
+                    <bbb-select>
+                        <select class="@field" id="shippingCostResponsible" name="ShippingCostResponsible">
+                            @foreach (var val in Enum.GetValues<BidByBits.Data.Models.CostResponsible>())
+                            {
+                                <option value="@val" selected="@(Model?.ShippingCostResponsible == val)">@Localizer[EnumResourceKeys.CostResponsible(val)]</option>
+                            }
+                        </select>
+                    </bbb-select>
                 </div>
             </div>
 
