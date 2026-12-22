@@ -1,4 +1,5 @@
 using BidByBits.Data;
+using BidByBits.Data.Models;
 using BidByBits.Services.Items;
 using BidByBits.Services.Seeding;
 using FluentAssertions;
@@ -586,12 +587,21 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         await EnsureAuthenticatedAsync();
         _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _token);
 
-        // "Cameras & Photo" (2) is a subcategory of "Electronics" (1).
+        using var scope = _factory.Services.CreateScope();
+        var itemService = scope.ServiceProvider.GetRequiredService<IItemService>();
+
+        // Resolve category ids by name — seed order must not leak into assertions.
+        var flatCats = await itemService.GetAllCategoriesFlatAsync();
+        var electronicsId = flatCats.Single(c => c.Name == "Electronics").Id;
+        var camerasId = flatCats.Single(c => c.Name == "Cameras & Photo").Id;
+        var unrelatedRootId = flatCats.Single(c => c.Name == "Fashion").Id;
+
+        // "Cameras & Photo" is a subcategory of "Electronics".
         var content = new FormUrlEncodedContent(new[]
         {
             new KeyValuePair<string, string>("Title", "Branch Filter Test Camera"),
             new KeyValuePair<string, string>("Description", "Verifies category branch filtering"),
-            new KeyValuePair<string, string>("CategoryId", "2"),
+            new KeyValuePair<string, string>("CategoryId", camerasId.ToString()),
             new KeyValuePair<string, string>("Type", "FixedPrice"),
             new KeyValuePair<string, string>("Condition", "Used"),
             new KeyValuePair<string, string>("StartPrice", "10.00"),
@@ -604,7 +614,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         var itemId = createdJson.GetProperty("id").GetInt32();
 
         // The root-category filter must include items from its subcategories…
-        var rootResponse = await _client.GetAsync("/api/items?categoryId=1&page=1&pageSize=100");
+        var rootResponse = await _client.GetAsync($"/api/items?categoryId={electronicsId}&page=1&pageSize=100");
         rootResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var rootJson = await rootResponse.Content.ReadFromJsonAsync<JsonElement>();
         var rootIds = rootJson.GetProperty("items").EnumerateArray()
@@ -612,7 +622,7 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         rootIds.Should().Contain(itemId);
 
         // …and an unrelated root must not.
-        var otherResponse = await _client.GetAsync("/api/items?categoryId=14&page=1&pageSize=100");
+        var otherResponse = await _client.GetAsync($"/api/items?categoryId={unrelatedRootId}&page=1&pageSize=100");
         otherResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var otherJson = await otherResponse.Content.ReadFromJsonAsync<JsonElement>();
         var otherIds = otherJson.GetProperty("items").EnumerateArray()
@@ -620,13 +630,158 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         otherIds.Should().NotContain(itemId);
 
         // The category tree aggregates active listing counts up to the roots.
-        using var scope = _factory.Services.CreateScope();
-        var itemService = scope.ServiceProvider.GetRequiredService<IItemService>();
         var tree = await itemService.GetCategoryTreeAsync();
         var electronics = tree.Single(c => c.Name == "Electronics");
         var cameras = electronics.Children.Single(c => c.Name == "Cameras & Photo");
         cameras.ItemCount.Should().BeGreaterThanOrEqualTo(1);
         electronics.ItemCount.Should().BeGreaterThanOrEqualTo(cameras.ItemCount);
+    }
+
+    [Fact]
+    public async Task CategoryTaxonomy_IsThreeTiersDeep_WithTreeOrderedFlatPaths()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var itemService = scope.ServiceProvider.GetRequiredService<IItemService>();
+
+        // Three tiers: 8 roots → subcategories → sub-subcategories.
+        var tree = await itemService.GetCategoryTreeAsync();
+        tree.Should().HaveCount(8);
+        tree.Should().OnlyContain(root => root.Children.Count > 0);
+        tree.SelectMany(r => r.Children).Should().OnlyContain(sub => sub.Children.Count > 0);
+        tree.SelectMany(r => r.Children).SelectMany(s => s.Children).Should().NotBeEmpty();
+
+        // The flat list is in tree order (parent before child) and carries the
+        // full display path for dropdowns.
+        var flat = await itemService.GetAllCategoriesFlatAsync();
+        flat.Should().HaveCount(await db.Categories.CountAsync());
+
+        var electronicsIdx = flat.FindIndex(c => c.Name == "Electronics");
+        var camerasIdx = flat.FindIndex(c => c.Name == "Cameras & Photo");
+        var lensesIdx = flat.FindIndex(c => c.Name == "Lenses & Filters");
+        electronicsIdx.Should().BeGreaterThanOrEqualTo(0).And.BeLessThan(camerasIdx);
+        camerasIdx.Should().BeGreaterThan(electronicsIdx).And.BeLessThan(lensesIdx);
+        flat[camerasIdx].Path.Should().Be("Electronics > Cameras & Photo");
+        flat[lensesIdx].Path.Should().Be("Electronics > Cameras & Photo > Lenses & Filters");
+        flat[camerasIdx].ParentName.Should().Be("Electronics");
+        flat[electronicsIdx].ParentName.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task CategorySeeder_Rerun_IsIdempotent()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var itemService = scope.ServiceProvider.GetRequiredService<IItemService>();
+
+        var before = await itemService.GetAllCategoriesFlatAsync();
+        await CategorySeeder.SeedCategoriesAsync(db);
+        var after = await itemService.GetAllCategoriesFlatAsync();
+
+        after.Should().HaveCount(before.Count);
+        after.Select(c => c.Id).Should().BeEquivalentTo(before.Select(c => c.Id));
+        // Names stay globally unique (the spec's contract for path display).
+        after.Select(c => c.Name).Distinct().Should().HaveCount(after.Count);
+    }
+
+    [Fact]
+    public async Task CategoryTree_HandCraftedParentCycle_StillSurfacedByTreeAndFlat()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var itemService = scope.ServiceProvider.GetRequiredService<IItemService>();
+
+        // A parent cycle can only arise from hand-crafted rows (seeder/API
+        // cannot produce one). Both tree and flat listings must surface the
+        // trapped nodes instead of silently dropping them.
+        var a = new Category { Name = "ZZ Cycle A" };
+        var b = new Category { Name = "ZZ Cycle B" };
+        db.Categories.AddRange(a, b);
+        await db.SaveChangesAsync();
+        a.ParentId = b.Id;
+        b.ParentId = a.Id;
+        await db.SaveChangesAsync();
+
+        try
+        {
+            var tree = await itemService.GetCategoryTreeAsync();
+            tree.Should().Contain(c => c.Name == "ZZ Cycle A");
+            tree.Should().Contain(c => c.Name == "ZZ Cycle B");
+
+            var flat = await itemService.GetAllCategoriesFlatAsync();
+            flat.Should().Contain(c => c.Name == "ZZ Cycle A");
+            flat.Should().Contain(c => c.Name == "ZZ Cycle B");
+        }
+        finally
+        {
+            // Restore the pristine taxonomy for the other tests.
+            a.ParentId = null;
+            b.ParentId = null;
+            await db.SaveChangesAsync();
+            db.Categories.RemoveRange(a, b);
+            await db.SaveChangesAsync();
+        }
+    }
+
+    [Theory]
+    [InlineData("iPhone 13 Pro 128GB Unlocked", "Smartphones")]
+    [InlineData("Canon EOS Mirrorless Camera with Lens", "DSLR & Mirrorless Cameras")]
+    [InlineData("Nike Air Max Running Sneakers Size 42", "Sneakers")]
+    [InlineData("Vintage Leather Sofa Mid Century", "Sofas & Sectionals")]
+    [InlineData("Harry Potter Novel Hardback", "Fiction & Literature")]
+    public async Task SuggestCategory_ReturnsBestMatch_ForTypicalTitles(string title, string expectedName)
+    {
+        var response = await _client.GetAsync("/api/items/suggest-category?q=" + Uri.EscapeDataString(title));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        json.GetProperty("name").GetString().Should().Be(expectedName);
+        json.GetProperty("path").GetString().Should().Contain(" > ");
+    }
+
+    [Fact]
+    public async Task SuggestCategory_NoMatch_ReturnsNoContent()
+    {
+        var response = await _client.GetAsync("/api/items/suggest-category?q=" + Uri.EscapeDataString("zzz qqq xxx"));
+        // No suggestion → 204 (Ok(null) collapses to No Content).
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task SearchPlacement_HeroOnlyOnHome_HeaderSuppressedThere()
+    {
+        var home = await _client.GetAsync("/");
+        home.StatusCode.Should().Be(HttpStatusCode.OK);
+        var homeHtml = await home.Content.ReadAsStringAsync();
+        // The home page carries exactly one search form — the hero one.
+        (homeHtml.Split("role=\"search\"").Length - 1).Should().Be(1);
+        homeHtml.Should().Contain("name=\"q\"");
+        homeHtml.Should().Contain("/Items/Browse");
+
+        var browse = await _client.GetAsync("/Items/Browse");
+        browse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var browseHtml = await browse.Content.ReadAsStringAsync();
+        // Every other page keeps the header + drawer search bars.
+        (browseHtml.Split("role=\"search\"").Length - 1).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Create_Page_CategoryIsARequiredSelect_WithThreeTierPaths()
+    {
+        var create = await _client.GetAsync("/Items/Create");
+        create.StatusCode.Should().Be(HttpStatusCode.OK);
+        var html = await create.Content.ReadAsStringAsync();
+
+        // The datalist + hidden-input combo is gone…
+        html.Should().NotContain("CategoryIdInput");
+        html.Should().NotContain("CategoryIdSearch");
+        html.Should().NotContain("<datalist");
+        // …replaced by a real, browser-validated select carrying full paths.
+        var categorySelect = Regex.Match(html, "<select[^>]*id=\"CategoryId\"[^>]*>");
+        categorySelect.Success.Should().BeTrue("the category must be a real <select>");
+        categorySelect.Value.Should().Contain("required");
+        html.Should().Contain("Electronics &gt; Cameras &amp; Photo");
+        // The auto-categorization wiring is present.
+        html.Should().Contain("suggest-category");
     }
 
     #endregion

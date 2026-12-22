@@ -34,22 +34,24 @@
                         <p class="@hint">@Localizer["Create_TitleHint"]</p>
                     </div>
 
-                    <!-- Category -->
+                    <!-- Category: a real (browser-validated) select; the
+                         product title auto-suggests one via the API below. -->
                     <div class="mb-4">
-                        <label for="CategoryIdInput" class="@label">@Localizer["Create_CategoryLabel"]</label>
-                        <input list="categoryList" id="CategoryIdInput" name="CategoryIdSearch" class="@field"
-                               placeholder="@Localizer["Create_CategoryPlaceholder"].Value" autocomplete="off" />
-                        <input type="hidden" id="CategoryId" name="CategoryId" asp-for="CategoryId" required />
-                        <datalist id="categoryList">
-                            @if (ViewBag.Categories != null)
-                            {
-                                foreach (var cat in (List<BidByBits.Data.Models.Dtos.CategoryFlatDto>)ViewBag.Categories)
+                        <label for="CategoryId" class="@label">@Localizer["Create_CategoryLabel"]</label>
+                        <bbb-select required-message="@Localizer["Select_Required"].Value">
+                            <select class="@field" id="CategoryId" name="CategoryId" asp-for="CategoryId" required>
+                                <option value="">@Localizer["Create_CategorySelect"]</option>
+                                @if (ViewBag.Categories != null)
                                 {
-                                    <option value="@cat.Name" data-id="@cat.Id"></option>
+                                    foreach (var cat in (List<BidByBits.Data.Models.Dtos.CategoryFlatDto>)ViewBag.Categories)
+                                    {
+                                        <option value="@cat.Id">@cat.Path</option>
+                                    }
                                 }
-                            }
-                        </datalist>
+                            </select>
+                        </bbb-select>
                         <p class="@hint">@Localizer["Create_CategoryHint"]</p>
+                        <p id="categorySuggestionHint" class="mt-1.5 hidden text-xs font-medium text-brand" role="status">@Localizer["Create_CategoryAutoFilled"]</p>
                     </div>
 
                     <!-- Condition -->
@@ -288,17 +290,48 @@
             document.getElementById('returnDaysField').classList.toggle('hidden', (policy === 0));
         }
 
-        // Keep the hidden CategoryId in sync with the category search box:
-        // picking a datalist entry fills the input with the option value
-        // (the category name); the option's data-id carries the real id.
-        function syncCategoryId() {
-            const search = document.getElementById('CategoryIdInput');
-            const hidden = document.getElementById('CategoryId');
-            if (!search || !hidden) return;
-            const text = search.value.trim().toLowerCase();
-            const match = Array.from(document.querySelectorAll('#categoryList option'))
-                .find(o => o.value.toLowerCase() === text);
-            hidden.value = match ? match.getAttribute('data-id') : '';
+        // Auto-categorization: suggest a category from the product title
+        // (debounced service call). The user always wins: once they touch
+        // the category widget — or the page reloads with a posted value —
+        // suggestions stop applying.
+        var categoryTouched = false;
+        var categorySuggestTimer = null;
+        // Monotonic request counter: a slow response for an older title must
+        // never overwrite the suggestion for the newest one.
+        var categorySuggestSeq = 0;
+
+        function applyCategorySuggestion(cat) {
+            var select = document.getElementById('CategoryId');
+            var hint = document.getElementById('categorySuggestionHint');
+            if (!select || !cat || !cat.id) return;
+            if (!select.querySelector('option[value="' + cat.id + '"]')) return;
+            select.value = String(cat.id);
+            // Keep the widget trigger + any listeners in sync with the change.
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            if (hint) hint.classList.remove('hidden');
+        }
+
+        function hideCategoryHint() {
+            var hint = document.getElementById('categorySuggestionHint');
+            if (hint) hint.classList.add('hidden');
+        }
+
+        function requestCategorySuggestion(title) {
+            var seq = ++categorySuggestSeq;
+            fetch('/api/items/suggest-category?q=' + encodeURIComponent(title), {
+                headers: { 'Accept': 'application/json' }
+            })
+                .then(function (res) {
+                    // 204 = no suggestion; anything non-OK is best-effort silence.
+                    if (!res.ok || res.status === 204) return null;
+                    return res.json();
+                })
+                .then(function (cat) {
+                    // Drop stale responses: only the newest request may apply.
+                    if (seq !== categorySuggestSeq) return;
+                    if (!categoryTouched) applyCategorySuggestion(cat);
+                })
+                .catch(function () { /* suggestions are best-effort */ });
         }
 
         function previewImages(event) {
@@ -324,10 +357,38 @@
             toggleShippingOptions();
             toggleReturnDays();
 
-            const catSearch = document.getElementById('CategoryIdInput');
-            if (catSearch) {
-                catSearch.addEventListener('input', syncCategoryId);
-                catSearch.addEventListener('change', syncCategoryId);
+            const catSelect = document.getElementById('CategoryId');
+            if (catSelect) {
+                // A re-displayed (posted) value means the user already chose.
+                if (catSelect.value) categoryTouched = true;
+                const catWrap = catSelect.closest('[data-bbb-select]');
+                if (catWrap) {
+                    // Real pointer/keyboard interaction = the user owns the field,
+                    // so any "detected from title" hint is no longer accurate.
+                    catWrap.addEventListener('pointerdown', function () { categoryTouched = true; hideCategoryHint(); });
+                    catWrap.addEventListener('keydown', function () { categoryTouched = true; hideCategoryHint(); });
+                }
+                // Trusted = a real user action on the native control (the
+                // auto-fill sync dispatches untrusted events and is ignored).
+                catSelect.addEventListener('change', function (e) {
+                    if (!e.isTrusted) return;
+                    categoryTouched = true;
+                    hideCategoryHint();
+                });
+            }
+
+            const titleInput = document.getElementById('Title');
+            if (titleInput) {
+                titleInput.addEventListener('input', function () {
+                    if (categoryTouched) return;
+                    clearTimeout(categorySuggestTimer);
+                    hideCategoryHint();
+                    const title = titleInput.value.trim();
+                    if (title.length < 3) return;
+                    categorySuggestTimer = setTimeout(function () {
+                        requestCategorySuggestion(title);
+                    }, 450);
+                });
             }
 
             // Drag & drop support for the photo upload zone

@@ -15,5 +15,7 @@ public interface IItemService
     Task<(bool Success, string? Error)> RemoveImageAsync(int imageId, int itemId, int ownerId);
     Task<List<CategoryTreeDto>> GetCategoryTreeAsync();
     Task<List<CategoryFlatDto>> GetAllCategoriesFlatAsync();
+    Task<CategorySuggestDto?> SuggestCategoryAsync(string? title);
+    Task<HomeHighlightsDto> GetHomeHighlightsAsync();
     Task<(bool Success, string? Error, ItemListDto Data)> SearchItemsAsync(string? query, int? categoryId, ItemType? type, ItemCondition? condition, decimal? minPrice, decimal? maxPrice, bool? bestOffer, string? sortBy, int page = 1, int pageSize = 20);
 }

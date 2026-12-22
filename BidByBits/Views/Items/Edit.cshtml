@@ -46,8 +46,7 @@
                                     <option value="">@Localizer["ItemEdit_SelectCategory"]</option>
                                     @foreach (var cat in ViewBag.Categories)
                                     {
-                                        var prefix = !string.IsNullOrEmpty(cat.ParentName) ? cat.ParentName + " > " : "";
-                                        <option value="@cat.Id" selected="@(Model?.CategoryId == cat.Id)">@(prefix)@cat.Name</option>
+                                        <option value="@cat.Id" selected="@(Model?.CategoryId == cat.Id)">@cat.Path</option>
                                     }
                                 </select>
                             </bbb-select>

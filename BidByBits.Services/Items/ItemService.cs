@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using System.Text.RegularExpressions;
 
 namespace BidByBits.Services.Items;
 
@@ -393,6 +394,32 @@ public class ItemService : IItemService
                 roots.Add(cat);
         }
 
+        // Safety net: rows trapped in a parent cycle (only hand-crafted data
+        // can produce them — the seeder and API cannot) are unreachable from
+        // any root and would silently vanish from the tree. Surface them as
+        // roots, detaching each from its (also trapped) parent so the
+        // structure stays cycle-free; mirrors GetAllCategoriesFlatAsync.
+        var reached = new HashSet<int>();
+        void MarkReached(CategoryTreeDto node)
+        {
+            if (!reached.Add(node.Id)) return;
+            foreach (var child in node.Children)
+                MarkReached(child);
+        }
+        foreach (var root in roots)
+            MarkReached(root);
+
+        foreach (var trapped in categoryMap.Values.Where(c => !reached.Contains(c.Id)).OrderBy(c => c.Id))
+        {
+            if (trapped.ParentId.HasValue
+                && categoryMap.TryGetValue(trapped.ParentId.Value, out var trappedParent)
+                && !reached.Contains(trappedParent.Id))
+            {
+                trappedParent.Children.Remove(trapped);
+            }
+            roots.Add(trapped);
+        }
+
         // Active listing counts aggregated up the tree, so a parent category
         // reports everything listed anywhere in its branch.
         var ownCounts = (await _db.Items
@@ -418,14 +445,221 @@ public class ItemService : IItemService
 
     public async Task<List<CategoryFlatDto>> GetAllCategoriesFlatAsync()
     {
-        var all = await _db.Categories.ToListAsync();
-        var catMap = all.ToDictionary(c => c.Id, c => c);
-        return all.Select(c => new CategoryFlatDto
+        var all = await _db.Categories.AsNoTracking().ToListAsync();
+        var childrenOf = all
+            .Where(c => c.ParentId.HasValue)
+            .GroupBy(c => c.ParentId!.Value)
+            .ToDictionary(g => g.Key, g => g.OrderBy(c => c.Name, StringComparer.Ordinal).ToList());
+
+        // Depth-first in tree order with the full "Parent > Child > …" path,
+        // so dropdowns read top-down instead of interleaving hierarchy levels.
+        var result = new List<CategoryFlatDto>();
+        var seen = new HashSet<int>();
+        foreach (var root in all.Where(c => c.ParentId is null).OrderBy(c => c.Name, StringComparer.Ordinal))
+            AppendCategoryFlat(root, childrenOf, null, null, result, seen);
+
+        // Safety net: any category whose parent chain never reaches a root
+        // (orphaned/cyclic rows) still gets listed.
+        foreach (var orphan in all.Where(c => !seen.Contains(c.Id)).OrderBy(c => c.Name, StringComparer.Ordinal))
         {
-            Id = c.Id,
-            Name = c.Name,
-            ParentName = c.ParentId.HasValue && catMap.TryGetValue(c.ParentId.Value, out var parent) ? parent.Name : null
-        }).OrderBy(c => c.ParentName ?? c.Name).ToList();
+            seen.Add(orphan.Id);
+            var parentName = orphan.ParentId.HasValue
+                ? all.FirstOrDefault(c => c.Id == orphan.ParentId.Value)?.Name
+                : null;
+            result.Add(new CategoryFlatDto { Id = orphan.Id, Name = orphan.Name, ParentName = parentName, Path = orphan.Name });
+        }
+
+        return result;
+    }
+
+    private static void AppendCategoryFlat(
+        Category category, Dictionary<int, List<Category>> childrenOf,
+        Category? parent, string? parentPath,
+        List<CategoryFlatDto> result, HashSet<int> seen)
+    {
+        if (!seen.Add(category.Id)) return; // cycle guard
+
+        var path = parentPath is null ? category.Name : parentPath + " > " + category.Name;
+        result.Add(new CategoryFlatDto
+        {
+            Id = category.Id,
+            Name = category.Name,
+            ParentName = parent?.Name,
+            Path = path
+        });
+
+        if (childrenOf.TryGetValue(category.Id, out var children))
+            foreach (var child in children)
+                AppendCategoryFlat(child, childrenOf, category, path, result, seen);
+    }
+
+    /// <summary>
+    /// Suggests a category for a product title by scoring every category's
+    /// seeded keywords and name tokens against the title. The strongest match
+    /// wins (ties prefer the deeper, more specific category); below
+    /// <see cref="MinSuggestScore"/> nothing is suggested.
+    /// </summary>
+    public async Task<CategorySuggestDto?> SuggestCategoryAsync(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return null;
+
+        var categories = await _db.Categories.AsNoTracking().OrderBy(c => c.Id).ToListAsync();
+        if (categories.Count == 0) return null;
+
+        var catMap = categories.ToDictionary(c => c.Id);
+        var titleLower = title.ToLowerInvariant();
+        var words = new HashSet<string>(
+            Regex.Matches(titleLower, "[a-z0-9]+").Select(m => m.Value), StringComparer.Ordinal);
+
+        Category? best = null;
+        var bestScore = 0;
+        var bestDepth = -1;
+
+        foreach (var category in categories)
+        {
+            var depth = GetCategoryDepth(category, catMap);
+            var score = ScoreCategoryMatch(category, titleLower, words) + depth;
+            // Strongest match wins; ties prefer the more specific category.
+            // Iteration order (Id) keeps the result deterministic.
+            if (score > bestScore || (score == bestScore && depth > bestDepth))
+            {
+                bestScore = score;
+                best = category;
+                bestDepth = depth;
+            }
+        }
+
+        if (best is null || bestScore < MinSuggestScore) return null;
+
+        return new CategorySuggestDto
+        {
+            Id = best.Id,
+            Name = best.Name,
+            Path = BuildCategoryPath(best, catMap)
+        };
+    }
+
+    private const int MinSuggestScore = 3;
+
+    private static readonly HashSet<string> CategoryStopWords =
+        new(StringComparer.Ordinal) { "and", "the", "for", "with", "from" };
+
+    private static int ScoreCategoryMatch(Category category, string titleLower, HashSet<string> words)
+    {
+        var score = 0;
+
+        // Category-name tokens: an exact word hit is strong, a prefix hit weaker.
+        foreach (var token in Tokenize(category.Name))
+        {
+            foreach (var word in words)
+            {
+                if (string.Equals(word, token, StringComparison.Ordinal))
+                {
+                    score += 3;
+                    break;
+                }
+                if (token.Length >= 4 && word.Length >= 4 &&
+                    (token.StartsWith(word, StringComparison.Ordinal) || word.StartsWith(token, StringComparison.Ordinal)))
+                {
+                    score += 2;
+                    break;
+                }
+            }
+        }
+
+        // Seeded keywords: a phrase hit in the title beats a single-word hit.
+        if (!string.IsNullOrWhiteSpace(category.Keywords))
+        {
+            foreach (var keyword in category.Keywords.Split(
+                         ',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var kw = keyword.ToLowerInvariant();
+                if (kw.Length == 0) continue;
+                if (titleLower.Contains(kw, StringComparison.Ordinal))
+                {
+                    score += 4;
+                }
+                else if (words.Contains(kw))
+                {
+                    score += 3;
+                }
+                else if (kw.Length >= 4 && words.Any(w => w.Length >= 4 &&
+                    (w.StartsWith(kw, StringComparison.Ordinal) || kw.StartsWith(w, StringComparison.Ordinal))))
+                {
+                    score += 1;
+                }
+            }
+        }
+
+        return score;
+    }
+
+    private static IEnumerable<string> Tokenize(string text) =>
+        Regex.Matches(text.ToLowerInvariant(), "[a-z0-9]+")
+            .Select(m => m.Value)
+            .Where(t => t.Length >= 3 && !CategoryStopWords.Contains(t));
+
+    private static int GetCategoryDepth(Category category, Dictionary<int, Category> catMap)
+    {
+        var depth = 0;
+        var current = category;
+        var guard = 0;
+        while (current.ParentId.HasValue && guard++ < 16 &&
+               catMap.TryGetValue(current.ParentId.Value, out var parent))
+        {
+            depth++;
+            current = parent;
+        }
+        return depth;
+    }
+
+    private static string BuildCategoryPath(Category category, Dictionary<int, Category> catMap)
+    {
+        var segments = new List<string>();
+        var current = category;
+        var guard = 0;
+        while (current is not null && guard++ < 16)
+        {
+            segments.Add(current.Name);
+            current = current.ParentId.HasValue && catMap.TryGetValue(current.ParentId.Value, out var parent)
+                ? parent
+                : null;
+        }
+        segments.Reverse();
+        return string.Join(" > ", segments);
+    }
+
+    /// <summary>
+    /// Home-page highlights computed over the whole catalogue: the flagship
+    /// live auction plus the total count of active auctions — not derived
+    /// from whatever page of newest listings the grid happens to show.
+    /// </summary>
+    public async Task<HomeHighlightsDto> GetHomeHighlightsAsync()
+    {
+        var now = DateTime.UtcNow;
+
+        var activeAuctionQuery = _db.Items
+            .Include(i => i.Category)
+            .Include(i => i.Bids)
+            .Where(i => i.Type == ItemType.Auction && i.Status == ItemStatus.Active);
+
+        var activeAuctionCount = await activeAuctionQuery.CountAsync();
+
+        // Feature the most premium live lot (highest bid, then most bids) so
+        // the hero shows a flagship auction with a comfortable runway; fall
+        // back to soonest-ending when nothing has bids yet.
+        var liveLot = await activeAuctionQuery
+            .Where(i => i.AuctionEnd.HasValue && i.AuctionEnd.Value > now)
+            .OrderByDescending(i => i.CurrentHighestBid)
+            .ThenByDescending(i => i.Bids.Count)
+            .ThenBy(i => i.AuctionEnd)
+            .FirstOrDefaultAsync();
+
+        return new HomeHighlightsDto
+        {
+            LiveLot = liveLot is null ? null : MapToSummaryDto(liveLot),
+            ActiveAuctionCount = activeAuctionCount
+        };
     }
 
     public async Task<(bool Success, string? Error, ItemListDto Data)> SearchItemsAsync(

@@ -280,8 +280,9 @@
     <data name="Create_TitlePlaceholder" xml:space="preserve"><value>напр. Винтилен обектив — Canon FD 50mm f/1.4</value></data>
     <data name="Create_TitleHint" xml:space="preserve"><value>Макс. 80 символа — бъдете конкретни!</value></data>
     <data name="Create_CategoryLabel" xml:space="preserve"><value>Категория</value></data>
-    <data name="Create_CategoryPlaceholder" xml:space="preserve"><value>Въведете, за да търсите категории...</value></data>
-    <data name="Create_CategoryHint" xml:space="preserve"><value>Въведете, за да търсите, след това изберете от падащото меню</value></data>
+    <data name="Create_CategorySelect" xml:space="preserve"><value>Изберете категория...</value></data>
+    <data name="Create_CategoryHint" xml:space="preserve"><value>Изберете категория от списъка, или я оставете да се определи автоматично по заглавието.</value></data>
+    <data name="Create_CategoryAutoFilled" xml:space="preserve"><value>Категорията е определена автоматично по заглавието.</value></data>
     <data name="Create_ConditionLabel" xml:space="preserve"><value>Състояние</value></data>
     <data name="Create_ConditionSelect" xml:space="preserve"><value>Изберете състояние...</value></data>
     <data name="Create_ConditionOther" xml:space="preserve"><value>Друго</value></data>

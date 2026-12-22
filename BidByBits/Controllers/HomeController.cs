@@ -26,6 +26,12 @@ public class HomeController : Controller
             ViewBag.LatestItems = result.Data.Items;
         }
 
+        // Hero highlights come from dedicated catalogue-wide queries — not
+        // from the newest-8 grid above.
+        var highlights = await _itemService.GetHomeHighlightsAsync();
+        ViewBag.LiveLot = highlights.LiveLot;
+        ViewBag.ActiveAuctionCount = highlights.ActiveAuctionCount;
+
         ViewBag.Categories = await _itemService.GetCategoryTreeAsync();
 
         return View();

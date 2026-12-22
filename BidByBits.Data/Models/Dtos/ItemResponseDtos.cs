@@ -63,6 +63,27 @@ public class CategoryFlatDto
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? ParentName { get; set; }
+    /// <summary>
+    /// Full display path from the root, e.g.
+    /// "Electronics &gt; Cameras &amp; Photo &gt; Lenses &amp; Filters".
+    /// </summary>
+    public string Path { get; set; } = string.Empty;
+}
+
+public class CategorySuggestDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Path { get; set; } = string.Empty;
+}
+
+/// <summary>Home-page highlights computed over the whole catalogue (not just
+/// the newest page of listings): the flagship live auction plus the total
+/// count of active auctions.</summary>
+public class HomeHighlightsDto
+{
+    public ItemSummaryDto? LiveLot { get; set; }
+    public int ActiveAuctionCount { get; set; }
 }
 
 public class ImageUploadResultDto

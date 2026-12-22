@@ -95,8 +95,7 @@
                             <option value="">@Localizer["Browse_AllCategories"]</option>
                             @foreach (var cat in cats)
                             {
-                                var prefix = !string.IsNullOrEmpty(cat.ParentName) ? cat.ParentName + " > " : "";
-                                <option value="@cat.Id" selected="@(ViewBag.SelectedCategory == cat.Id)">@(prefix)@cat.Name</option>
+                                <option value="@cat.Id" selected="@(ViewBag.SelectedCategory == cat.Id)">@cat.Path</option>
                             }
                         </select>
                     </bbb-select>

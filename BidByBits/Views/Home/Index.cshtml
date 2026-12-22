@@ -3,19 +3,11 @@
     ViewData["Title"] = Localizer["Home_Title"];
     var items = ViewBag.LatestItems as System.Collections.Generic.IEnumerable<BidByBits.Data.Models.Dtos.ItemSummaryDto>;
     var itemList = (items ?? Enumerable.Empty<BidByBits.Data.Models.Dtos.ItemSummaryDto>()).ToList();
-    // Feature the most premium live lot (highest bid, then most bids) so the
-    // hero shows a flagship auction with a comfortable runway; fall back to
-    // soonest-ending when nothing has bids yet.
-    var liveLot = itemList
-        .Where(i => i.Type == BidByBits.Data.Models.ItemType.Auction
-            && i.Status == BidByBits.Data.Models.ItemStatus.Active
-            && i.AuctionEnd.HasValue && i.AuctionEnd.Value > DateTime.UtcNow)
-        .OrderByDescending(i => i.CurrentHighestBid)
-        .ThenByDescending(i => i.BidCount)
-        .ThenBy(i => i.AuctionEnd)
-        .FirstOrDefault();
-    var activeAuctionCount = itemList.Count(i =>
-        i.Type == BidByBits.Data.Models.ItemType.Auction && i.Status == BidByBits.Data.Models.ItemStatus.Active);
+    // Hero highlights (flagship live lot + active auction count) come from
+    // the controller's dedicated catalogue-wide queries — not from the
+    // newest-8 grid below, which would miss everything older.
+    var liveLot = ViewBag.LiveLot as BidByBits.Data.Models.Dtos.ItemSummaryDto;
+    var activeAuctionCount = (int)(ViewBag.ActiveAuctionCount ?? 0);
 }
 
 <!-- ===== Hero: quiet statement + live lot ===== -->
@@ -30,6 +22,27 @@
         }
         <h1 class="font-display text-[2.1rem] font-extrabold leading-[1.12] tracking-tight text-ink sm:text-[2.6rem]">@Localizer["Home_HeroTitle"]</h1>
         <p class="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">@Localizer["Home_HeroSubtitle"]</p>
+
+        <form asp-controller="Items" asp-action="Browse" method="get" role="search"
+              class="mt-7 flex max-w-xl flex-col gap-2 sm:flex-row">
+            <div class="relative flex-1">
+                <bbb-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+                <input type="search" name="q" placeholder="@Localizer["Home_SearchPlaceholder"].Value"
+                       aria-label="@Localizer["Home_Search"].Value"
+                       class="w-full rounded-md border border-edge bg-surface py-2.5 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/25" />
+            </div>
+            <bbb-select>
+                <select name="type" aria-label="@Localizer["Home_AllTypes"].Value"
+                        class="w-full rounded-md border border-edge bg-surface px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand sm:w-40">
+                    <option value="">@Localizer["Home_AllTypes"]</option>
+                    <option value="Auction">@Localizer["Home_Auctions"]</option>
+                    <option value="FixedPrice">@Localizer["Home_FixedPrice"]</option>
+                </select>
+            </bbb-select>
+            <bbb-button variant="primary" class="shrink-0">
+                <bbb-icon name="search" class="h-4 w-4" /> @Localizer["Home_Search"]
+            </bbb-button>
+        </form>
 
         <div class="mt-5 flex flex-wrap gap-2.5">
             <bbb-button variant="secondary" href="#lots">@Localizer["Home_BrowseCta"]</bbb-button>

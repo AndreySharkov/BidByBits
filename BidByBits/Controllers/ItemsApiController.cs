@@ -60,6 +60,16 @@ public class ItemsApiController : ControllerBase
         return Ok(categories);
     }
 
+    // GET: /api/items/suggest-category?q=<product title>
+    // Returns the best-matching category for a product title (204 when
+    // nothing matches); used by the Create page to auto-fill the category.
+    [HttpGet("suggest-category")]
+    public async Task<IActionResult> SuggestCategory([FromQuery] string? q)
+    {
+        var suggestion = await _itemService.SuggestCategoryAsync(q);
+        return Ok(suggestion);
+    }
+
     // GET: /api/items/{id}
     [HttpGet("{id}")]
     public async Task<IActionResult> GetItem(int id)

@@ -280,8 +280,9 @@
     <data name="Create_TitlePlaceholder" xml:space="preserve"><value>e.g. Vintage Camera Lens — Canon FD 50mm f/1.4</value></data>
     <data name="Create_TitleHint" xml:space="preserve"><value>Max 80 characters — be specific!</value></data>
     <data name="Create_CategoryLabel" xml:space="preserve"><value>Category</value></data>
-    <data name="Create_CategoryPlaceholder" xml:space="preserve"><value>Type to search categories...</value></data>
-    <data name="Create_CategoryHint" xml:space="preserve"><value>Type to search, then select from the dropdown</value></data>
+    <data name="Create_CategorySelect" xml:space="preserve"><value>Select a category...</value></data>
+    <data name="Create_CategoryHint" xml:space="preserve"><value>Pick a category from the list, or let it be detected automatically from the title.</value></data>
+    <data name="Create_CategoryAutoFilled" xml:space="preserve"><value>Category detected from the title.</value></data>
     <data name="Create_ConditionLabel" xml:space="preserve"><value>Condition</value></data>
     <data name="Create_ConditionSelect" xml:space="preserve"><value>Select condition...</value></data>
     <data name="Create_ConditionOther" xml:space="preserve"><value>Other</value></data>
