@@ -8,10 +8,10 @@
 
 <div class="animate-rise mx-auto max-w-xl">
     <!-- ===== Item summary ===== -->
-    <div class="mb-5 overflow-hidden rounded-2xl border border-edge bg-surface shadow-card">
+    <div class="mb-5 overflow-hidden rounded-lg border border-edge bg-surface shadow-card">
         <div class="p-6 text-center sm:p-7">
             <p class="mb-1.5 text-[11px] font-bold uppercase tracking-wide text-faint">@Localizer["PlaceBid_Item"]</p>
-            <h1 class="mb-5 font-display text-2xl leading-snug text-ink">@ViewBag.ItemTitle</h1>
+            <h1 class="mb-5 font-display font-bold tracking-tight text-2xl leading-snug text-ink">@ViewBag.ItemTitle</h1>
             <dl class="mx-auto max-w-sm space-y-2.5 text-left text-sm">
                 <div class="flex items-baseline justify-between gap-3 border-b border-edge pb-2.5">
                     <dt class="text-muted">@Localizer["PlaceBid_CurrentHighestBid"]</dt>
@@ -46,7 +46,7 @@
     </div>
 
     <!-- ===== Bid form ===== -->
-    <div class="overflow-hidden rounded-2xl border border-edge bg-surface shadow-lift">
+    <div class="overflow-hidden rounded-lg border border-edge bg-surface shadow-lift">
         <div class="flex items-center gap-2.5 border-b border-edge bg-surface2 px-5 py-3.5">
             <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-soft text-brand">
                 <bbb-icon name="gavel" class="h-4 w-4" />
@@ -61,7 +61,7 @@
                         @Localizer["PlaceBid_YourBidAmount"]
                     </label>
                     <input type="number" id="amount" name="Amount" value="@Model.Amount" step="0.01" min="@ViewBag.MinBid"
-                           class="w-full rounded-xl border bg-canvas px-4 py-3.5 text-center font-mono text-2xl font-bold text-ink outline-none transition @(amountHasErrors ? "border-out focus:ring-2 focus:ring-out/30" : "border-edge focus:border-brand focus:ring-2 focus:ring-brand/30")"
+                           class="w-full rounded-lg border bg-canvas px-4 py-3.5 text-center font-mono text-2xl font-bold text-ink outline-none transition @(amountHasErrors ? "border-out focus:ring-2 focus:ring-out/30" : "border-edge focus:border-brand focus:ring-2 focus:ring-brand/30")"
                            aria-describedby="@(amountHasErrors ? "amount-error" : null)"
                            aria-invalid="@(amountHasErrors ? "true" : null)" />
                     @if (amountHasErrors)

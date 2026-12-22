@@ -23,7 +23,7 @@ public class BbbEmptyTagHelper : TagHelper
         output.Attributes.SetAttribute(
             "class",
             string.Join(' ',
-                "flex flex-col items-center justify-center rounded-xl border border-edge bg-surface px-6 py-16 text-center shadow-card",
+                "flex flex-col items-center justify-center rounded-lg border border-edge bg-surface px-6 py-14 text-center shadow-card",
                 context.CallerClass()));
 
         var iconSvg = Icons.Get(Icon);
@@ -34,10 +34,10 @@ public class BbbEmptyTagHelper : TagHelper
 
         // PreContent renders inside the element, before the child content (the CTA slot).
         output.PreContent.SetHtmlContent($$"""
-            <span class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-brand">
-                <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">[[ICON]]</svg>
+            <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-brand-soft text-brand">
+                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">[[ICON]]</svg>
             </span>
-            <h3 class="font-display text-xl text-ink">[[TITLE]]</h3>
+            <h3 class="font-display font-bold tracking-tight text-xl text-ink">[[TITLE]]</h3>
             [[TEXT]]
             """.Replace("[[ICON]]", iconSvg).Replace("[[TITLE]]", title).Replace("[[TEXT]]", text));
 

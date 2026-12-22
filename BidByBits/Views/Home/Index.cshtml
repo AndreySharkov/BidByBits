@@ -13,114 +13,109 @@
         i.Type == BidByBits.Data.Models.ItemType.Auction && i.Status == BidByBits.Data.Models.ItemStatus.Active);
 }
 
-<!-- ===== Hero: editorial statement + live lot ===== -->
-<section class="animate-rise relative mb-10 overflow-hidden rounded-3xl border border-edge bg-surface shadow-card">
-    <div class="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-brand/15 blur-3xl" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -bottom-40 -left-24 h-80 w-80 rounded-full bg-star/15 blur-3xl" aria-hidden="true"></div>
+<!-- ===== Hero: quiet statement + live lot ===== -->
+<section class="animate-rise mb-10 grid items-stretch gap-5 border-b border-edge pb-10 lg:grid-cols-[1.2fr_1fr]">
+    <div class="flex flex-col justify-center pt-4 lg:pt-8">
+        @if (activeAuctionCount > 0)
+        {
+            <p class="mb-4 inline-flex w-fit items-center gap-2 rounded-md border border-edge bg-surface px-2.5 py-1 text-xs font-semibold text-muted">
+                <span class="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-urgent"></span>
+                @activeAuctionCount @Localizer["Home_ActiveAuctions"]
+            </p>
+        }
+        <h1 class="font-display text-[2.1rem] font-extrabold leading-[1.12] tracking-tight text-ink sm:text-[2.6rem]">@Localizer["Home_HeroTitle"]</h1>
+        <p class="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">@Localizer["Home_HeroSubtitle"]</p>
 
-    <div class="relative grid items-center gap-10 p-7 sm:p-10 lg:grid-cols-[1.15fr_1fr] lg:p-12">
-        <div>
-            @if (activeAuctionCount > 0)
-            {
-                <p class="mb-5 inline-flex items-center gap-2 rounded-full border border-edge bg-surface2 px-3.5 py-1.5 text-xs font-semibold text-muted">
-                    <span class="h-2 w-2 animate-pulse-dot rounded-full bg-urgent text-urgent"></span>
-                    @activeAuctionCount @Localizer["Home_ActiveAuctions"]
-                </p>
-            }
-            <h1 class="font-display text-4xl leading-[1.08] text-ink sm:text-5xl">@Localizer["Home_HeroTitle"]</h1>
-            <p class="mt-5 max-w-md text-base leading-relaxed text-muted">@Localizer["Home_HeroSubtitle"]</p>
-
-            <form asp-controller="Items" asp-action="Browse" method="get" role="search"
-                  class="mt-8 flex max-w-xl flex-col gap-2.5 sm:flex-row">
-                <div class="relative flex-1">
-                    <bbb-icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
-                    <input type="search" name="q" placeholder="@Localizer["Home_SearchPlaceholder"]"
-                           aria-label="@Localizer["Home_Search"].Value"
-                           class="w-full rounded-xl border border-edge bg-canvas py-3 pl-10 pr-4 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30" />
-                </div>
-                <select name="type" aria-label="@Localizer["Home_AllTypes"].Value"
-                        class="rounded-xl border border-edge bg-canvas px-3.5 py-3 text-sm text-ink outline-none transition focus:border-brand sm:w-44">
-                    <option value="">@Localizer["Home_AllTypes"]</option>
-                    <option value="Auction">@Localizer["Home_Auctions"]</option>
-                    <option value="FixedPrice">@Localizer["Home_FixedPrice"]</option>
-                </select>
-                <bbb-button variant="primary" size="lg" class="shrink-0">
-                    <bbb-icon name="search" class="h-4 w-4" /> @Localizer["Home_Search"]
-                </bbb-button>
-            </form>
-
-            <div class="mt-6 flex flex-wrap gap-3">
-                <bbb-button variant="cta" href="#lots">@Localizer["Home_BrowseCta"]</bbb-button>
-                <bbb-button variant="secondary" href="@Url.Action("Help", "Home")">@Localizer["Home_HowItWorks"]</bbb-button>
+        <form asp-controller="Items" asp-action="Browse" method="get" role="search"
+              class="mt-7 flex max-w-xl flex-col gap-2 sm:flex-row">
+            <div class="relative flex-1">
+                <bbb-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+                <input type="search" name="q" placeholder="@Localizer["Home_SearchPlaceholder"]"
+                       aria-label="@Localizer["Home_Search"].Value"
+                       class="w-full rounded-md border border-edge bg-surface py-2.5 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/25" />
             </div>
-        </div>
+            <select name="type" aria-label="@Localizer["Home_AllTypes"].Value"
+                    class="rounded-md border border-edge bg-surface px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand sm:w-40">
+                <option value="">@Localizer["Home_AllTypes"]</option>
+                <option value="Auction">@Localizer["Home_Auctions"]</option>
+                <option value="FixedPrice">@Localizer["Home_FixedPrice"]</option>
+            </select>
+            <bbb-button variant="primary" class="shrink-0">
+                <bbb-icon name="search" class="h-4 w-4" /> @Localizer["Home_Search"]
+            </bbb-button>
+        </form>
 
-        @if (liveLot != null)
-        {
-            <aside class="overflow-hidden rounded-2xl border border-edge bg-canvas shadow-lift" aria-label="@Localizer["Home_LiveLot"].Value">
-                <div class="flex items-center justify-between gap-3 border-b border-edge bg-surface2 px-4 py-2.5">
-                    <bbb-badge variant="urgent" live>@Localizer["Home_LiveLot"]</bbb-badge>
-                    <bbb-countdown end="@liveLot.AuctionEnd.Value"
-                                   day-suffix="@Localizer["Countdown_DaySuffix"].Value"
-                                   ended-text="@Localizer["Countdown_Ended"].Value"
-                                   class="text-sm" />
-                </div>
-                <a asp-controller="Items" asp-action="Detail" asp-route-id="@liveLot.Id" class="group block">
-                    <div class="relative h-44 overflow-hidden bg-surface2">
-                        @if (!string.IsNullOrEmpty(liveLot.PrimaryImageUrl))
-                        {
-                            <img src="@liveLot.PrimaryImageUrl" alt="@liveLot.Title" loading="lazy"
-                                 class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:group-hover:scale-100" />
-                        }
-                        else
-                        {
-                            <div class="grid h-full w-full place-items-center bg-gradient-to-br from-brand-soft via-surface2 to-star/20 text-brand">
-                                <bbb-icon name="gavel" class="h-12 w-12" />
-                            </div>
-                        }
-                    </div>
-                    <div class="p-4">
-                        <p class="line-clamp-1 text-sm font-semibold text-ink transition-colors group-hover:text-brand">@liveLot.Title</p>
-                        <div class="mt-1.5 flex items-baseline justify-between gap-2">
-                            <span class="text-xs text-faint">
-                                @(liveLot.BidCount > 0 ? Localizer["Detail_CurrentBid"] : Localizer["StartPrice"])
-                            </span>
-                            <span class="font-mono text-lg font-bold text-ink">
-                                лв @((liveLot.BidCount > 0 ? liveLot.CurrentHighestBid : liveLot.StartPrice).ToString("F2"))
-                            </span>
-                        </div>
-                    </div>
-                </a>
-                <div class="px-4 pb-4">
-                    <bbb-button variant="cta" size="sm"
-                                href="@Url.Action("Detail", "Items", new { id = liveLot.Id })" class="w-full">
-                        <bbb-icon name="gavel" class="h-4 w-4" /> @Localizer["Detail_PlaceBid"]
-                    </bbb-button>
-                </div>
-            </aside>
-        }
-        else
-        {
-            <aside class="grid place-items-center rounded-2xl border border-edge bg-gradient-to-br from-brand-soft via-surface to-star/20 p-10 text-center shadow-lift">
-                <div>
-                    <span class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-brand-fill text-on-brand shadow-sm">
-                        <bbb-icon name="gavel" class="h-7 w-7" />
-                    </span>
-                    <h2 class="font-display text-xl text-ink">@Localizer["Home_NoItemsYet"]</h2>
-                    <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted">@Localizer["Home_BeFirst"]</p>
-                    <bbb-button variant="primary" class="mt-5" href="@Url.Action("Register", "Auth")">
-                        @Localizer["Home_StartSelling"]
-                    </bbb-button>
-                </div>
-            </aside>
-        }
+        <div class="mt-5 flex flex-wrap gap-2.5">
+            <bbb-button variant="secondary" href="#lots">@Localizer["Home_BrowseCta"]</bbb-button>
+            <bbb-button variant="ghost" href="@Url.Action("Help", "Home")">@Localizer["Home_HowItWorks"]</bbb-button>
+        </div>
     </div>
+
+    @if (liveLot != null)
+    {
+        <aside class="overflow-hidden rounded-lg border border-edge bg-surface shadow-card" aria-label="@Localizer["Home_LiveLot"].Value">
+            <div class="flex items-center justify-between gap-3 border-b border-edge bg-surface2 px-4 py-2">
+                <bbb-badge variant="urgent" live>@Localizer["Home_LiveLot"]</bbb-badge>
+                <bbb-countdown end="@liveLot.AuctionEnd.Value"
+                               day-suffix="@Localizer["Countdown_DaySuffix"].Value"
+                               ended-text="@Localizer["Countdown_Ended"].Value"
+                               class="text-sm" />
+            </div>
+            <a asp-controller="Items" asp-action="Detail" asp-route-id="@liveLot.Id" class="group block">
+                <div class="relative aspect-[16/9] overflow-hidden bg-surface2">
+                    @if (!string.IsNullOrEmpty(liveLot.PrimaryImageUrl))
+                    {
+                        <img src="@liveLot.PrimaryImageUrl" alt="@liveLot.Title" loading="lazy"
+                             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:group-hover:scale-100" />
+                    }
+                    else
+                    {
+                        <div class="grid h-full w-full place-items-center bg-surface2 text-faint">
+                            <bbb-icon name="gavel" class="h-10 w-10" />
+                        </div>
+                    }
+                </div>
+                <div class="p-4">
+                    <p class="line-clamp-1 text-sm font-semibold text-ink transition-colors group-hover:text-brand">@liveLot.Title</p>
+                    <div class="mt-1.5 flex items-baseline justify-between gap-2">
+                        <span class="text-xs text-faint">
+                            @(liveLot.BidCount > 0 ? Localizer["Detail_CurrentBid"] : Localizer["StartPrice"])
+                        </span>
+                        <span class="font-mono text-lg font-bold text-ink">
+                            лв @((liveLot.BidCount > 0 ? liveLot.CurrentHighestBid : liveLot.StartPrice).ToString("F2"))
+                        </span>
+                    </div>
+                </div>
+            </a>
+            <div class="px-4 pb-4">
+                <bbb-button variant="primary" size="sm"
+                            href="@Url.Action("Detail", "Items", new { id = liveLot.Id })" class="w-full">
+                    <bbb-icon name="gavel" class="h-4 w-4" /> @Localizer["Detail_PlaceBid"]
+                </bbb-button>
+            </div>
+        </aside>
+    }
+    else
+    {
+        <aside class="grid place-items-center rounded-lg border border-edge bg-surface p-8 text-center shadow-card">
+            <div>
+                <span class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-md bg-brand-soft text-brand">
+                    <bbb-icon name="gavel" class="h-6 w-6" />
+                </span>
+                <h2 class="text-lg font-bold text-ink">@Localizer["Home_NoItemsYet"]</h2>
+                <p class="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-muted">@Localizer["Home_BeFirst"]</p>
+                <bbb-button variant="primary" class="mt-4" href="@Url.Action("Register", "Auth")">
+                    @Localizer["Home_StartSelling"]
+                </bbb-button>
+            </div>
+        </aside>
+    }
 </section>
 
 <!-- ===== Category pills ===== -->
-<div class="mb-10 flex flex-wrap justify-center gap-2">
+<div class="mb-10 flex flex-wrap gap-2">
     <a asp-controller="Items" asp-action="Browse"
-       class="rounded-full border border-brand bg-brand-soft px-4 py-2 text-[13px] font-semibold text-brand shadow-card">
+       class="rounded-md border border-brand bg-brand-soft px-3 py-1.5 text-[13px] font-semibold text-brand">
         @Localizer["Home_All"]
     </a>
     @foreach (var (routeKey, routeValue, labelKey) in new[]
@@ -133,7 +128,7 @@
     })
     {
         <a asp-controller="Items" asp-action="Browse" asp-all-route-data="new Dictionary<string, string> { [routeKey] = routeValue }"
-           class="rounded-full border border-edge bg-surface px-4 py-2 text-[13px] font-semibold text-muted shadow-card transition-all hover:-translate-y-0.5 hover:border-brand hover:text-brand motion-reduce:hover:translate-y-0">
+           class="rounded-md border border-edge bg-surface px-3 py-1.5 text-[13px] font-semibold text-muted transition-colors hover:border-brand hover:text-brand">
             @Localizer[labelKey]
         </a>
     }
@@ -141,8 +136,8 @@
 
 <!-- ===== Latest listings ===== -->
 <section id="lots" class="mb-12 scroll-mt-24">
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 class="font-display text-2xl text-ink">@Localizer["Home_LatestListings"]</h2>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-edge pb-3">
+        <h2 class="text-xl font-bold tracking-tight text-ink">@Localizer["Home_LatestListings"]</h2>
         <bbb-button variant="ghost" size="sm" href="@Url.Action("Browse", "Items")">
             @Localizer["Home_ViewAll"] <bbb-icon name="arrow-right" class="h-4 w-4" />
         </bbb-button>
@@ -156,7 +151,7 @@
                 var isAuction = item.Type == BidByBits.Data.Models.ItemType.Auction;
                 var timeLeft = isAuction && item.AuctionEnd.HasValue ? item.AuctionEnd.Value - DateTime.UtcNow : (TimeSpan?)null;
                 <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id"
-                   class="item-card group flex h-full flex-col overflow-hidden rounded-xl border border-edge bg-surface shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                   class="item-card group flex h-full flex-col overflow-hidden rounded-lg border border-edge bg-surface transition-colors hover:border-brand/60">
                     <div class="relative aspect-[4/3] overflow-hidden bg-surface2">
                         @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
                         {
@@ -175,7 +170,7 @@
                             </bbb-badge>
                         </span>
                     </div>
-                    <div class="flex flex-1 flex-col gap-1 p-4">
+                    <div class="flex flex-1 flex-col gap-1 p-3.5">
                         <div class="line-clamp-2 text-sm font-semibold leading-snug text-ink transition-colors group-hover:text-brand">
                             @item.Title
                         </div>
@@ -224,21 +219,21 @@
 
 <!-- ===== How it works ===== -->
 <section class="mb-4">
-    <h2 class="mb-8 text-center font-display text-2xl text-ink">@Localizer["Home_HowItWorks"]</h2>
+    <h2 class="mb-5 text-xl font-bold tracking-tight text-ink">@Localizer["Home_HowItWorks"]</h2>
     <div class="grid gap-4 md:grid-cols-3">
-        <div class="rounded-2xl border border-edge bg-surface p-6 text-center shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:hover:translate-y-0">
-            <div class="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-full bg-brand-soft font-display text-lg text-brand">1</div>
-            <h3 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Home_BrowseDiscover"]</h3>
+        <div class="rounded-lg border border-edge bg-surface p-5">
+            <div class="mb-3 font-mono text-xs font-bold text-brand">01</div>
+            <h3 class="mb-1.5 text-[15px] font-bold text-ink">@Localizer["Home_BrowseDiscover"]</h3>
             <p class="text-sm leading-relaxed text-muted">@Localizer["Home_BrowseDiscoverDesc"]</p>
         </div>
-        <div class="rounded-2xl border border-edge bg-surface p-6 text-center shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:hover:translate-y-0">
-            <div class="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-full bg-brand-soft font-display text-lg text-brand">2</div>
-            <h3 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Home_BidOrBuy"]</h3>
+        <div class="rounded-lg border border-edge bg-surface p-5">
+            <div class="mb-3 font-mono text-xs font-bold text-brand">02</div>
+            <h3 class="mb-1.5 text-[15px] font-bold text-ink">@Localizer["Home_BidOrBuy"]</h3>
             <p class="text-sm leading-relaxed text-muted">@Localizer["Home_BidOrBuyDesc"]</p>
         </div>
-        <div class="rounded-2xl border border-edge bg-surface p-6 text-center shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-lift motion-reduce:hover:translate-y-0">
-            <div class="mx-auto mb-4 grid h-11 w-11 place-items-center rounded-full bg-brand-soft font-display text-lg text-brand">3</div>
-            <h3 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Home_SellYourItems"]</h3>
+        <div class="rounded-lg border border-edge bg-surface p-5">
+            <div class="mb-3 font-mono text-xs font-bold text-brand">03</div>
+            <h3 class="mb-1.5 text-[15px] font-bold text-ink">@Localizer["Home_SellYourItems"]</h3>
             <p class="text-sm leading-relaxed text-muted">@Localizer["Home_SellYourItemsDesc"]</p>
         </div>
     </div>

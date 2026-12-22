@@ -26,7 +26,9 @@ public class BbbIconTagHelper : TagHelper
         }
 
         output.TagName = "svg";
-        output.TagMode = TagMode.SelfClosing;
+        // StartTagAndEndTag (not SelfClosing) — a self-closing output drops the
+        // child Content set below, leaving an empty <svg />.
+        output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("viewBox", "0 0 24 24");
         output.Attributes.SetAttribute("fill", "none");
         output.Attributes.SetAttribute("stroke", "currentColor");

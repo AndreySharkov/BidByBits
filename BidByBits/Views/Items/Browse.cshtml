@@ -36,8 +36,8 @@
 }
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-    <h1 class="flex items-center gap-3 font-display text-3xl text-ink">
-        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+    <h1 class="flex items-center gap-3 font-display font-bold tracking-tight text-3xl text-ink">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
             <bbb-icon name="grid" class="h-5 w-5" />
         </span>
         @Localizer["Browse_Heading"]
@@ -51,7 +51,7 @@
 <div class="grid gap-6 lg:grid-cols-4">
     <!-- ===== Sidebar filters ===== -->
     <aside class="lg:col-span-1">
-        <div class="rounded-2xl border border-edge bg-surface p-5 shadow-card lg:sticky lg:top-24">
+        <div class="rounded-lg border border-edge bg-surface p-5 shadow-card lg:sticky lg:top-24">
             <h2 class="mb-5 flex items-center gap-2 text-sm font-bold text-ink">
                 <bbb-icon name="filter" class="h-4 w-4 text-brand" /> @Localizer["Browse_Filters"]
             </h2>
@@ -141,7 +141,7 @@
                     var timeLeft = isAuction && item.AuctionEnd.HasValue ? item.AuctionEnd.Value - DateTime.UtcNow : (TimeSpan?)null;
                     var isEndingSoon = timeLeft is { TotalSeconds: > 0 } tl && tl.TotalSeconds < 3600;
                     <a asp-controller="Items" asp-action="Detail" asp-route-id="@item.Id"
-                       class="item-card group flex h-full flex-col overflow-hidden rounded-xl border border-edge bg-surface shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0 @(isEndingSoon ? "ending-soon" : "")">
+                       class="item-card group flex h-full flex-col overflow-hidden rounded-lg border border-edge bg-surface shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lift motion-reduce:transition-none motion-reduce:hover:translate-y-0 @(isEndingSoon ? "ending-soon" : "")">
                         <div class="relative aspect-[4/3] overflow-hidden bg-surface2">
                             @if (!string.IsNullOrEmpty(item.PrimaryImageUrl))
                             {

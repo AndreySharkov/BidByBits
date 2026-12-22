@@ -2,76 +2,75 @@
 @model BidByBits.Models.ViewModels.EditProfileViewModel
 @{
     ViewData["Title"] = Localizer["ProfileEdit_PageTitle"];
+    var label = "mb-1.5 block text-[13px] font-semibold text-ink";
+    var field = "w-full rounded-lg border border-edge bg-canvas px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30";
+    var fieldErr = "w-full rounded-lg border border-out bg-canvas px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-faint focus:border-out focus:ring-2 focus:ring-out/30";
 }
 
-<div class="mx-auto max-w-2xl">
+<div class="mx-auto max-w-2xl animate-rise">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="flex items-center gap-2 text-xl font-bold tracking-tight text-gray-900">
-            <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span> @Localizer["ProfileEdit_EditProfile"]
-        </h1>
-        <a asp-action="Me" class="btn btn-ghost btn-sm font-semibold text-gray-500">
-            <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></span> @Localizer["ProfileEdit_BackToProfile"]
+        <h1 class="text-2xl font-extrabold tracking-tight text-ink">@Localizer["ProfileEdit_EditProfile"]</h1>
+        <a asp-action="Me" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-surface2 hover:text-ink">
+            <bbb-icon name="chevron-left" class="h-4 w-4" /> @Localizer["ProfileEdit_BackToProfile"]
         </a>
     </div>
 
     <form asp-action="Update" method="post">
         @Html.AntiForgeryToken()
-        <div class="mb-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+        <div class="mb-4 rounded-lg border border-edge bg-surface p-6">
             <div class="mb-4">
-                <label for="displayName" class="filter-label">@Localizer["ProfileEdit_DisplayName"]</label>
+                <label for="displayName" class="@label">@Localizer["ProfileEdit_DisplayName"]</label>
                 @{
                     // The binder records a (possibly error-free) ModelState entry for every
                     // bound field, so check Errors.Count — not entry existence.
                     var nameErrors = ViewData.ModelState[nameof(Model.DisplayName)];
                     var nameHasErrors = nameErrors != null && nameErrors.Errors.Count > 0;
                 }
-                <input type="text" class="input w-full @(nameHasErrors || string.IsNullOrEmpty(Model.DisplayName) ? "input-error" : "")" id="displayName" name="DisplayName" value="@Model?.DisplayName" maxlength="50">
+                <input type="text" class="@(nameHasErrors || string.IsNullOrEmpty(Model.DisplayName) ? fieldErr : field)" id="displayName" name="DisplayName" value="@Model?.DisplayName" maxlength="50">
                 @if (nameHasErrors)
-                { <p class="mt-1 text-sm text-red-600">@nameErrors!.Errors[0].ErrorMessage</p> }
+                { <p class="mt-1.5 text-sm text-out">@nameErrors!.Errors[0].ErrorMessage</p> }
                 else if (string.IsNullOrEmpty(Model.DisplayName))
-                { <p class="mt-1 text-sm text-red-600">@Localizer["ProfileEdit_DisplayNameRequired"]</p> }
+                { <p class="mt-1.5 text-sm text-out">@Localizer["ProfileEdit_DisplayNameRequired"]</p> }
             </div>
             <div class="mb-0">
-                <label for="email" class="filter-label">@Localizer["ProfileEdit_Email"]</label>
+                <label for="email" class="@label">@Localizer["ProfileEdit_Email"]</label>
                 @{
                     var emailErrors = ViewData.ModelState[nameof(Model.Email)];
                     var emailHasErrors = emailErrors != null && emailErrors.Errors.Count > 0;
                 }
-                <input type="email" class="input w-full @(emailHasErrors || string.IsNullOrEmpty(Model.Email) ? "input-error" : "")" id="email" name="Email" value="@Model?.Email" maxlength="100">
+                <input type="email" class="@(emailHasErrors || string.IsNullOrEmpty(Model.Email) ? fieldErr : field)" id="email" name="Email" value="@Model?.Email" maxlength="100">
                 @if (emailHasErrors)
-                { <p class="mt-1 text-sm text-red-600">@emailErrors!.Errors[0].ErrorMessage</p> }
+                { <p class="mt-1.5 text-sm text-out">@emailErrors!.Errors[0].ErrorMessage</p> }
                 else if (string.IsNullOrEmpty(Model.Email))
-                { <p class="mt-1 text-sm text-red-600">@Localizer["ProfileEdit_EmailRequired"]</p> }
+                { <p class="mt-1.5 text-sm text-out">@Localizer["ProfileEdit_EmailRequired"]</p> }
             </div>
         </div>
 
-        <div class="mb-4 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200">
-            <div class="flex items-center gap-2 border-b border-gray-100 px-5 py-3.5 text-sm font-bold text-gray-900">
-                <span class="icon icon-md text-indigo-600"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span> @Localizer["ProfileEdit_DefaultShippingAddress"]
-            </div>
+        <div class="mb-4 overflow-hidden rounded-lg border border-edge bg-surface">
+            <div class="border-b border-edge px-5 py-3 text-sm font-bold text-ink">@Localizer["ProfileEdit_DefaultShippingAddress"]</div>
             <div class="p-6">
-                <p class="mb-4 text-sm text-gray-500">@Localizer["ProfileEdit_SavedAddressHint"]</p>
+                <p class="mb-4 text-sm text-muted">@Localizer["ProfileEdit_SavedAddressHint"]</p>
                 <div class="grid gap-3 md:grid-cols-2">
                     <div>
-                        <label for="shippingName" class="filter-label">@Localizer["ProfileEdit_RecipientName"]</label>
-                        <input type="text" class="input w-full" id="shippingName" name="ShippingName" value="@Model?.ShippingName" maxlength="100" placeholder="@Localizer["ProfileEdit_FullName"]">
+                        <label for="shippingName" class="@label">@Localizer["ProfileEdit_RecipientName"]</label>
+                        <input type="text" class="@field" id="shippingName" name="ShippingName" value="@Model?.ShippingName" maxlength="100" placeholder="@Localizer["ProfileEdit_FullName"]">
                     </div>
                     <div>
-                        <label for="shippingPhone" class="filter-label">@Localizer["ProfileEdit_PhoneNumber"]</label>
-                        <input type="tel" class="input w-full" id="shippingPhone" name="ShippingPhone" value="@Model?.ShippingPhone" maxlength="20" placeholder="@Localizer["ProfileEdit_PhonePlaceholder"]">
+                        <label for="shippingPhone" class="@label">@Localizer["ProfileEdit_PhoneNumber"]</label>
+                        <input type="tel" class="@field" id="shippingPhone" name="ShippingPhone" value="@Model?.ShippingPhone" maxlength="20" placeholder="@Localizer["ProfileEdit_PhonePlaceholder"]">
                     </div>
                     <div class="md:col-span-2">
-                        <label for="shippingCity" class="filter-label">@Localizer["ProfileEdit_City"]</label>
-                        <input type="text" class="input w-full" id="shippingCity" name="ShippingCity" value="@Model?.ShippingCity" maxlength="100" placeholder="@Localizer["ProfileEdit_CityPlaceholder"]">
+                        <label for="shippingCity" class="@label">@Localizer["ProfileEdit_City"]</label>
+                        <input type="text" class="@field" id="shippingCity" name="ShippingCity" value="@Model?.ShippingCity" maxlength="100" placeholder="@Localizer["ProfileEdit_CityPlaceholder"]">
                     </div>
                     <div class="md:col-span-2">
-                        <label for="shippingAddress" class="filter-label">@Localizer["ProfileEdit_Address"]</label>
-                        <input type="text" class="input w-full" id="shippingAddress" name="ShippingAddress" value="@Model?.ShippingAddress" maxlength="250" placeholder="@Localizer["ProfileEdit_AddressPlaceholder"]">
+                        <label for="shippingAddress" class="@label">@Localizer["ProfileEdit_Address"]</label>
+                        <input type="text" class="@field" id="shippingAddress" name="ShippingAddress" value="@Model?.ShippingAddress" maxlength="250" placeholder="@Localizer["ProfileEdit_AddressPlaceholder"]">
                     </div>
                 </div>
             </div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-lg w-full font-bold">@Localizer["ProfileEdit_SaveChanges"]</button>
+        <bbb-button variant="primary" size="lg" class="w-full">@Localizer["ProfileEdit_SaveChanges"]</bbb-button>
     </form>
 </div>

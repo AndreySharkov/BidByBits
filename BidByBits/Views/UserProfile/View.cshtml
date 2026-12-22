@@ -2,89 +2,78 @@
 @{
     ViewData["Title"] = ViewBag.Profile.DisplayName + " - BidByBits";
     var profile = ViewBag.Profile as BidByBits.Models.ViewModels.PublicProfileViewModel;
+    var stat = "rounded-md border border-edge bg-surface2 p-3 text-center";
+    var statNum = "font-mono text-2xl font-bold text-ink";
+    var statLbl = "text-xs font-medium text-muted";
+    var label = "mb-1.5 block text-[13px] font-semibold text-ink";
+    var field = "w-full rounded-lg border border-edge bg-canvas px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30";
 }
 
-<div class="mx-auto max-w-3xl">
+<div class="mx-auto max-w-3xl animate-rise">
     <!-- Profile Header -->
-    <div class="mb-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+    <div class="mb-4 rounded-lg border border-edge bg-surface p-6">
         <div class="mb-5 flex items-center gap-4">
-            <div class="avatar-circle">@(profile.DisplayName.Length > 0 ? profile.DisplayName[0].ToString().ToUpper() : "?")</div>
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-brand-soft text-lg font-bold text-brand">@(profile.DisplayName.Length > 0 ? profile.DisplayName[0].ToString().ToUpper() : "?")</span>
             <div class="min-w-0 flex-1">
-                <h1 class="truncate text-xl font-bold tracking-tight text-gray-900">@profile.DisplayName</h1>
-                <p class="text-sm text-gray-500">@Localizer["ProfileView_MemberSince"] @profile.MemberSince.ToString("MMMM yyyy")</p>
+                <h1 class="truncate text-xl font-bold tracking-tight text-ink">@profile.DisplayName</h1>
+                <p class="text-sm text-muted">@Localizer["ProfileView_MemberSince"] @profile.MemberSince.ToString("MMMM yyyy")</p>
             </div>
+            @if (profile.CanRate)
+            {
+                <label for="rateModal" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-edge bg-surface px-3.5 py-2 text-[13px] font-semibold text-ink transition-colors hover:border-brand hover:text-brand">
+                    <bbb-icon name="thumbs-up" class="h-3.5 w-3.5" /> @Localizer["ProfileView_RateThisUser"]
+                </label>
+            }
         </div>
 
         <!-- Stats -->
         <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <div class="rounded-lg bg-gray-50 p-3 text-center ring-1 ring-gray-100">
-                <div class="text-2xl font-bold text-gray-900">@profile.TotalListings</div>
-                <div class="text-xs font-medium text-gray-500">@Localizer["ProfileView_Listings"]</div>
+            <div class="@stat">
+                <div class="@statNum">@profile.TotalListings</div>
+                <div class="@statLbl">@Localizer["ProfileView_Listings"]</div>
             </div>
-            <div class="rounded-lg bg-gray-50 p-3 text-center ring-1 ring-gray-100">
-                <div class="text-2xl font-bold text-gray-900">@profile.TotalSold</div>
-                <div class="text-xs font-medium text-gray-500">@Localizer["ProfileView_Sold"]</div>
+            <div class="@stat">
+                <div class="@statNum">@profile.TotalSold</div>
+                <div class="@statLbl">@Localizer["ProfileView_Sold"]</div>
             </div>
-            <div class="rounded-lg bg-gray-50 p-3 text-center ring-1 ring-gray-100">
-                <div class="text-2xl font-bold text-gray-900">@profile.TotalRatings</div>
-                <div class="text-xs font-medium text-gray-500">@Localizer["ProfileView_Reviews"]</div>
+            <div class="@stat">
+                <div class="@statNum">@profile.TotalRatings</div>
+                <div class="@statLbl">@Localizer["ProfileView_Reviews"]</div>
             </div>
-            <div class="rounded-lg bg-gray-50 p-3 text-center ring-1 ring-gray-100">
-                <div class="text-2xl font-bold text-gray-900">@profile.AverageScore.ToString("F1")</div>
-                <div class="text-xs font-medium text-gray-500">@Localizer["ProfileView_Rating"]</div>
+            <div class="@stat">
+                <div class="@statNum">@profile.AverageScore.ToString("F1")</div>
+                <div class="@statLbl">@Localizer["ProfileView_Rating"]</div>
             </div>
         </div>
 
         <!-- Star Rating -->
         @if (profile.TotalRatings > 0)
         {
-            <div class="mt-4 flex items-center justify-center gap-1">
-                @for (int i = 1; i <= 5; i++)
-                {
-                    if (i <= Math.Round(profile.AverageScore))
-                    { <span class="icon icon-md icon-star"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
-                    else
-                    { <span class="icon icon-md icon-star-empty"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
-                }
-                <span class="ml-1 text-sm text-gray-500">(@profile.AverageScore.ToString("F1") / 5.0)</span>
-            </div>
-        }
-
-        <!-- Rate button (toggles the daisyUI modal below) -->
-        @if (profile.CanRate)
-        {
-            <div class="mt-4 flex justify-end">
-                <label for="rateModal" class="btn btn-outline btn-primary btn-sm cursor-pointer font-semibold">
-                    <span class="icon icon-sm"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span> @Localizer["ProfileView_RateThisUser"]
-                </label>
+            <div class="mt-4 flex items-center justify-center gap-2">
+                <bbb-rating value="@((double)profile.AverageScore)" size="md" aria-label="@profile.AverageScore.ToString("F1") / 5.0" />
+                <span class="text-sm text-muted">(@profile.AverageScore.ToString("F1") / 5.0)</span>
             </div>
         }
     </div>
 
     <!-- Ratings List -->
-    <h2 class="mb-3 text-lg font-bold tracking-tight text-gray-900">@Localizer["ProfileView_Reviews"] (@profile.TotalRatings)</h2>
+    <h2 class="mb-3 text-lg font-bold tracking-tight text-ink">@Localizer["ProfileView_Reviews"] (@profile.TotalRatings)</h2>
     @if (profile.Ratings.Count > 0)
     {
         <div class="grid gap-3">
             @foreach (var rating in profile.Ratings)
             {
-                <div class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-gray-200">
+                <div class="rounded-lg border border-edge bg-surface p-4">
                     <div class="mb-2 flex items-start justify-between gap-3">
-                        <span class="text-sm font-semibold text-gray-900">@rating.FromUser</span>
-                        <span class="shrink-0 text-xs text-gray-500">@rating.CreatedAt.ToString("MMM d, yyyy")</span>
+                        <span class="text-sm font-semibold text-ink">@rating.FromUser</span>
+                        <span class="shrink-0 text-xs text-faint">@rating.CreatedAt.ToString("MMM d, yyyy")</span>
                     </div>
-                    <div class="mb-1 flex gap-0.5">
-                        @for (int i = 1; i <= 5; i++)
-                        {
-                            if (i <= rating.Score)
-                            { <span class="icon icon-sm icon-star"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
-                            else
-                            { <span class="icon icon-sm icon-star-empty"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>; }
-                        }
+                    <div class="mb-1.5">
+                        <bbb-rating value="@rating.Score" size="sm" aria-label="@rating.Score / 5" />
                     </div>
                     @if (!string.IsNullOrEmpty(rating.Comment))
                     {
-                        <p class="text-sm leading-relaxed text-gray-500">@rating.Comment</p>
+                        <p class="text-sm leading-relaxed text-muted">@rating.Comment</p>
                     }
                 </div>
             }
@@ -92,27 +81,28 @@
     }
     else
     {
-        <div class="rounded-xl bg-white p-8 text-center text-sm text-gray-500 shadow-sm ring-1 ring-gray-200">
+        <div class="rounded-lg border border-edge bg-surface p-8 text-center text-sm text-muted">
             @Localizer["ProfileView_NoReviews"]
         </div>
     }
 </div>
 
-<!-- Rate Modal (daisyUI CSS-only modal; triggered by the label above) -->
+<!-- Rate Modal (CSS-only peer-checkbox overlay; triggered by the label above) -->
 @if (profile.CanRate)
 {
-    <input type="checkbox" id="rateModal" class="modal-toggle" />
-    <div class="modal" role="dialog">
-        <div class="modal-box">
-            <h3 class="mb-4 flex items-center gap-2 text-lg font-bold text-gray-900">
-                <span class="icon icon-md text-amber-400"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+    <input type="checkbox" id="rateModal" class="peer sr-only" aria-hidden="true" />
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 peer-checked:flex" role="dialog" aria-modal="true">
+        <label for="rateModal" class="absolute inset-0 cursor-default" aria-label="@Localizer["ProfileView_Cancel"].Value"></label>
+        <div class="relative w-full max-w-md rounded-lg border border-edge bg-surface p-5 shadow-lift">
+            <h3 class="mb-4 flex items-center gap-2 text-lg font-bold text-ink">
+                <bbb-icon name="award" class="h-5 w-5 text-star" />
                 @Localizer["ProfileView_Rate"] @profile.DisplayName
             </h3>
             <form asp-action="Rate" asp-route-userId="@profile.Id" method="post">
                 @Html.AntiForgeryToken()
                 <div class="mb-4">
-                    <label for="rateScore" class="filter-label">@Localizer["ProfileView_Score"]</label>
-                    <select id="rateScore" name="score" class="select w-full" required>
+                    <label for="rateScore" class="@label">@Localizer["ProfileView_Score"]</label>
+                    <select id="rateScore" name="score" class="@field" required>
                         <option value="5">@Localizer["ProfileView_Score5"]</option>
                         <option value="4">@Localizer["ProfileView_Score4"]</option>
                         <option value="3">@Localizer["ProfileView_Score3"]</option>
@@ -120,16 +110,15 @@
                         <option value="1">@Localizer["ProfileView_Score1"]</option>
                     </select>
                 </div>
-                <div class="mb-0">
-                    <label for="rateComment" class="filter-label">@Localizer["ProfileView_CommentOptional"]</label>
-                    <textarea id="rateComment" name="comment" class="textarea w-full" rows="3" placeholder="@Localizer["ProfileView_ShareExperience"]"></textarea>
+                <div class="mb-5">
+                    <label for="rateComment" class="@label">@Localizer["ProfileView_CommentOptional"]</label>
+                    <textarea id="rateComment" name="comment" class="@field resize-y" rows="3" placeholder="@Localizer["ProfileView_ShareExperience"]"></textarea>
                 </div>
-                <div class="modal-action">
-                    <label for="rateModal" class="btn btn-ghost cursor-pointer text-gray-500">@Localizer["ProfileView_Cancel"]</label>
-                    <button type="submit" class="btn btn-primary font-semibold">@Localizer["ProfileView_SubmitRating"]</button>
+                <div class="flex justify-end gap-2">
+                    <label for="rateModal" class="inline-flex cursor-pointer items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-brand-soft hover:text-brand">@Localizer["ProfileView_Cancel"]</label>
+                    <bbb-button variant="primary">@Localizer["ProfileView_SubmitRating"]</bbb-button>
                 </div>
             </form>
         </div>
-        <label class="modal-backdrop" for="rateModal">@Localizer["ProfileView_Cancel"]</label>
     </div>
 }

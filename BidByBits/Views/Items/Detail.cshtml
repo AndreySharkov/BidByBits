@@ -38,7 +38,7 @@
     var canBid = isLoggedIn && currentUserId != Model.OwnerId;
     var buyNowUrl = Url.Action("BuyNow", "Orders", new { id = Model.Id });
     var bidInput = "w-full rounded-lg border border-edge bg-canvas px-3.5 py-3 font-mono text-lg font-bold text-ink outline-none transition placeholder:font-sans placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/30";
-    var infoCard = "rounded-xl border border-edge bg-surface p-3.5 shadow-card";
+    var infoCard = "rounded-lg border border-edge bg-surface p-3.5 shadow-card";
     var infoLabel = "mb-1 text-[11px] font-bold uppercase tracking-wide text-faint";
 }
 
@@ -61,7 +61,7 @@
 <div class="animate-rise grid items-start gap-6 lg:grid-cols-12">
     <!-- ===== Gallery ===== -->
     <div class="lg:col-span-7">
-        <div class="overflow-hidden rounded-2xl border border-edge bg-surface shadow-card @(isEndingSoon ? "ring-2 ring-urgent" : "")">
+        <div class="overflow-hidden rounded-lg border border-edge bg-surface shadow-card @(isEndingSoon ? "ring-2 ring-urgent" : "")">
             @if (!string.IsNullOrEmpty(Model.PrimaryImageUrl))
             {
                 <img id="mainImage" src="@Model.PrimaryImageUrl" alt="@Model.Title"
@@ -97,7 +97,7 @@
                     <bbb-badge variant="brand">@Localizer["Home_AuctionBadge"]</bbb-badge>
                 }
             </div>
-            <h1 class="font-display text-3xl leading-tight text-ink">@Model.Title</h1>
+            <h1 class="font-display font-bold tracking-tight text-3xl leading-tight text-ink">@Model.Title</h1>
             <div class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
                 <span>@Localizer["Detail_Seller"]</span>
                 <a asp-controller="UserProfile" asp-action="View" asp-route-id="@Model.OwnerId"
@@ -108,7 +108,7 @@
         </div>
 
         <!-- Price / bid panel (sticky on desktop) -->
-        <div class="rounded-2xl border border-edge bg-surface p-5 shadow-lift lg:sticky lg:top-24">
+        <div class="rounded-lg border border-edge bg-surface p-5 shadow-lift lg:sticky lg:top-24">
             @if (isAuction)
             {
                 <p class="@infoLabel">@Localizer["Detail_CurrentHighestBid"]</p>
@@ -128,7 +128,7 @@
                     var timeLeft = Model.AuctionEnd.Value - DateTime.UtcNow;
                     if (timeLeft.TotalSeconds > 0)
                     {
-                        <div class="mt-4 flex items-center justify-between gap-3 rounded-xl border border-urgent/40 bg-urgent/10 px-3.5 py-3">
+                        <div class="mt-4 flex items-center justify-between gap-3 rounded-lg border border-urgent/40 bg-urgent/10 px-3.5 py-3">
                             <span class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-urgent">
                                 <bbb-icon name="timer" class="h-4 w-4" /> @Localizer["PlaceBid_Remaining"]
                             </span>
@@ -140,7 +140,7 @@
                     }
                     else
                     {
-                        <div class="mt-4 flex items-center gap-2 rounded-xl border border-edge bg-surface2 px-3.5 py-3 text-sm font-semibold text-muted">
+                        <div class="mt-4 flex items-center gap-2 rounded-lg border border-edge bg-surface2 px-3.5 py-3 text-sm font-semibold text-muted">
                             <bbb-icon name="clock" class="h-4 w-4" /> @Localizer["Detail_AuctionEnded"]
                         </div>
                     }
@@ -233,7 +233,7 @@
         <!-- Best offer notice -->
         @if (Model.BestOfferEnabled)
         {
-            <div class="flex items-start gap-2.5 rounded-xl border border-brand/30 bg-brand-soft p-3.5 text-sm text-ink">
+            <div class="flex items-start gap-2.5 rounded-lg border border-brand/30 bg-brand-soft p-3.5 text-sm text-ink">
                 <bbb-icon name="info" class="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                 <span>
                     <strong class="font-semibold">@Localizer["Detail_BestOfferAccepted"]</strong>
@@ -275,7 +275,7 @@
 
         <!-- Description -->
         <section>
-            <h2 class="mb-2 font-display text-lg text-ink">@Localizer["Detail_Description"]</h2>
+            <h2 class="mb-2 font-display font-bold tracking-tight text-lg text-ink">@Localizer["Detail_Description"]</h2>
             <p class="whitespace-pre-line text-sm leading-relaxed text-muted">@Model.Description</p>
         </section>
     </div>
@@ -285,11 +285,11 @@
 @if (isAuction)
 {
     <section class="mt-10">
-        <h2 class="mb-4 flex items-center gap-2 font-display text-xl text-ink">
+        <h2 class="mb-4 flex items-center gap-2 font-display font-bold tracking-tight text-xl text-ink">
             <bbb-icon name="gavel" class="h-5 w-5 text-brand" />
             @Localizer["Detail_BidHistory"] (@Model.BidCount @(Model.BidCount == 1 ? Localizer["Detail_Bid"].Value : Localizer["Detail_Bids"].Value))
         </h2>
-        <div class="overflow-hidden rounded-2xl border border-edge bg-surface shadow-card">
+        <div class="overflow-hidden rounded-lg border border-edge bg-surface shadow-card">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="border-b border-edge bg-surface2 text-xs uppercase tracking-wide text-faint">
@@ -367,9 +367,9 @@
          role="dialog" aria-modal="true" aria-label="@Localizer["Detail_PlaceYourBid"].Value">
         <label for="bidModal" class="absolute inset-0 cursor-pointer bg-ink/50 backdrop-blur-sm"
                aria-label="@Localizer["ProfileView_Cancel"].Value"></label>
-        <div class="animate-tick-in relative w-full max-w-md rounded-2xl border border-edge bg-surface p-6 shadow-lift">
+        <div class="animate-tick-in relative w-full max-w-md rounded-lg border border-edge bg-surface p-6 shadow-lift">
             <div class="mb-4 flex items-center justify-between gap-3">
-                <h3 class="font-display text-lg text-ink">@Localizer["Detail_PlaceYourBid"]</h3>
+                <h3 class="font-display font-bold tracking-tight text-lg text-ink">@Localizer["Detail_PlaceYourBid"]</h3>
                 <label for="bidModal" class="grid h-8 w-8 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-surface2 hover:text-ink"
                        aria-label="@Localizer["ProfileView_Cancel"].Value">
                     <bbb-icon name="x" class="h-4 w-4" />

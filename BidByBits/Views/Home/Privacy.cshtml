@@ -4,15 +4,15 @@
 }
 
 <div class="mx-auto max-w-3xl animate-rise">
-    <h1 class="mb-2 flex items-center gap-3 font-display text-3xl text-ink">
-        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+    <h1 class="mb-2 flex items-center gap-3 font-display font-bold tracking-tight text-3xl text-ink">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
             <bbb-icon name="shield-check" class="h-5 w-5" />
         </span>
         @Localizer["Privacy_Policy"]
     </h1>
     <p class="mb-6 pl-14 text-xs text-faint">@Localizer["Privacy_LastUpdated"] @(DateTime.UtcNow.ToString("MMMM dd, yyyy"))</p>
 
-    <div class="overflow-hidden rounded-2xl border border-edge bg-surface shadow-card">
+    <div class="overflow-hidden rounded-lg border border-edge bg-surface shadow-card">
         <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">
             <h2 class="mb-2 text-[15px] font-bold text-ink">@Localizer["Privacy_Section1"]</h2>
             <p class="text-sm leading-relaxed text-muted">@Localizer["Privacy_Section1Text"]</p>
