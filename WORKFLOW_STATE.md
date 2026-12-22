@@ -8,32 +8,78 @@
 
 ## Current task
 
-- **Goal:** Search placement + three-tier category taxonomy with name-based
-  auto-categorization + backend consistency sweep.
-  1. Home page: header search bar removed **on the home page only**; the hero
-     search field on the main page is the single search entry there.
-  2. Categories rebuilt into a proper three-tier tree (root → sub →
-     sub-sub), idempotent seeder that preserves existing category IDs;
-     items auto-suggest a category from the product name (keyword scoring,
-     `Keywords` column on `Category`), Create page prefills the category
-     select unless the user touched it.
-  3. Backend inconsistency fixes: home live-lot/active-count computed from
-     newest-8 only; flat category list ordering/path.
+- **Goal:** Backend consistency sweep (user ask: "see if you spot any other
+  backend inconsistencies and fix them").
+   1. **NU1902/NU1903** vulnerable transitive packages → pinned
+      `SQLitePCLRaw.bundle_e_sqlite3` 2.1.14 (SQLite 3.53.3 ≥ 3.50.2, fixes
+      CVE-2025-6965) in `BidByBits.Data.csproj`; `System.Security.Cryptography.Pkcs`
+      9.0.23 design-time-only (PrivateAssets=all) in Data + web csproj;
+      `Microsoft.Bcl.Cryptography` 10.0.16 in Services (patched
+      GHSA-jhxf-6qff-p2jg). `dotnet list package --vulnerable` clean ×4.
+      **DONE**
+   2. **`OrderStatus.Completed` unreachable** → buyer "confirm receipt" flow
+      (Delivered → Completed) via `ConfirmReceiptAsync` + POST
+      `/Orders/ConfirmReceipt` + OrderDetail button; `OrderStatus` enum
+      values pinned explicitly (Completed sits mid-enum). **DONE**
+   3. **Seller cancel dodging auction wins** → `CancelOrderAsync` rejects
+      seller-initiated cancellation when the item is **Expired** (finalizer
+      flips Active→Expired in the same transaction that creates the winner
+      order, so Expired ⇔ auction-win order; a BIN purchase on a
+      bid-containing auction leaves the item Sold and stays cancellable —
+      reviewer's precise-rule catch adopted over the coarser has-bids rule).
+      Buyer cancel unaffected. **DONE**
+   4. **Date display** → all 8 date sites render `.ToLocalTime()` +
+      `CultureInfo.CurrentUICulture` standard formats (`MyOrders:53`,
+      `OrderDetail:45` — also dropped an untranslated literal `at` in favour
+      of 24h `HH:mm`, `SellerOrders:66`, `Me:17`, `UserProfile/View:19`
+      MemberSince, `UserProfile/View:69` rating date, `Items/Detail:322`
+      bid dates, `Home/Privacy:13`); `System.Globalization` added to
+      `_ViewImports`. Number formatting stays invariant. **DONE**
+   5. **Order list pagination** → `GetBuyerOrdersAsync`/`GetSellerOrdersAsync`
+      return total counts; `OrdersController` computes `TotalPages` (shared
+      `OrderPageSize = 20`); MyOrders/SellerOrders render the numbered-page
+      nav used by MyItems/Browse. **DONE**
+   6. **ForgotPassword** — honest stub ("email recovery not available,
+      contact support"); no action, recorded as accepted limitation.
+   7. **Orphan `{0}` in 8 `Err_Failed*` resx values** (callers never pass
+      args — exception text intentionally not leaked) → dangling `{0}`
+      removed in both files. **DONE**
+   8. *(review #2 A)* **500 when deleting an item with any order** — Orders→Items
+      FK is Restrict; delete threw `DbUpdateException` after image files were
+      already deleted. Guard added in `DeleteItemAsync` (`Err_ItemHasOrders`);
+      API maps it to 400. **DONE**
+   9. *(review #2 B)* **Outbid lockout** — `BidService` blocked every *past*
+      bidder from re-bidding with a false "you are the highest bidder"
+      message. Predicate narrowed to `b.Amount == item.CurrentHighestBid`
+      (amounts strictly increase, so that uniquely identifies the live top
+      bid). **DONE**
+   10. *(review #2 C/D)* BG typo `Артикуулът`→`Артикулът` + `Msg_AuctionEnded`
+       reworded (finalizer marks expired asynchronously);
+       `Err_CannotUpdateStatus` now localizes the status noun via
+       `ItemStatus_*` keys instead of leaking raw enum names. **DONE**
+   11. *(review #2 E, nit — accepted, not fixed)* DashboardController stores
+       `LocalizedString` in TempData without `.Value`; renders identically,
+       consistency-only.
 - **Acceptance criteria:**
-  1. `GET /` has hero search, no header search; other pages keep header search.
-  2. Category tree is 3 tiers deep; dev items keep their categories;
-     re-running the seeder is a no-op (idempotent).
-  3. `GET /api/items/suggest-category?q=…` returns a sensible category for
-     typical titles; Create page auto-fills it; user edits win.
-  4. `dotnet build` 0 errors; `dotnet test` all pass (baseline now 41/41);
-     reviewer returns `BLOCKING: no`.
-- **Status:** `done` — reviewer verdict BLOCKING: no; all 6 findings fixed;
-  42/42 tests; committing in chunks now.
-- **Claimed by:** builder (primary session; reviewer subagent
-  `ses_d62d55beaffednh298GrM7hAz0` completed the dropdown review)
-- **Last updated:** 2026-12-22 — round closed: search placement + three-tier
-  taxonomy + auto-categorization reviewed (BLOCKING: no), findings fixed,
-  tests 42/42. Sweep next (candidates below).
+   1. `dotnet build` → 0 errors and no NU1902/NU1903 warnings. ✔
+   2. Confirm-receipt works end to end; cancel/refuse guards stay consistent;
+      seller auction-win cancel rejected with a localized error; tests cover
+      it. ✔ (4 service-level tests)
+   3. Dates render localized + local time under both UI cultures. ✔ (probed
+      bg-BG: Privacy "декември 22, 2026", bids "22.12.2026 г. 8:40",
+      OrderDetail "дек 22, 2026 12:00")
+   4. Pagination navigates past page 1 on MyOrders and SellerOrders. ✔
+      (service totals tested; nav renders when totalPages > 1)
+   5. New UI strings in BOTH resx files (parity 613/613); all tests pass
+      (49/49: baseline 42 + 7 new); reviewer returns `BLOCKING: no`. ✔
+      (verdict received 2026-12-22 — see status log).
+- **Status:** `done — reviewer verdict BLOCKING: no`
+- **Claimed by:** builder
+- **Last updated:** 2026-12-22 — sweep closed: reviewer final diff pass
+  returned **BLOCKING: no** with all claims verified against the tree
+  (test arithmetic, A–D fix sites, date sites, pagination, cancel
+  redirect, resx keys, drift check on this file). Three non-blocking
+  observations recorded under Known issues for a future polish round.
 
 ## File ownership
 
@@ -62,6 +108,8 @@ message the owner instead of editing.
 
 | Date | Agent | Milestone / evidence |
 |---|---|---|
+| 2026-12-22 | reviewer | **Final verdict on backend consistency sweep: BLOCKING: no.** Every claim in the builder's BUILD GREEN message verified against the tree: 44 Fact + 5 InlineData = 49 arithmetic; all 7 new test bodies meaningful (per-call-scope rationale for the bid test judged sound); review #2 fixes A–D confirmed at cited sites (guard before image deletion, `Err_ItemHasOrders` both resx, 400-mapping without 404-collision; `b.Amount == CurrentHighestBid` predicate; `Msg_AuctionEnded` reword both languages; `ItemStatus_*` switch with null fallback); E accepted; all 8 date sites + `_ViewImports:2`; pagination 4-tuple/OrderPageSize/numbered-nav/`Orders_PageNavigation`; role-aware cancel redirect; orphan `{0}` clean; pins confirmed; WORKFLOW_STATE drift check clean. Non-blocking observations recorded (see Known issues). Reviewer could not re-run build/tests (no shell in that session) — accepted builder evidence. |
+| 2026-12-22 | builder | Sweep implemented (items 1–5 + orphan `{0}` fix + review #2 findings A–D). Package pins: SQLitePCLRaw 2.1.14, Pkcs 9.0.23 design-time-only, Bcl.Cryptography 10.0.16 — `dotnet list package --vulnerable --include-transitive` clean ×4. Order lifecycle: `ConfirmReceiptAsync` (buyer-only, Delivered-only) + POST `/Orders/ConfirmReceipt` + OrderDetail "Завърши поръчката"; `OrderStatus` values pinned. Seller cancel: rejected on **Expired** items (precise auction-win rule; BIN-on-auction stays cancellable — reviewer catch). Dates: 8 sites `.ToLocalTime()` + `CurrentUICulture`, `System.Globalization` in `_ViewImports`; OrderDetail dropped untranslated literal `at` → 24h `HH:mm`. Pagination: service totals + numbered nav (MyItems style) on MyOrders/SellerOrders; Cancel redirect now role-aware (`actorIsSeller`). Review #2: delete guard `Err_ItemHasOrders` (was 500 via Restrict FK after image deletion; API → 400); bid re-entry after being outbid (predicate `b.Amount == CurrentHighestBid`); `Артикулът` typo + `Msg_AuctionEnded` reword; `Err_CannotUpdateStatus` localized status noun. Nit E (TempData `.Value` consistency) accepted, not fixed. resx parity **613/613** (7 new keys). Tests **49/49** (7 new: confirm-receipt ×2, seller-cancel Expired rejected, BIN-on-auction allowed + item restored, pagination totals/slices, delete guard, bid re-entry; bid test uses per-call scopes — stale change-tracker artifact documented in-test). Probes: all routes 200; Privacy "декември 22, 2026"; Me "Член от декември 2026"; bids "22.12.2026 г. 8:40"; OrderDetail "дек 22, 2026 12:00" + confirm button; zero `{0}` leaks. Probe order seeded + cleaned from dev DB. |
 | 2026-12-22 | reviewer | Verdict on taxonomy + search round: **BLOCKING: no**. Verified by hand: seeder spec 8/32/95=135, resx 606/606, 41 test cases, `Ok(null)`→204 documented MVC behavior; culture-safe scoring (ToLowerInvariant/Ordinal), DFS cycle guard, no `Html.Raw` on `Path`, XSS-free auto-fill JS, literal `suggest-category` route beats `{id}`, name-resolved test IDs. 6 non-blocking findings — all fixed by builder same round: (1) stale in-flight fetch race → monotonic request seq in Create.cshtml; (2) stale "detected from title" hint after manual change → hidden on widget pointerdown/keydown + trusted `change`; (3) CategorySeeder comment corrected (off-spec categories keep rendering); (4) in-memory `OrderBy(c => c.Name)` → `StringComparer.Ordinal` (×3); (5) `GetCategoryTreeAsync` cycle safety net (trapped nodes surfaced as detached roots) + new regression test `CategoryTree_HandCraftedParentCycle_StillSurfacedByTreeAndFlat`; (6) test count corrected below. After fixes: build 0 errors, tests **42/42**, probe re-run green (autofill applies, hint hides on touch, no JS errors). |
 | 2026-12-22 | builder | Search placement + three-tier taxonomy + name-based auto-categorization implemented. Home: exactly 1 `role="search"` (hero, type filter in `<bbb-select>`), header+drawer search suppressed via `isHomePage`; Browse keeps 2. Taxonomy: 135 categories (8 roots/32 subs/95 sub-subs), idempotent upsert seeder on (Name, ParentId), dev items 1–3 & 83–91 keep category IDs; `Category.Keywords` + migration `20261222102930_AddCategoryKeywords` applied to dev DB. `GetAllCategoriesFlatAsync` DFS + `Path`; `SuggestCategoryAsync` (phrase +4/word +3/name-exact +3/prefix +2/depth, threshold 3) at `GET /api/items/suggest-category` (204 on no match). Create page: required `<bbb-select>` with full paths + 450 ms debounced auto-fill, user-touch-wins; resx 606/606 parity. Home highlights from new `GetHomeHighlightsAsync`. Tests **42/42** (11 new; incl. the cycle-safety-net regression test added during review). Headless probes: hero search binds q+type; "Canon EOS Mirrorless Camera" → `Electronics > Cameras & Photo > DSLR & Mirrorless Cameras`; touch-wins holds; hint hides on user touch; no JS errors. Sweep candidates left for next round: OrderDetail date format, seller-cancel-with-bids, unreachable `OrderStatus.Completed`, NU1902/NU1903, MyOrders pagination, forgot-password delivery. |
 | 2026-12-22 | builder | Reviewer verdict on dropdown round: BLOCKING yes (required-empty guard dead in Blink — `invalid` fires, `submit` never). Fixed in `0ace263`: `invalid`-event interception + a11y fixes (aria-describedby, arrow-open closed dropdown, disabled options, outside-click focus). Headless probe: empty required select → localized error, focus on trigger, no "not focusable" warning; full create flow → `/Items/Detail/92` (item cleaned up after). Tests 31/31. |
@@ -70,11 +118,29 @@ message the owner instead of editing.
 ## Known issues / blockers
 
 - *(none open)*
+- Accepted limitation: password recovery by email is not implemented —
+  `/Auth/ForgotPassword` is an honest stub pointing to support.
+- Accepted nit (review #2 E): `DashboardController` stores `LocalizedString`
+  in TempData without `.Value` — renders identically; consistency-only.
+- Note (review #2 f): the design-time-only Pkcs pin keeps `runtime` in
+  IncludeAssets, so `Pkcs.dll` 9.0.23 lands in app output (additive,
+  harmless); the Data pin does **not** flow to Tests (PrivateAssets=all) —
+  Tests resolves clean per the vulnerable-package check.
+- Future polish candidates (reviewer verdict, non-blocking, recorded
+  2026-12-22 — no action this round):
+  1. `OrderDetail.cshtml` renders Delivered orders with the same
+     "Completed" badge as Completed (no `OrderDetail_Delivered` key;
+     `SellerOrders_Delivered` exists) — mildly confusing next to the
+     "Complete Order" button.
+  2. Pagination nav renders every page number unwindowed — fine at dev
+     scale; window it if order counts grow.
+  3. Sweep task item 4 cites pre-sweep line numbers (MyOrders:53,
+     SellerOrders:66 — now :55/:68). Cosmetic.
 
 ## Definition of done (per task)
 
 - `dotnet build BidByBits.sln` → 0 errors.
-- `dotnet test BidByBits.sln` → all tests pass (baseline: 41/41 as of 2026-12-22).
+- `dotnet test BidByBits.sln` → all tests pass (baseline: 49/49 as of 2026-12-22).
 - Affected routes verified (`http://localhost:5121`).
 - Reviewer returned `BLOCKING: no`.
 - This file updated: status `done`, evidence recorded above.
