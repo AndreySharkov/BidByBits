@@ -24,13 +24,23 @@
         <p class="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">@Localizer["Home_HeroSubtitle"]</p>
 
         <form asp-controller="Items" asp-action="Browse" method="get" role="search"
-              class="mt-7 flex max-w-xl flex-col gap-2 sm:flex-row">
+              class="mt-7 flex max-w-2xl flex-col gap-2 sm:flex-row">
             <div class="relative flex-1">
                 <bbb-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
                 <input type="search" name="q" placeholder="@Localizer["Home_SearchPlaceholder"].Value"
                        aria-label="@Localizer["Home_Search"].Value"
                        class="w-full rounded-md border border-edge bg-surface py-2.5 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/25" />
             </div>
+            <bbb-select>
+                <select name="categoryId" aria-label="@Localizer["Browse_Category"].Value"
+                        class="w-full rounded-md border border-edge bg-surface px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand sm:w-44">
+                    <option value="">@Localizer["Browse_AllCategories"]</option>
+                    @foreach (var cat in (List<BidByBits.Data.Models.Dtos.CategoryFlatDto>)ViewBag.CategoryOptions ?? new List<BidByBits.Data.Models.Dtos.CategoryFlatDto>())
+                    {
+                        <option value="@cat.Id">@cat.Path</option>
+                    }
+                </select>
+            </bbb-select>
             <bbb-select>
                 <select name="type" aria-label="@Localizer["Home_AllTypes"].Value"
                         class="w-full rounded-md border border-edge bg-surface px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand sm:w-40">

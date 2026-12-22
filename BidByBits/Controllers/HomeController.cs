@@ -33,6 +33,9 @@ public class HomeController : Controller
         ViewBag.ActiveAuctionCount = highlights.ActiveAuctionCount;
 
         ViewBag.Categories = await _itemService.GetCategoryTreeAsync();
+        // Flat list with full display paths — powers the category picker
+        // that sits next to the hero search bar.
+        ViewBag.CategoryOptions = await _itemService.GetAllCategoriesFlatAsync();
 
         return View();
     }

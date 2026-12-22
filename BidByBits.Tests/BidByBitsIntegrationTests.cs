@@ -758,6 +758,9 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         (homeHtml.Split("role=\"search\"").Length - 1).Should().Be(1);
         homeHtml.Should().Contain("name=\"q\"");
         homeHtml.Should().Contain("/Items/Browse");
+        // The hero search bar carries a category picker next to the keyword
+        // input (flat full-path options bind to Browse's categoryId).
+        homeHtml.Should().Contain("name=\"categoryId\"");
 
         var browse = await _client.GetAsync("/Items/Browse");
         browse.StatusCode.Should().Be(HttpStatusCode.OK);

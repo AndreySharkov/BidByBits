@@ -99,7 +99,9 @@
       if (isDisabled) li.setAttribute('aria-disabled', 'true');
 
       var span = document.createElement('span');
-      span.className = 'min-w-0 flex-1 truncate';
+      // Wrap instead of truncate: long option text (full category paths)
+      // must stay readable — the menu grows to fit (see .bbb-listbox-menu).
+      span.className = 'min-w-0 flex-1 whitespace-normal break-words';
       span.textContent = opt.textContent.trim();
       li.appendChild(span);
 

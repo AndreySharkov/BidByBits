@@ -171,7 +171,10 @@
     .bbb-select[data-open] .bbb-chevron { rotate: 180deg; }
 
     .bbb-listbox-menu {
-        @apply absolute left-0 right-0 z-50 mt-1.5 max-h-72 overflow-y-auto rounded-lg border border-edge bg-surface p-1 shadow-lift;
+        /* Width tracks the content: never narrower than the trigger, but
+           wide enough for long option text (e.g. full category paths) up to
+           a 30rem / 90vw cap — options wrap instead of truncating. */
+        @apply absolute left-0 z-50 mt-1.5 max-h-72 w-max min-w-full max-w-[min(30rem,90vw)] overflow-y-auto rounded-lg border border-edge bg-surface p-1 shadow-lift;
         transition: opacity 0.14s ease-out, transform 0.14s ease-out;
     }
 
