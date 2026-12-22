@@ -8,6 +8,41 @@
 
 ## Current task
 
+- **Goal:** Category picker placement + formatting (user ask, 2026-12-22:
+  "fix the categories picker, put it next to the search bar and format it
+  properly so the text can be fitted").
+  1. **Home hero**: category picker added next to the hero search bar
+     (order: keyword → category → type → button), bound to Browse's
+     `categoryId`; hero form widened `max-w-xl` → `max-w-2xl`; options are
+     the flat full-path list (`ViewBag.CategoryOptions` via
+     `GetAllCategoriesFlatAsync`); reuses existing `Browse_Category` /
+     `Browse_AllCategories` resx keys (no new strings).
+  2. **Listbox formatting (all `<bbb-select>` widgets)**: the popup no
+     longer clips to the trigger width — `w-max min-w-full
+     max-w-[min(30rem,90vw)]` grows to fit long option text (category
+     paths), and option text wraps (`whitespace-normal break-words`)
+     instead of truncating with an ellipsis. Short-option dropdowns keep
+     trigger width (regression-checked). `npm run build` regenerated
+     `app.css`.
+  3. **Test**: `SearchPlacement_HeroOnlyOnHome` now also asserts
+     `name="categoryId"` in the hero.
+- **Acceptance criteria:**
+  1. Category picker visible next to the hero search bar; submits to
+     Browse with `categoryId`. ✔ (probe: DOM order q → categoryId → type)
+  2. Long category paths fully readable in the dropdown (wrapped, not
+     truncated); menu stays within the viewport. ✔ (probe: 176px trigger →
+     480px menu, 2-line wrap, fitsViewport true, Browse sidebar same)
+  3. Build 0 errors, tests green, no JS errors. ✔ (49/49, probe jsErrors [])
+- **Status:** `done — pending user confirmation`
+- **Claimed by:** builder
+- **Last updated:** 2026-12-22 — implemented + headless-probed (Chrome
+  CDP): hero placement, menu growth/wrap/viewport-fit, selection binding,
+  short-dropdown non-regression, Browse sidebar parity. Previous round
+  (backend consistency sweep) closed below with reviewer verdict
+  BLOCKING: no.
+
+## Previous round (closed) — backend consistency sweep
+
 - **Goal:** Backend consistency sweep (user ask: "see if you spot any other
   backend inconsistencies and fix them").
    1. **NU1902/NU1903** vulnerable transitive packages → pinned
@@ -108,6 +143,7 @@ message the owner instead of editing.
 
 | Date | Agent | Milestone / evidence |
 |---|---|---|
+| 2026-12-22 | builder | Category picker round (user ask): home hero gains a category `<bbb-select>` between the keyword input and the type filter (form widened to max-w-2xl; flat full-path options from `GetAllCategoriesFlatAsync`; existing resx keys reused). Listbox formatting fixed site-wide: `.bbb-listbox-menu` grows with content (`w-max min-w-full max-w-[min(30rem,90vw)]`, `right-0` dropped) and option spans wrap (`whitespace-normal break-words`) instead of `truncate` — long category paths (68 chars) render as 2-line options in a 480px menu inside a 176px trigger; viewport-fit and scroll (max-h-72) verified. Short-option dropdowns unchanged (160→161px). Browse sidebar category select gets the same treatment (248→480px). `npm run build` run; build 0 errors; tests 49/49 (hero test extended with `name="categoryId"`); headless probe green, zero JS errors. |
 | 2026-12-22 | reviewer | **Final verdict on backend consistency sweep: BLOCKING: no.** Every claim in the builder's BUILD GREEN message verified against the tree: 44 Fact + 5 InlineData = 49 arithmetic; all 7 new test bodies meaningful (per-call-scope rationale for the bid test judged sound); review #2 fixes A–D confirmed at cited sites (guard before image deletion, `Err_ItemHasOrders` both resx, 400-mapping without 404-collision; `b.Amount == CurrentHighestBid` predicate; `Msg_AuctionEnded` reword both languages; `ItemStatus_*` switch with null fallback); E accepted; all 8 date sites + `_ViewImports:2`; pagination 4-tuple/OrderPageSize/numbered-nav/`Orders_PageNavigation`; role-aware cancel redirect; orphan `{0}` clean; pins confirmed; WORKFLOW_STATE drift check clean. Non-blocking observations recorded (see Known issues). Reviewer could not re-run build/tests (no shell in that session) — accepted builder evidence. |
 | 2026-12-22 | builder | Sweep implemented (items 1–5 + orphan `{0}` fix + review #2 findings A–D). Package pins: SQLitePCLRaw 2.1.14, Pkcs 9.0.23 design-time-only, Bcl.Cryptography 10.0.16 — `dotnet list package --vulnerable --include-transitive` clean ×4. Order lifecycle: `ConfirmReceiptAsync` (buyer-only, Delivered-only) + POST `/Orders/ConfirmReceipt` + OrderDetail "Завърши поръчката"; `OrderStatus` values pinned. Seller cancel: rejected on **Expired** items (precise auction-win rule; BIN-on-auction stays cancellable — reviewer catch). Dates: 8 sites `.ToLocalTime()` + `CurrentUICulture`, `System.Globalization` in `_ViewImports`; OrderDetail dropped untranslated literal `at` → 24h `HH:mm`. Pagination: service totals + numbered nav (MyItems style) on MyOrders/SellerOrders; Cancel redirect now role-aware (`actorIsSeller`). Review #2: delete guard `Err_ItemHasOrders` (was 500 via Restrict FK after image deletion; API → 400); bid re-entry after being outbid (predicate `b.Amount == CurrentHighestBid`); `Артикулът` typo + `Msg_AuctionEnded` reword; `Err_CannotUpdateStatus` localized status noun. Nit E (TempData `.Value` consistency) accepted, not fixed. resx parity **613/613** (7 new keys). Tests **49/49** (7 new: confirm-receipt ×2, seller-cancel Expired rejected, BIN-on-auction allowed + item restored, pagination totals/slices, delete guard, bid re-entry; bid test uses per-call scopes — stale change-tracker artifact documented in-test). Probes: all routes 200; Privacy "декември 22, 2026"; Me "Член от декември 2026"; bids "22.12.2026 г. 8:40"; OrderDetail "дек 22, 2026 12:00" + confirm button; zero `{0}` leaks. Probe order seeded + cleaned from dev DB. |
 | 2026-12-22 | reviewer | Verdict on taxonomy + search round: **BLOCKING: no**. Verified by hand: seeder spec 8/32/95=135, resx 606/606, 41 test cases, `Ok(null)`→204 documented MVC behavior; culture-safe scoring (ToLowerInvariant/Ordinal), DFS cycle guard, no `Html.Raw` on `Path`, XSS-free auto-fill JS, literal `suggest-category` route beats `{id}`, name-resolved test IDs. 6 non-blocking findings — all fixed by builder same round: (1) stale in-flight fetch race → monotonic request seq in Create.cshtml; (2) stale "detected from title" hint after manual change → hidden on widget pointerdown/keydown + trusted `change`; (3) CategorySeeder comment corrected (off-spec categories keep rendering); (4) in-memory `OrderBy(c => c.Name)` → `StringComparer.Ordinal` (×3); (5) `GetCategoryTreeAsync` cycle safety net (trapped nodes surfaced as detached roots) + new regression test `CategoryTree_HandCraftedParentCycle_StillSurfacedByTreeAndFlat`; (6) test count corrected below. After fixes: build 0 errors, tests **42/42**, probe re-run green (autofill applies, hint hides on touch, no JS errors). |
