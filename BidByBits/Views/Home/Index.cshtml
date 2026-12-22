@@ -3,11 +3,16 @@
     ViewData["Title"] = Localizer["Home_Title"];
     var items = ViewBag.LatestItems as System.Collections.Generic.IEnumerable<BidByBits.Data.Models.Dtos.ItemSummaryDto>;
     var itemList = (items ?? Enumerable.Empty<BidByBits.Data.Models.Dtos.ItemSummaryDto>()).ToList();
+    // Feature the most premium live lot (highest bid, then most bids) so the
+    // hero shows a flagship auction with a comfortable runway; fall back to
+    // soonest-ending when nothing has bids yet.
     var liveLot = itemList
         .Where(i => i.Type == BidByBits.Data.Models.ItemType.Auction
             && i.Status == BidByBits.Data.Models.ItemStatus.Active
             && i.AuctionEnd.HasValue && i.AuctionEnd.Value > DateTime.UtcNow)
-        .OrderBy(i => i.AuctionEnd)
+        .OrderByDescending(i => i.CurrentHighestBid)
+        .ThenByDescending(i => i.BidCount)
+        .ThenBy(i => i.AuctionEnd)
         .FirstOrDefault();
     var activeAuctionCount = itemList.Count(i =>
         i.Type == BidByBits.Data.Models.ItemType.Auction && i.Status == BidByBits.Data.Models.ItemStatus.Active);
