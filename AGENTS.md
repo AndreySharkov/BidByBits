@@ -74,8 +74,8 @@ assertion when the failure count equals the total.
   tokens do not survive an app restart.
 - Never hand-edit `bin/`, `obj/`, or `.Designer.cs` migration files.
 
-## Known state (2026-12-13)
+## Known state (2026-12-22)
 
-`dotnet test BidByBits.sln` → 27 passed, 1 failed:
-`BidByBitsIntegrationTests.GetUserItems_Returns200AndPagedResult`.
-Treat it as pre-existing; do not chase it unless it is the task.
+`dotnet test BidByBits.sln` → 31 passed, 0 failed.
+(The former `GetUserItems_Returns200AndPagedResult` failure was fixed along the
+way; no known-failing tests remain.)

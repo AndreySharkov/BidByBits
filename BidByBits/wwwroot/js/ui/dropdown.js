@@ -67,10 +67,14 @@
     menu.setAttribute('role', 'listbox');
     menu.hidden = true;
 
-    // Error line for required-but-empty widgets: native constraint validation
-    // is skipped for display:none controls, so the widget owns this check.
+    // Error line for required-but-empty widgets. The native select is hidden
+    // (display:none) yet still participates in constraint validation: a failed
+    // check fires a bubbling `invalid` event and cancels submission without
+    // ever firing `submit` (Blink also logs "not focusable"). The listener
+    // below intercepts that event and renders this message instead.
     var error = document.createElement('p');
     error.className = 'bbb-select-error';
+    error.id = listboxId + '-error';
     error.setAttribute('role', 'alert');
     error.hidden = true;
 
@@ -87,6 +91,13 @@
       li.id = listboxId + '-opt-' + options.length;
       li.tabIndex = -1;
 
+      // Mirror native semantics: a disabled option — or one inside a disabled
+      // <optgroup> — is not selectable.
+      var group = opt.parentElement;
+      var isDisabled = opt.disabled ||
+        (group && group.tagName === 'OPTGROUP' && group.disabled);
+      if (isDisabled) li.setAttribute('aria-disabled', 'true');
+
       var span = document.createElement('span');
       span.className = 'min-w-0 flex-1 truncate';
       span.textContent = opt.textContent.trim();
@@ -99,7 +110,9 @@
 
       menu.appendChild(li);
       var entry = { opt: opt, li: li };
-      li.addEventListener('click', function () { choose(entry); });
+      li.addEventListener('click', function () {
+        if (!li.hasAttribute('aria-disabled')) choose(entry);
+      });
       return entry;
     }
 
@@ -178,6 +191,7 @@
     }
 
     function choose(entry) {
+      if (entry.li.hasAttribute('aria-disabled')) return;
       select.value = entry.opt.value;
       // Keep the native control authoritative: fire input+change (bubbling)
       // so inline handlers (toggleShippingOptions, toggleReturnDays…) and
@@ -194,6 +208,8 @@
       if (msg) {
         error.textContent = msg;
         error.hidden = false;
+        // Associate the message with the trigger for screen readers.
+        trigger.setAttribute('aria-describedby', error.id);
       }
       trigger.setAttribute('aria-invalid', 'true');
       trigger.style.borderColor = 'var(--c-out)';
@@ -202,6 +218,7 @@
     function clearError() {
       error.hidden = true;
       trigger.removeAttribute('aria-invalid');
+      trigger.removeAttribute('aria-describedby');
       trigger.style.borderColor = '';
     }
 
@@ -271,11 +288,24 @@
       clearError();
     });
 
-    // Required-but-empty guard (only relevant while enhanced).
+    // Required-but-empty guard (only relevant while enhanced). A required
+    // select hidden with display:none still fails constraint validation: the
+    // browser fires a bubbling `invalid` event and cancels submission before
+    // any `submit` event runs. Intercept it, suppress the native bubble (the
+    // hidden select cannot show one), and render the widget error instead.
+    select.addEventListener('invalid', function (e) {
+      e.preventDefault();
+      if (open) closeList(false);
+      showError();
+      trigger.focus();
+    });
+
+    // Fallback for engines that skip validation of hidden controls: if the
+    // form somehow submits while this select is required-but-empty, hold it.
     if (select.form) {
-      select.form.addEventListener('submit', function () {
+      select.form.addEventListener('submit', function (e) {
         if (select.required && !select.value) {
-          // The first invalid widget wins; others stay silent.
+          e.preventDefault();
           if (open) closeList(false);
           showError();
           trigger.focus();
@@ -325,10 +355,12 @@
 
     summary.addEventListener('keydown', function (e) {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      // A closed <details> renders no content, so open it first — otherwise
+      // there are no rendered items to measure or focus.
+      if (!d.open) d.open = true;
       var items = menuItems(d);
-      if (!items.length) return;
+      if (!items.length) { d.open = false; return; }
       e.preventDefault();
-      d.open = true;
       items[e.key === 'ArrowDown' ? 0 : items.length - 1].focus();
     });
 
@@ -381,7 +413,18 @@
       if (!d.contains(e.target)) d.open = false;
     });
     document.querySelectorAll('[data-bbb-select][data-open]').forEach(function (w) {
-      if (!w.contains(e.target) && w._bbbSelectClose) w._bbbSelectClose(false);
+      if (w.contains(e.target) || !w._bbbSelectClose) return;
+      // Keep keyboard focus inside the widget when the dismissed listbox had
+      // focus; skip when the click target is focusable (it takes focus
+      // naturally), so navigation is never hijacked.
+      var focusWasInside = w.contains(document.activeElement);
+      var targetIsFocusable = e.target.closest(
+        'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])');
+      w._bbbSelectClose(false);
+      if (focusWasInside && !targetIsFocusable) {
+        var t = w.querySelector('.bbb-select-trigger');
+        if (t && !t.disabled) t.focus();
+      }
     });
   });
 
