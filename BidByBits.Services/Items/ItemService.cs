@@ -373,7 +373,6 @@ public class ItemService : IItemService
     public async Task<List<CategoryTreeDto>> GetCategoryTreeAsync()
     {
         var allCategories = await _db.Categories
-            .Include(c => c.SubCategories)
             .OrderBy(c => c.Name)
             .ToListAsync();
 

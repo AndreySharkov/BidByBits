@@ -31,25 +31,6 @@
         <h1 class="font-display text-[2.1rem] font-extrabold leading-[1.12] tracking-tight text-ink sm:text-[2.6rem]">@Localizer["Home_HeroTitle"]</h1>
         <p class="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">@Localizer["Home_HeroSubtitle"]</p>
 
-        <form asp-controller="Items" asp-action="Browse" method="get" role="search"
-              class="mt-7 flex max-w-xl flex-col gap-2 sm:flex-row">
-            <div class="relative flex-1">
-                <bbb-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
-                <input type="search" name="q" placeholder="@Localizer["Home_SearchPlaceholder"]"
-                       aria-label="@Localizer["Home_Search"].Value"
-                       class="w-full rounded-md border border-edge bg-surface py-2.5 pl-9 pr-3 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/25" />
-            </div>
-            <select name="type" aria-label="@Localizer["Home_AllTypes"].Value"
-                    class="rounded-md border border-edge bg-surface px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand sm:w-40">
-                <option value="">@Localizer["Home_AllTypes"]</option>
-                <option value="Auction">@Localizer["Home_Auctions"]</option>
-                <option value="FixedPrice">@Localizer["Home_FixedPrice"]</option>
-            </select>
-            <bbb-button variant="primary" class="shrink-0">
-                <bbb-icon name="search" class="h-4 w-4" /> @Localizer["Home_Search"]
-            </bbb-button>
-        </form>
-
         <div class="mt-5 flex flex-wrap gap-2.5">
             <bbb-button variant="secondary" href="#lots">@Localizer["Home_BrowseCta"]</bbb-button>
             <bbb-button variant="ghost" href="@Url.Action("Help", "Home")">@Localizer["Home_HowItWorks"]</bbb-button>
@@ -139,43 +120,45 @@
     }
 </div>
 
-<!-- ===== Category picker ===== -->
+<!-- ===== Category marquee: auto-scrolling photo strip ===== -->
 @{
     var categories = ViewBag.Categories as List<BidByBits.Data.Models.Dtos.CategoryTreeDto> ?? new();
-    static string IconForCategory(string name) => name switch
+    static string ImageForCategory(string name) => name switch
     {
-        "Electronics" => "grid",
-        "Collectibles" => "award",
-        "Fashion" => "shirt",
-        "Home & Garden" => "home",
-        "Sporting Goods" => "activity",
-        "Motors" => "car",
-        "Books & Media" => "book-open",
-        "Toys & Hobbies" => "gamepad-2",
-        _ => "package"
+        "Electronics" => "/img/categories/electronics.jpg",
+        "Collectibles" => "/img/categories/collectibles.jpg",
+        "Fashion" => "/img/categories/fashion.jpg",
+        "Home & Garden" => "/img/categories/home-and-garden.jpg",
+        "Sporting Goods" => "/img/categories/sporting-goods.jpg",
+        "Motors" => "/img/categories/motors.jpg",
+        "Books & Magazines" => "/img/categories/books-and-media.jpg",
+        "Toys & Hobbies" => "/img/categories/toys-and-hobbies.jpg",
+        _ => "/img/categories/fallback.jpg"
     };
 }
 @if (categories.Count > 0)
 {
-    <section class="mb-12" aria-labelledby="home-categories-heading">
-        <div class="mb-4 border-b border-edge pb-3">
-            <h2 id="home-categories-heading" class="text-xl font-bold tracking-tight text-ink">@Localizer["Home_BrowseByCategory"]</h2>
-        </div>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            @foreach (var cat in categories)
-            {
-                <a asp-controller="Items" asp-action="Browse" asp-route-categoryId="@cat.Id"
-                   class="group flex items-center gap-3 rounded-lg border border-edge bg-surface px-4 py-3 transition-colors hover:border-brand">
-                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-brand-soft text-brand transition-colors group-hover:bg-brand-fill group-hover:text-white">
-                        <bbb-icon name="@IconForCategory(cat.Name)" class="h-5 w-5" />
-                    </span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block truncate text-sm font-semibold text-ink">@cat.Name</span>
-                        <span class="block font-mono text-xs text-muted">@cat.ItemCount @Localizer["Home_ListingsWord"]</span>
-                    </span>
-                    <bbb-icon name="chevron-right" class="h-4 w-4 shrink-0 text-faint transition-colors group-hover:text-brand" />
-                </a>
-            }
+    <section class="mb-12" aria-label="@Localizer["Home_BrowseByCategory"].Value">
+        <div class="cat-marquee overflow-hidden">
+            <div class="cat-marquee-track flex w-max animate-marquee">
+                @for (var set = 0; set < 2; set++)
+                {
+                    <div class="flex gap-4 pr-4" aria-hidden="@(set == 1 ? "true" : null)">
+                        @foreach (var cat in categories)
+                        {
+                            <a asp-controller="Items" asp-action="Browse" asp-route-categoryId="@cat.Id"
+                               tabindex="@(set == 1 ? -1 : null)"
+                               class="group relative block w-56 shrink-0 overflow-hidden rounded-lg border border-edge sm:w-64">
+                                <img src="@ImageForCategory(cat.Name)" alt="@cat.Name" loading="lazy"
+                                     class="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:group-hover:scale-100" />
+                                <span class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 via-black/40 to-transparent px-3.5 pb-2.5 pt-9">
+                                    <span class="block text-sm font-bold text-white">@cat.Name</span>
+                                </span>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
         </div>
     </section>
 }

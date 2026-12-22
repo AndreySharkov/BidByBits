@@ -148,6 +148,21 @@
         list-style: none;
     }
 
+    /* ===== Category marquee (home): auto-scrolling photo strip ===== */
+    .cat-marquee {
+        mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+    }
+
+    .cat-marquee:hover .cat-marquee-track,
+    .cat-marquee:focus-within .cat-marquee-track {
+        animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cat-marquee { overflow-x: auto; }
+        .cat-marquee-track { animation: none; }
+    }
+
     details[data-auto-close] > summary::-webkit-details-marker {
         display: none;
     }
