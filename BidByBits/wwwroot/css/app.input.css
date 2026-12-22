@@ -13,6 +13,14 @@
 @source "../../Components";
 @source "../js";
 
+/* Prose files must not feed class candidates — Tailwind's auto-scan picked
+   words like "collapse"/"max-h-72" out of WORKFLOW_STATE.md and emitted
+   phantom utility rules. Markdown is never a styling source. */
+@source not "../../../WORKFLOW_STATE.md";
+@source not "../../../AGENTS.md";
+@source not "../../../README.md";
+@source not "../../../docs";
+
 /* ===== Design system (docs/DESIGN.md) =====
    One identity, two themes. Semantic tokens flip via [data-theme="dark"];
    views/helpers only ever use the semantic utilities (bg-canvas, text-ink,
@@ -162,6 +170,11 @@
     /* Select: wrapper around the native <select> (hidden once enhanced). */
     .bbb-select { @apply relative block; }
 
+    /* While a widget is open, lift the whole wrapper (and its popup) above
+       every sibling in the header/drawer — max 32-bit z-index, so nothing
+       on the page can paint over an open picker. */
+    .bbb-select[data-open] { z-index: 2147483647; }
+
     .bbb-select-trigger {
         @apply flex w-full cursor-pointer items-center justify-between gap-2 text-left;
     }
@@ -174,7 +187,7 @@
         /* Width tracks the content: never narrower than the trigger, but
            wide enough for long option text (e.g. full category paths) up to
            a 30rem / 90vw cap — options wrap instead of truncating. */
-        @apply absolute left-0 z-50 mt-1.5 max-h-72 w-max min-w-full max-w-[min(30rem,90vw)] overflow-y-auto rounded-lg border border-edge bg-surface p-1 shadow-lift;
+        @apply absolute left-0 z-[2147483647] mt-1.5 max-h-72 w-max min-w-full max-w-[min(30rem,90vw)] overflow-y-auto rounded-lg border border-edge bg-surface p-1 shadow-lift;
         transition: opacity 0.14s ease-out, transform 0.14s ease-out;
     }
 
@@ -212,7 +225,10 @@
        with content, capped at 30rem / 90vw — but rows are treeitems with
        expand/collapse carets and per-depth indentation. */
     .bbb-tree-menu {
-        @apply absolute left-0 z-50 mt-1.5 max-h-72 w-max min-w-full max-w-[min(30rem,90vw)] overflow-y-auto rounded-lg border border-edge bg-surface p-1 shadow-lift;
+        /* Wider than the trigger by default (22rem floor, 90vw cap on small
+           screens) so rows never feel cramped; grows with expanded content
+           up to 30rem. Max z-index — the open tree always sits on top. */
+        @apply absolute left-0 z-[2147483647] mt-1.5 max-h-72 w-max min-w-[min(22rem,90vw)] max-w-[min(30rem,90vw)] overflow-y-auto rounded-lg border border-edge bg-surface p-1 shadow-lift;
         transition: opacity 0.14s ease-out, transform 0.14s ease-out;
     }
 

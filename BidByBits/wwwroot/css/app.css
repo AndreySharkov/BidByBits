@@ -212,6 +212,9 @@
   .pointer-events-none {
     pointer-events: none;
   }
+  .collapse {
+    visibility: collapse;
+  }
   .visible {
     visibility: visible;
   }
@@ -258,9 +261,6 @@
   }
   .top-16 {
     top: calc(var(--spacing) * 16);
-  }
-  .right-0 {
-    right: 0px;
   }
   .bottom-0 {
     bottom: 0px;
@@ -586,9 +586,6 @@
   .max-w-64 {
     max-width: calc(var(--spacing) * 64);
   }
-  .max-w-\[min\(30rem\,90vw\)\] {
-    max-width: min(30rem, 90vw);
-  }
   .max-w-lg {
     max-width: var(--container-lg);
   }
@@ -609,9 +606,6 @@
   }
   .min-w-9 {
     min-width: calc(var(--spacing) * 9);
-  }
-  .min-w-full {
-    min-width: 100%;
   }
   .flex-1 {
     flex: 1;
@@ -1292,12 +1286,6 @@
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
-  .ring-brand\/40 {
-    --tw-ring-color: var(--c-brand);
-    @supports (color: color-mix(in lab, red, red)) {
-      --tw-ring-color: color-mix(in oklab, var(--c-brand) 40%, transparent);
-    }
-  }
   .ring-edge {
     --tw-ring-color: var(--c-edge);
   }
@@ -1896,6 +1884,9 @@
     position: relative;
     display: block;
   }
+  .bbb-select[data-open] {
+    z-index: 2147483647;
+  }
   .bbb-select-trigger {
     display: flex;
     width: 100%;
@@ -1918,7 +1909,7 @@
   .bbb-listbox-menu {
     position: absolute;
     left: 0px;
-    z-index: 50;
+    z-index: 2147483647;
     margin-top: calc(var(--spacing) * 1.5);
     max-height: calc(var(--spacing) * 72);
     width: max-content;
@@ -2012,12 +2003,12 @@
   .bbb-tree-menu {
     position: absolute;
     left: 0px;
-    z-index: 50;
+    z-index: 2147483647;
     margin-top: calc(var(--spacing) * 1.5);
     max-height: calc(var(--spacing) * 72);
     width: max-content;
     max-width: min(30rem, 90vw);
-    min-width: 100%;
+    min-width: min(22rem, 90vw);
     overflow-y: auto;
     border-radius: var(--radius-lg);
     border-style: var(--tw-border-style);

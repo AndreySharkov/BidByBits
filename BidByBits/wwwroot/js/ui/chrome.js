@@ -26,7 +26,12 @@
   var mobileMenu = document.getElementById('mobile-menu');
   if (navToggle && mobileMenu) {
     mobileMenu.addEventListener('click', function (e) {
-      if (e.target.closest('a, button')) navToggle.checked = false;
+      // Activation inside a select/dropdown widget (e.g. the category tree
+      // trigger) must NOT close the drawer — the widget needs the drawer to
+      // stay laid out while the user picks.
+      if (!e.target.closest('a, button')) return;
+      if (e.target.closest('.bbb-select, .bbb-dropdown')) return;
+      navToggle.checked = false;
     });
   }
 })();
