@@ -56,8 +56,8 @@ public static class CategorySeeder
 
             // Books & Media
             ("Books & Magazines", null),
-            ("Movies & TV", "Books & Media"),
-            ("Music", "Books & Media"),
+            ("Movies & TV", "Books & Magazines"),
+            ("Music", "Books & Magazines"),
 
             // Toys & Hobbies
             ("Toys & Hobbies", null),
