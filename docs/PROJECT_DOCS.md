@@ -28,7 +28,7 @@
 2. **Дизайн на архитектура** — избор на технологичен стек (ASP.NET Core MVC + EF Core + SQL/SQLite)
 3. **Проектиране на база данни** — модели за потребители, артикули, оферти, поръчки, рейтинги и логуване на доверие
 4. **Реализация на бекенд** — CRUD операции, бизнес логика за търгове, обработка на поръчки
-5. **Реализация на фронтенд** — потребителски интерфейс с ASP.NET MVC Views (Tailwind CSS v4 + daisyUI 5)
+5. **Реализация на фронтенд** — потребителски интерфейс с ASP.NET MVC Views (Tailwind CSS v4 токени + `<bbb-*>` компоненти)
 6. **Система за автентикация и оторизация** — регистрация, вход, роли (купувач/продавач)
 7. **Механизми за защита** — рейтингова система, логуване на откази от доставка, проследяване на доказателства
 
@@ -63,7 +63,7 @@
 | Backend       | ASP.NET Core 10  | Крос-платформен, висок перформанс, официална поддръжка |
 | ORM           | Entity Framework Core | Code-first подход, миграции, LINQ |
 | Database      | SQLite (dev) / SQL Server (цел за production) | SQLite за разработка; EF Core позволява смяна на провайдъра без промяна в моделите |
-| Frontend      | ASP.NET MVC + Tailwind CSS v4 + daisyUI 5 | Server-side rendering; utility-first CSS с готова компонентна библиотека (single `bbb` тема). Първоначалният избор беше Bootstrap 5; заместен е с Tailwind/daisyUI за по-модерен визуален резултат и по-малко собствено CSS. |
+| Frontend      | ASP.NET MVC + Tailwind CSS v4 (design tokens + `<bbb-*>` tag helpers) | Server-side rendering; семантични `@theme` токени (светла/тъмна тема), собствени Razor компоненти (`<bbb-button>`, `<bbb-badge>`, `<bbb-icon>`, `<bbb-countdown>`, `<bbb-rating>`, `<bbb-empty>`). Първоначално Bootstrap 5, после Tailwind + daisyUI; финалният дизайн е собствен токен-систем, без външна компонентна библиотека. |
 | Auth          | ASP.NET Core сесии (уеб) + JWT (REST API) | Сесии за браузърен поток; JWT за stateless API клиенти |
 | Version Control | Git + GitHub   | Стандарт в индустрията              |
 
@@ -165,13 +165,14 @@
 - **Анти-имперсонация:** няма fallback към client-supplied идентитет (X-User-Id header или cookie) — само валиден JWT или сесия. Тествано с три теста за лъже-идентитети.
 - **Собственик проверки:** редактиране/изтриване/отказ само от собственика; детайли на поръчка само за купувача или продавача.
 
-### 4.4 Фронтенд дизайн (Tailwind CSS v4 + daisyUI 5)
+### 4.4 Фронтенд дизайн (Tailwind CSS v4 design tokens + `<bbb-*>` компоненти)
 
-- **Компиляция:** `wwwroot/css/app.input.css` е единственият източник; `npm run build` (Tailwind CSS CLI v4 + daisyUI 5) генерира `wwwroot/css/app.css`, който е commit-нат — приложението работи и без Node.js.
-- **Тема:** една собствена daisyUI тема `bbb` — indigo-600 primary, amber CTA/акцент, светла неутрална база, Inter шрифт, заоблени повърхности.
-- **Компоненти:** daisyUI класове (btn, card, badge, navbar, drawer, modal, table, alert, dropdown, toggle, stats…) + малък `@layer components` блок за споделяни/JS-зависими примитиви: icon система (inline SVG), item карти, countdown DOM, lightbox, upload zone, статус етикети, toast анимации.
-- **JavaScript:** vanilla JS в `wwwroot/js/site.js` — toast известия, countdown часовници (`data-auction-end`, `data-time-left-seconds`), lightbox, подсказки за минимална оферта (`setupBidHints`), инициализация на модали. jQuery и Bootstrap са отстранени напълно.
-- **Интерактивни модали:** daisyUI CSS-only модали (checkbox `modal-toggle` + `modal-backdrop`) — без JS зависимости за основния UX.
+- **Компилация:** `wwwroot/css/app.input.css` е единственият източник; `npm run build` (Tailwind CSS CLI v4) генерира `wwwroot/css/app.css`, който е commit-нат — приложението работи и без Node.js.
+- **Тема:** светла (по подразбиране) и тъмна тема чрез семантични CSS променливи (`--c-canvas`, `--c-surface`, `--c-edge`, `--c-ink`, `--c-muted`, `--c-brand`, `--c-buy`, `--c-urgent`, `--c-out`, `--c-win`, …) в `@theme inline`. Тъмната тема се включва с `[data-theme="dark"]` (cookie `bbb-theme`, без FOUC); изгледите използват само семантични utility класове (`bg-canvas`, `text-ink`, `border-edge`, `bg-brand-fill`), никога суров hex. Бранд цвят: дълбоко зелено-тюркоаз (`#0F6B4F` / тъмна `#5FD3AB`), „Купи сега" — маслинено зелено (`#4D7C0F` / `#A3E635`), urgent — кехлибар, out — червено. Контраст ≥ 4.5:1 проверен за двете теми.
+- **Типография:** Inter (400–800, display = 700/800 с `tracking-tight`), JetBrains Mono за всички числа (цени, countdown-и, оферти, ID-та, статистики) с `tabular-nums`.
+- **Компоненти:** Razor tag helpers в `BidByBits/Components/`: `<bbb-button>` (primary/secondary/ghost/buy/danger/cta + sm/md/lg), `<bbb-badge>` (neutral/ghost/brand/buy/urgent/win/out + `live` пулсираща точка), `<bbb-icon>` (inline SVG от централен регистър `Icons.cs`), `<bbb-countdown>`, `<bbb-rating>` (частично запълнени звезди по процент), `<bbb-empty>` (празно състояние с CTA слот). Плюс малък `@layer components` блок само за JS/DOM контракти: countdown DOM, lightbox, bid-hint чипове, upload zone, `.item-card`/`.ending-soon`, toast анимации.
+- **JavaScript:** vanilla JS в `wwwroot/js/site.js` и `wwwroot/js/ui/` — toast известия, countdown часовници (`data-auction-end`, `data-time-left-seconds`), lightbox, подсказки за минимална оферта (`setupBidHints`), theme toggle, мобилно меню. jQuery, Bootstrap и daisyUI са отстранени напълно.
+- **Интерактивни модали:** CSS-only `<input type="checkbox" class="peer sr-only">` + `peer-checked:flex` overlay (модал за оферта, оценка) — без JS зависимости за основния UX.
 
 ### 4.5 Дизайн на локализацията
 
@@ -203,13 +204,13 @@ BidByBits/
 ├── BidByBits/                   # Web Application (MVC)
 │   ├── Controllers/             # Auth, Items, Bids, Orders, Dashboard, UserProfile,
 │   │                            # Home, Language + API: ItemsApiController, AuthApiController
-│   ├── Views/                   # 22 Razor изгледа (Tailwind + daisyUI)
+│   ├── Views/                   # 22 Razor изгледа (Tailwind tokens + <bbb-*> компоненти)
 │   ├── Middleware/              # JwtAuthMiddleware
 │   ├── Models/                  # View models, EnumResourceKeys
 │   ├── wwwroot/css|js/          # app.input.css → app.css, site.js
 │   └── Program.cs               # DI, автентикация, миграции при старт
 ├── BidByBits.Tests/             # xUnit интеграционни тестове (SQLite test host)
-├── package.json                 # Tailwind CSS CLI + daisyUI build pipeline
+├── package.json                 # Tailwind CSS CLI build pipeline
 └── docs/                        # Тази документация, DB_SCHEMA.md, STATUS.md
 ```
 
@@ -270,7 +271,7 @@ BidByBits/
 
 ### 5.8 Фронтенд реализация
 
-Всичките 22 изгледа са изградени върху Tailwind CSS v4 + daisyUI 5 (тема `bbb`): drawer навигация с потребителско меню, card мрежи с countdown и статус етикети, CSS-only модали за оферта/оценка, lightbox галерия, drag & drop качване на снимки, toast известия, responsive grid → stack поведение. Детайлите за дизайн системата и JS контраките са описани в §4.4.
+Всичките 22 изгледа са изградени върху Tailwind CSS v4 с семантични токени и `<bbb-*>` Razor компоненти (светла/тъмна тема): header с навигация и потребителско меню, hero + live-lot панел, мрежи от карти с countdown и статус етикети (`<bbb-badge>`), CSS-only модали за оферта/оценка, lightbox галерия, drag & drop качване на снимки, toast известия, responsive grid → stack поведение. Детайлите за дизайн системата и JS контрактите са описани в §4.4.
 
 ---
 
@@ -346,7 +347,7 @@ dotnet run --project BidByBits/BidByBits.csproj   # http://localhost:5121
 
 ### 8.1 Заключение
 
-Проектът реализира онлайн пазар с пълен цикъл на сделката за българския пазар: търгове с конкурентно-безопасно наддаване, директни продажби, поръчки с проследяване на доставка, система за доверие (рейтинги + лог на откази), изцяло преведен интерфейс на два езика, REST API с JWT и модерен отзивчив интерфейс с Tailwind CSS v4 + daisyUI 5. Всички основни компоненти са свързани и работят — потвърдено с 29 интеграционни теста и 69 E2E проверки.
+Проектът реализира онлайн пазар с пълен цикъл на сделката за българския пазар: търгове с конкурентно-безопасно наддаване, директни продажби, поръчки с проследяване на доставка, система за доверие (рейтинги + лог на откази), изцяло преведен интерфейс на два езика, REST API с JWT и модерен отзивчив интерфейс с Tailwind CSS v4 токени и собствени `<bbb-*>` компоненти (светла/тъмна тема). Всички основни компоненти са свързани и работят — потвърдено с 29 интеграционни теста и 69 E2E проверки.
 
 ### 8.2 Бъдещо развитие
 
@@ -367,7 +368,7 @@ dotnet run --project BidByBits/BidByBits.csproj   # http://localhost:5121
 2. Microsoft — EF Core (code-first, мигрирация, ExecuteUpdate): https://learn.microsoft.com/ef/core
 3. Microsoft — Authentication (JWT Bearer, сесии, antiforgery): https://learn.microsoft.com/aspnet/core/security
 4. Tailwind CSS v4 — utility-first CSS framework: https://tailwindcss.com/docs
-5. daisyUI 5 — компонентна библиотека за Tailwind: https://daisyui.com
+5. Tailwind CSS v4 — utility-first CSS framework: https://tailwindcss.com
 6. BCrypt.Net-Next — хеширане на пароли: https://github.com/BcryptNet/bcrypt.net
 7. xUnit.net — тестов фреймуърк: https://xunit.net
 8. SQLite — вградена SQL база: https://sqlite.org
@@ -384,7 +385,7 @@ dotnet run --project BidByBits/BidByBits.csproj   # http://localhost:5121
 | 3    | Система за оферти (bidding) | Завършена |
 | 4    | Поръчки и доставка | Завършена |
 | 5    | Рейтинги и Credibility Log | Завършена |
-| 6    | UI/UX полиране + тестове | Завършена (Tailwind v4 + daisyUI 5 редизайн на всичките 22 изгледа; 29/29 интеграционни теста + 69 E2E проверки) |
+| 6    | UI/UX полиране + тестове | Завършена (Tailwind v4 токени + `<bbb-*>` компоненти, светла/тъмна тема, на всичките 22 изгледа; 29/29 интеграционни теста + 69 E2E проверки) |
 | 7    | Финална документация | Завършена (тази документация, DB_SCHEMA.md, STATUS.md) |
 
 ## Приложение Б — GitHub хранилище
