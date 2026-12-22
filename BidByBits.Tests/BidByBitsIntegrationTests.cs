@@ -1,6 +1,8 @@
 using BidByBits.Data;
 using BidByBits.Data.Models;
+using BidByBits.Services.Bids;
 using BidByBits.Services.Items;
+using BidByBits.Services.Orders;
 using BidByBits.Services.Seeding;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
@@ -878,6 +880,218 @@ public class BidByBitsIntegrationTests : IClassFixture<BidByBitsWebApplicationFa
         var response = await client.PostAsync("/api/items", content);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    #endregion
+
+    #region Sweep Tests — Order Lifecycle, Cancel Rules, Pagination, Delete Guard, Bid Re-entry
+
+    private async Task<List<int>> SeedUsersAsync(ApplicationDbContext db, string tag, int count)
+    {
+        var users = Enumerable.Range(0, count).Select(i => new User
+        {
+            Email = $"{tag}_u{i}_{Guid.NewGuid():N}@example.com",
+            PasswordHash = "not-a-real-hash",
+            DisplayName = $"{tag} user {i}",
+            Role = UserRole.Buyer
+        }).ToList();
+        db.Users.AddRange(users);
+        await db.SaveChangesAsync();
+        return users.Select(u => u.Id).ToList();
+    }
+
+    private async Task<int> SeedItemAsync(ApplicationDbContext db, int ownerId, ItemStatus status, ItemType type = ItemType.Auction)
+    {
+        var item = new Item
+        {
+            Title = $"Sweep item {Guid.NewGuid():N}"[..40],
+            Description = "Sweep test item.",
+            StartPrice = 10m,
+            Type = type,
+            Condition = ItemCondition.New,
+            OwnerId = ownerId,
+            CategoryId = 1,
+            Status = status,
+            AuctionEnd = type == ItemType.Auction ? DateTime.UtcNow.AddHours(1) : null
+        };
+        db.Items.Add(item);
+        await db.SaveChangesAsync();
+        return item.Id;
+    }
+
+    private async Task<int> SeedOrderAsync(ApplicationDbContext db, int itemId, int buyerId, int sellerId, OrderStatus status)
+    {
+        var order = new Order
+        {
+            ItemId = itemId,
+            BuyerId = buyerId,
+            SellerId = sellerId,
+            FinalPrice = 10m,
+            Status = status
+        };
+        db.Orders.Add(order);
+        await db.SaveChangesAsync();
+        return order.Id;
+    }
+
+    [Fact]
+    public async Task ConfirmReceipt_DeliveredOrder_BecomesCompleted()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var orderService = scope.ServiceProvider.GetRequiredService<IOrderService>();
+        var ids = await SeedUsersAsync(db, "confirm", 2);
+        var itemId = await SeedItemAsync(db, ids[0], ItemStatus.Sold);
+        var orderId = await SeedOrderAsync(db, itemId, ids[1], ids[0], OrderStatus.Delivered);
+
+        var (success, error) = await orderService.ConfirmReceiptAsync(orderId, ids[1]);
+
+        success.Should().BeTrue(error);
+        (await db.Orders.AsNoTracking().SingleAsync(o => o.Id == orderId))
+            .Status.Should().Be(OrderStatus.Completed);
+    }
+
+    [Fact]
+    public async Task ConfirmReceipt_NonDeliveredOrder_IsRejected()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var orderService = scope.ServiceProvider.GetRequiredService<IOrderService>();
+        var ids = await SeedUsersAsync(db, "confirmneg", 2);
+        var itemId = await SeedItemAsync(db, ids[0], ItemStatus.Sold);
+        var orderId = await SeedOrderAsync(db, itemId, ids[1], ids[0], OrderStatus.Pending);
+
+        var (success, error) = await orderService.ConfirmReceiptAsync(orderId, ids[1]);
+
+        success.Should().BeFalse();
+        error.Should().NotBeNullOrEmpty();
+        (await db.Orders.AsNoTracking().SingleAsync(o => o.Id == orderId))
+            .Status.Should().Be(OrderStatus.Pending);
+    }
+
+    [Fact]
+    public async Task CancelOrder_SellerOnExpiredAuctionItem_IsRejected()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var orderService = scope.ServiceProvider.GetRequiredService<IOrderService>();
+        var ids = await SeedUsersAsync(db, "cancelax", 2);
+        var itemId = await SeedItemAsync(db, ids[0], ItemStatus.Expired);
+        var orderId = await SeedOrderAsync(db, itemId, ids[1], ids[0], OrderStatus.Pending);
+
+        var (success, error, actorIsSeller) = await orderService.CancelOrderAsync(orderId, ids[0]);
+
+        success.Should().BeFalse();
+        error.Should().NotBeNullOrEmpty();
+        actorIsSeller.Should().BeFalse();
+        (await db.Orders.AsNoTracking().SingleAsync(o => o.Id == orderId))
+            .Status.Should().Be(OrderStatus.Pending);
+    }
+
+    [Fact]
+    public async Task CancelOrder_SellerOnBinPurchaseOfAuctionItem_IsAllowed()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var orderService = scope.ServiceProvider.GetRequiredService<IOrderService>();
+        var ids = await SeedUsersAsync(db, "cancelbin", 3);
+        // Auction item that drew bids but was bought via Buy-It-Now:
+        // the item is Sold (not Expired), so the seller keeps cancel rights.
+        var itemId = await SeedItemAsync(db, ids[0], ItemStatus.Sold);
+        db.Bids.Add(new Bid { ItemId = itemId, UserId = ids[2], Amount = 15m });
+        var item = await db.Items.SingleAsync(i => i.Id == itemId);
+        item.CurrentHighestBid = 15m;
+        await db.SaveChangesAsync();
+        var orderId = await SeedOrderAsync(db, itemId, ids[1], ids[0], OrderStatus.Pending);
+
+        var (success, error, actorIsSeller) = await orderService.CancelOrderAsync(orderId, ids[0]);
+
+        success.Should().BeTrue(error);
+        actorIsSeller.Should().BeTrue();
+        (await db.Orders.AsNoTracking().SingleAsync(o => o.Id == orderId))
+            .Status.Should().Be(OrderStatus.Cancelled);
+        // Sold item is restored to Active on cancel (existing semantics).
+        (await db.Items.AsNoTracking().SingleAsync(i => i.Id == itemId))
+            .Status.Should().Be(ItemStatus.Active);
+    }
+
+    [Fact]
+    public async Task OrderLists_Pagination_ReturnsTotalCountAndPageSlices()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var orderService = scope.ServiceProvider.GetRequiredService<IOrderService>();
+        var ids = await SeedUsersAsync(db, "paging", 2);
+        var itemId = await SeedItemAsync(db, ids[0], ItemStatus.Sold);
+        for (int i = 0; i < 25; i++)
+            await SeedOrderAsync(db, itemId, ids[1], ids[0], OrderStatus.Pending);
+
+        var (success, _, page1, total) = await orderService.GetBuyerOrdersAsync(ids[1], 1, 20);
+        success.Should().BeTrue();
+        total.Should().Be(25);
+        page1.Should().HaveCount(20);
+
+        var (_, _, page2, total2) = await orderService.GetBuyerOrdersAsync(ids[1], 2, 20);
+        total2.Should().Be(25);
+        page2.Should().HaveCount(5);
+
+        var (_, _, sellerPage, sellerTotal) = await orderService.GetSellerOrdersAsync(ids[0], 1, 20);
+        sellerTotal.Should().Be(25);
+        sellerPage.Should().HaveCount(20);
+    }
+
+    [Fact]
+    public async Task DeleteItem_ItemWithAnyOrder_IsRejectedAndItemKept()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var itemService = scope.ServiceProvider.GetRequiredService<IItemService>();
+        var ids = await SeedUsersAsync(db, "delguard", 2);
+        var itemId = await SeedItemAsync(db, ids[0], ItemStatus.Cancelled, ItemType.FixedPrice);
+        // Even a Cancelled order carries the Restrict FK — the guard must
+        // fire before any image/file side effects.
+        await SeedOrderAsync(db, itemId, ids[1], ids[0], OrderStatus.Cancelled);
+
+        var (success, error) = await itemService.DeleteItemAsync(itemId, ids[0]);
+
+        success.Should().BeFalse();
+        error.Should().NotBeNullOrEmpty();
+        (await db.Items.AsNoTracking().AnyAsync(i => i.Id == itemId)).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task PlaceBid_OutbidBidderMayRebid_WhileTopBidderIsBlocked()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var ids = await SeedUsersAsync(db, "bidre", 3); // [0] seller, [1] alice, [2] bob
+        var itemId = await SeedItemAsync(db, ids[0], ItemStatus.Active);
+
+        // Each bid runs in its own DI scope: PlaceBidAsync validates against
+        // a freshly tracked item and gates the write with ExecuteUpdate on
+        // CurrentHighestBid. Reusing one scope would keep a stale tracked
+        // item (raw SQL updates do not refresh the change tracker), unlike
+        // production where every request gets a fresh scope.
+        async Task<(bool success, string? error)> Bid(int bidderId, decimal amount)
+        {
+            using var s = _factory.Services.CreateScope();
+            var bidService = s.ServiceProvider.GetRequiredService<IBidService>();
+            var (ok, err, _) = await bidService.PlaceBidAsync(itemId, bidderId, amount);
+            return (ok, err);
+        }
+
+        (await Bid(ids[1], 10m)).success.Should().BeTrue();
+        (await Bid(ids[2], 15m)).success.Should().BeTrue();
+        // Regression: Alice was outbid, so she may bid again (previously
+        // every past bidder was locked out with a misleading message).
+        (await Bid(ids[1], 20m)).success.Should().BeTrue();
+        // Alice is now the top bidder — bidding against herself is refused.
+        var (blocked, blockedError) = await Bid(ids[1], 25m);
+        blocked.Should().BeFalse();
+        blockedError.Should().NotBeNullOrEmpty();
+
+        (await db.Items.AsNoTracking().SingleAsync(i => i.Id == itemId))
+            .CurrentHighestBid.Should().Be(20m);
     }
 
     #endregion

@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = Localizer["MyOrders_PageTitle"];
     var orders = ViewBag.Orders as List<BidByBits.Data.Models.Dtos.OrderSummaryDto> ?? new List<BidByBits.Data.Models.Dtos.OrderSummaryDto>();
+    var totalPages = (int)(ViewBag.TotalPages ?? 0);
+    var currentPage = (int)(ViewBag.Page ?? 1);
 }
 
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -50,7 +52,7 @@
                     {<bbb-badge variant="ghost">@Localizer["MyOrders_Refunded"]</bbb-badge>}
                 </div>
 
-                <p class="mb-3 text-xs text-faint">@order.CreatedAt.ToString("MMM dd, yyyy")</p>
+                <p class="mb-3 text-xs text-faint">@order.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy", CultureInfo.CurrentUICulture)</p>
 
                 <bbb-button variant="secondary" size="sm" class="mt-auto w-full"
                             asp-controller="Orders" asp-action="Detail" asp-route-id="@order.Id">
@@ -59,6 +61,19 @@
             </div>
         }
     </div>
+
+    @if (totalPages > 1)
+    {
+        <nav aria-label="@Localizer["Orders_PageNavigation"]" class="mt-5 flex justify-center">
+            <div class="flex items-center gap-1">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <a class="min-w-9 rounded-md px-3 py-1.5 text-center text-sm font-semibold transition-colors @(i == currentPage ? "bg-brand-fill text-on-brand" : "border border-edge bg-surface text-muted hover:border-brand hover:text-brand")"
+                       asp-controller="Orders" asp-action="MyOrders" asp-route-page="@i">@i</a>
+                }
+            </div>
+        </nav>
+    }
 }
 else
 {

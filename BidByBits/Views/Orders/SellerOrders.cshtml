@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = Localizer["SellerOrders_PageTitle"];
     var orders = ViewBag.Orders as List<BidByBits.Data.Models.Dtos.OrderSummaryDto> ?? new List<BidByBits.Data.Models.Dtos.OrderSummaryDto>();
+    var totalPages = (int)(ViewBag.TotalPages ?? 0);
+    var currentPage = (int)(ViewBag.Page ?? 1);
     var fieldSm = "w-full rounded-md border border-edge bg-canvas px-2.5 py-1.5 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand focus:ring-2 focus:ring-brand/25";
     var badgeVariant = (OrderStatus s) => s switch
     {
@@ -63,7 +65,7 @@
                     <!-- Price & Date -->
                     <div class="md:col-span-2">
                         <div class="font-mono font-bold text-ink">лв @order.FinalPrice.ToString("F2")</div>
-                        <div class="text-xs text-faint">@order.CreatedAt.ToString("MMM d, yyyy")</div>
+                        <div class="text-xs text-faint">@order.CreatedAt.ToLocalTime().ToString("MMM d, yyyy", CultureInfo.CurrentUICulture)</div>
                     </div>
 
                     <!-- Status -->
@@ -93,6 +95,19 @@
             </div>
         }
     </div>
+
+    @if (totalPages > 1)
+    {
+        <nav aria-label="@Localizer["Orders_PageNavigation"]" class="mt-5 flex justify-center">
+            <div class="flex items-center gap-1">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <a class="min-w-9 rounded-md px-3 py-1.5 text-center text-sm font-semibold transition-colors @(i == currentPage ? "bg-brand-fill text-on-brand" : "border border-edge bg-surface text-muted hover:border-brand hover:text-brand")"
+                       asp-controller="Orders" asp-action="SellerOrders" asp-route-page="@i">@i</a>
+                }
+            </div>
+        </nav>
+    }
 }
 else
 {

@@ -167,7 +167,22 @@ public class ItemService : IItemService
             return (false, _localizer["Err_NotOwner"], null);
 
         if (item.Status == ItemStatus.Sold || item.Status == ItemStatus.Cancelled)
-            return (false, _localizer["Err_CannotUpdateStatus", item.Status.ToString().ToLowerInvariant()], null);
+        {
+            // Localize the status noun instead of leaking the raw enum name
+            // ("sold"/"cancelled") into the message. EnumResourceKeys lives
+            // in the web project, so the mapping is repeated here to keep
+            // the service layer free of a web dependency.
+            var statusKey = item.Status switch
+            {
+                ItemStatus.Active => "ItemStatus_Active",
+                ItemStatus.Sold => "ItemStatus_Sold",
+                ItemStatus.Expired => "ItemStatus_Expired",
+                ItemStatus.Cancelled => "ItemStatus_Cancelled",
+                _ => null
+            };
+            var statusName = statusKey is null ? item.Status.ToString() : _localizer[statusKey].Value;
+            return (false, _localizer["Err_CannotUpdateStatus", statusName], null);
+        }
 
         if (dto.CategoryId.HasValue)
         {
@@ -286,6 +301,13 @@ public class ItemService : IItemService
 
         if (item.OwnerId != ownerId)
             return (false, _localizer["Err_NotOwner"]);
+
+        // Orders carry a Restrict FK on ItemId, so deleting any item that
+        // has even one order (Cancelled included) would throw a
+        // DbUpdateException 500 — after the image files below are already
+        // gone. Refuse up front instead.
+        if (await _db.Orders.AnyAsync(o => o.ItemId == itemId))
+            return (false, _localizer["Err_ItemHasOrders"]);
 
         var images = await _db.ItemImages.Where(i => i.ItemId == item.Id).ToListAsync();
         foreach (var img in images)

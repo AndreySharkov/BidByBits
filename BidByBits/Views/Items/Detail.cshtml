@@ -319,7 +319,7 @@
                                     </td>
                                     <td class="px-4 py-3 font-semibold text-ink">@bid.UserName</td>
                                     <td class="px-4 py-3 font-mono font-bold text-ink">лв @bid.Amount.ToString("F2")</td>
-                                    <td class="px-4 py-3 text-muted">@bid.PlacedAt.ToString("g")</td>
+                                    <td class="px-4 py-3 text-muted">@bid.PlacedAt.ToLocalTime().ToString("g", CultureInfo.CurrentUICulture)</td>
                                 </tr>
                                 rank++;
                             }

@@ -12,6 +12,7 @@ namespace BidByBits.Controllers;
 public class OrdersController : Controller
 {
     private const long MaxReturnProofFileSize = 5 * 1024 * 1024; // 5MB, same limit as item images
+    private const int OrderPageSize = 20;
 
     private readonly IOrderService _orderService;
     private readonly IStringLocalizer<SharedResource> _localizer;
@@ -115,13 +116,16 @@ public class OrdersController : Controller
         if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
             return RedirectToAction("Login", "Auth");
 
-        var (success, error, orders) = await _orderService.GetBuyerOrdersAsync(userId, page);
+        if (page < 1) page = 1;
+        var (success, error, orders, totalCount) = await _orderService.GetBuyerOrdersAsync(userId, page, OrderPageSize);
 
         if (!success)
             TempData["Error"] = error;
 
         ViewBag.Orders = orders ?? new List<OrderSummaryDto>();
         ViewBag.Page = page;
+        ViewBag.TotalCount = totalCount;
+        ViewBag.TotalPages = (int)Math.Ceiling(totalCount / (double)OrderPageSize);
         return View("MyOrders");
     }
 
@@ -132,13 +136,16 @@ public class OrdersController : Controller
         if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
             return RedirectToAction("Login", "Auth");
 
-        var (success, error, orders) = await _orderService.GetSellerOrdersAsync(userId, page);
+        if (page < 1) page = 1;
+        var (success, error, orders, totalCount) = await _orderService.GetSellerOrdersAsync(userId, page, OrderPageSize);
 
         if (!success)
             TempData["Error"] = error;
 
         ViewBag.Orders = orders ?? new List<OrderSummaryDto>();
         ViewBag.Page = page;
+        ViewBag.TotalCount = totalCount;
+        ViewBag.TotalPages = (int)Math.Ceiling(totalCount / (double)OrderPageSize);
         return View("SellerOrders");
     }
 
@@ -187,14 +194,16 @@ public class OrdersController : Controller
         if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
             return RedirectToAction("Login", "Auth");
 
-        var (success, error) = await _orderService.CancelOrderAsync(id, userId);
+        var (success, error, actorIsSeller) = await _orderService.CancelOrderAsync(id, userId);
 
         if (!success)
             TempData["Error"] = error;
         else
             TempData["Success"] = _localizer["Msg_OrderCancelled"].Value;
 
-        return RedirectToAction("MyOrders");
+        // Land the actor on their own order list: sellers cancel from
+        // SellerOrders, buyers from MyOrders.
+        return RedirectToAction(actorIsSeller ? "SellerOrders" : "MyOrders");
     }
 
     // POST: /orders/mark-delivered/{id}
@@ -212,6 +221,25 @@ public class OrdersController : Controller
             TempData["Error"] = error;
         else
             TempData["Success"] = _localizer["Msg_OrderDelivered"].Value;
+
+        return RedirectToAction("Detail", new { id });
+    }
+
+    // POST: /orders/confirm-receipt/{id}
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ConfirmReceipt(int id)
+    {
+        var userIdStr = HttpContext.Session.GetString("UserId");
+        if (string.IsNullOrEmpty(userIdStr) || !int.TryParse(userIdStr, out var userId))
+            return RedirectToAction("Login", "Auth");
+
+        var (success, error) = await _orderService.ConfirmReceiptAsync(id, userId);
+
+        if (!success)
+            TempData["Error"] = error;
+        else
+            TempData["Success"] = _localizer["Msg_OrderCompleted"].Value;
 
         return RedirectToAction("Detail", new { id });
     }

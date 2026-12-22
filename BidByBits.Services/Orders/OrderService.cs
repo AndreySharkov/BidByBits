@@ -140,12 +140,15 @@ public class OrderService : IOrderService
         }
     }
 
-    public async Task<(bool success, string? error, List<OrderSummaryDto> orders)> GetBuyerOrdersAsync(int buyerId, int page = 1, int pageSize = 20)
+    public async Task<(bool success, string? error, List<OrderSummaryDto> orders, int totalCount)> GetBuyerOrdersAsync(int buyerId, int page = 1, int pageSize = 20)
     {
         try
         {
-            var orders = await _context.Orders
-                .Where(o => o.BuyerId == buyerId)
+            if (page < 1) page = 1;
+            var query = _context.Orders.Where(o => o.BuyerId == buyerId);
+            var totalCount = await query.CountAsync();
+
+            var orders = await query
                 .Include(o => o.Item)
                 .ThenInclude(i => i.Images)
                 .Include(o => o.Seller)
@@ -155,21 +158,24 @@ public class OrderService : IOrderService
                 .ToListAsync();
 
             var result = orders.Select(o => MapToSummary(o, o.Seller.DisplayName)).ToList();
-            return (true, null, result);
+            return (true, null, result, totalCount);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to fetch buyer orders for user {BuyerId}", buyerId);
-            return (false, _localizer["Err_FailedFetchOrders"], []);
+            return (false, _localizer["Err_FailedFetchOrders"], [], 0);
         }
     }
 
-    public async Task<(bool success, string? error, List<OrderSummaryDto> orders)> GetSellerOrdersAsync(int sellerId, int page = 1, int pageSize = 20)
+    public async Task<(bool success, string? error, List<OrderSummaryDto> orders, int totalCount)> GetSellerOrdersAsync(int sellerId, int page = 1, int pageSize = 20)
     {
         try
         {
-            var orders = await _context.Orders
-                .Where(o => o.SellerId == sellerId)
+            if (page < 1) page = 1;
+            var query = _context.Orders.Where(o => o.SellerId == sellerId);
+            var totalCount = await query.CountAsync();
+
+            var orders = await query
                 .Include(o => o.Item)
                 .ThenInclude(i => i.Images)
                 .Include(o => o.Buyer)
@@ -179,12 +185,12 @@ public class OrderService : IOrderService
                 .ToListAsync();
 
             var result = orders.Select(o => MapToSummary(o, o.Buyer.DisplayName)).ToList();
-            return (true, null, result);
+            return (true, null, result, totalCount);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to fetch seller orders for user {SellerId}", sellerId);
-            return (false, _localizer["Err_FailedFetchOrders"], []);
+            return (false, _localizer["Err_FailedFetchOrders"], [], 0);
         }
     }
 
@@ -262,22 +268,61 @@ public class OrderService : IOrderService
         }
     }
 
-    public async Task<(bool success, string? error)> CancelOrderAsync(int orderId, int userId)
+    public async Task<(bool success, string? error)> ConfirmReceiptAsync(int orderId, int buyerId)
+    {
+        try
+        {
+            var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId && o.BuyerId == buyerId);
+            if (order == null)
+                return (false, _localizer["Err_OrderNotFound"]);
+
+            // Only a delivered order can be completed — this is the buyer's
+            // positive closure of the flow (Pending → Shipped → Delivered →
+            // Completed). Refusal of a delivered/completed order remains the
+            // alternative path and is handled by RefuseOrderAsync.
+            if (order.Status != OrderStatus.Delivered)
+                return (false, _localizer["Err_OnlyDeliveredCompletable"]);
+
+            order.Status = OrderStatus.Completed;
+            order.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            return (true, null);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to confirm receipt for order {OrderId}", orderId);
+            return (false, _localizer["Err_FailedCompleteOrder"]);
+        }
+    }
+
+    public async Task<(bool success, string? error, bool actorIsSeller)> CancelOrderAsync(int orderId, int userId)
     {
         try
         {
             var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
             if (order == null)
-                return (false, _localizer["Err_OrderNotFound"]);
+                return (false, _localizer["Err_OrderNotFound"], false);
 
             if (order.BuyerId != userId && order.SellerId != userId)
-                return (false, _localizer["Err_AccessDenied"]);
+                return (false, _localizer["Err_AccessDenied"], false);
 
             if (order.Status == OrderStatus.Cancelled || order.Status == OrderStatus.Refunded)
-                return (false, _localizer["Err_OrderAlreadyFinal"]);
+                return (false, _localizer["Err_OrderAlreadyFinal"], false);
 
             if (order.Shipped)
-                return (false, _localizer["Err_CannotCancelShipped"]);
+                return (false, _localizer["Err_CannotCancelShipped"], false);
+
+            // Sellers may not dodge auction wins. The finalizer flips an
+            // expired auction's item to Expired in the same transaction
+            // that creates the winner's order, so "item is Expired" <=>
+            // "this is an auction-win order" — exactly the case a seller
+            // must not back out of. (A Buy-It-Now on a bid-containing
+            // auction would have left the item Sold, and the seller keeps
+            // cancel rights on those direct sales.)
+            if (order.SellerId == userId && order.BuyerId != userId
+                && await _context.Items.AnyAsync(i => i.Id == order.ItemId && i.Status == ItemStatus.Expired))
+                return (false, _localizer["Err_SellerCannotCancelAuctionOrder"], false);
 
             // Transaction: cancel the order and restore the item together,
             // so a failure can never leave the item stuck as Sold.
@@ -291,6 +336,9 @@ public class OrderService : IOrderService
                 var item = await _context.Items.FirstOrDefaultAsync(i => i.Id == order.ItemId);
                 if (item != null && item.Status == ItemStatus.Sold)
                 {
+                    // An expired auction's item is NOT Sold, so it stays
+                    // Expired after a buyer cancel — the auction is over;
+                    // relisting means creating a new listing.
                     item.Status = ItemStatus.Active;
                     item.UpdatedAt = DateTime.UtcNow;
                     await _context.SaveChangesAsync();
@@ -304,12 +352,12 @@ public class OrderService : IOrderService
                 throw;
             }
 
-            return (true, null);
+            return (true, null, order.SellerId == userId);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to cancel order {OrderId}", orderId);
-            return (false, _localizer["Err_FailedCancelOrder"]);
+            return (false, _localizer["Err_FailedCancelOrder"], false);
         }
     }
 

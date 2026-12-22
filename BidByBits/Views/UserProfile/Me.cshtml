@@ -14,7 +14,7 @@
             <span class="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-brand-soft text-lg font-bold text-brand">@(Model.DisplayName.Length > 0 ? Model.DisplayName[0].ToString().ToUpper() : "?")</span>
             <div class="min-w-0 flex-1">
                 <h1 class="truncate text-xl font-bold tracking-tight text-ink">@Model.DisplayName</h1>
-                <p class="text-sm text-muted">@Localizer["ProfileMe_MemberSince"] @Model.CreatedAt.ToString("MMMM yyyy")</p>
+                <p class="text-sm text-muted">@Localizer["ProfileMe_MemberSince"] @Model.CreatedAt.ToLocalTime().ToString("MMMM yyyy", CultureInfo.CurrentUICulture)</p>
             </div>
             <bbb-button variant="secondary" size="sm" href="@Url.Action("Edit", "UserProfile")">
                 <bbb-icon name="pencil" class="h-3.5 w-3.5" /> @Localizer["ProfileMe_EditProfile"]

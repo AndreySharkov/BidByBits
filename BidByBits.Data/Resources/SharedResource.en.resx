@@ -445,6 +445,7 @@
     <data name="OrderDetail_CancelOrder" xml:space="preserve"><value>Cancel Order</value></data>
     <data name="OrderDetail_MarkAsPaid" xml:space="preserve"><value>Mark as Paid</value></data>
     <data name="OrderDetail_ConfirmDelivery" xml:space="preserve"><value>Confirm Delivery</value></data>
+    <data name="OrderDetail_ConfirmReceipt" xml:space="preserve"><value>Complete Order</value></data>
     <data name="OrderDetail_RefuseOrder" xml:space="preserve"><value>Refuse Order</value></data>
     <data name="OrderDetail_Copied" xml:space="preserve"><value>Shipping details copied to clipboard.</value></data>
     <data name="Refuse_PageTitle" xml:space="preserve"><value>Refuse Order - BidByBits</value></data>
@@ -496,6 +497,7 @@
     <data name="MyItems_DeleteConfirm" xml:space="preserve"><value>Delete this listing permanently? This cannot be undone.</value></data>
     <data name="MyItems_Delete" xml:space="preserve"><value>Delete</value></data>
     <data name="MyItems_PageNavigation" xml:space="preserve"><value>Page navigation</value></data>
+    <data name="Orders_PageNavigation" xml:space="preserve"><value>Orders page navigation</value></data>
     <data name="MyItems_NoListings" xml:space="preserve"><value>No listings yet</value></data>
     <data name="MyItems_NoListingsHint" xml:space="preserve"><value>Start selling by creating your first listing!</value></data>
     <data name="MyItems_CreateFirst" xml:space="preserve"><value>Create Your First Listing</value></data>
@@ -596,6 +598,9 @@
   <data name="Msg_OrderDelivered" xml:space="preserve">
     <value>Order marked as delivered. You can now refuse it if there is a problem.</value>
   </data>
+  <data name="Msg_OrderCompleted" xml:space="preserve">
+    <value>Order completed.</value>
+  </data>
   <data name="Msg_OrderPaid" xml:space="preserve">
     <value>Order marked as paid.</value>
   </data>
@@ -619,6 +624,9 @@
   </data>
   <data name="Err_ItemNotFound" xml:space="preserve">
     <value>Item not found.</value>
+  </data>
+  <data name="Err_ItemHasOrders" xml:space="preserve">
+    <value>The item has orders and cannot be deleted.</value>
   </data>
   <data name="Err_OrderNotFound" xml:space="preserve">
     <value>Order not found.</value>
@@ -713,6 +721,9 @@
   <data name="Err_OnlyShippedDeliverable" xml:space="preserve">
     <value>Only shipped orders can be marked as delivered.</value>
   </data>
+  <data name="Err_OnlyDeliveredCompletable" xml:space="preserve">
+    <value>Only a delivered order can be completed.</value>
+  </data>
   <data name="Err_AccessDenied" xml:space="preserve">
     <value>Access denied.</value>
   </data>
@@ -722,32 +733,38 @@
   <data name="Err_CannotCancelShipped" xml:space="preserve">
     <value>Cannot cancel a shipped order.</value>
   </data>
+  <data name="Err_SellerCannotCancelAuctionOrder" xml:space="preserve">
+    <value>The seller cannot cancel an order won at auction.</value>
+  </data>
   <data name="Err_CannotMarkPaidFinal" xml:space="preserve">
     <value>Cannot mark a cancelled or refunded order as paid.</value>
   </data>
   <data name="Err_FailedProcessPurchase" xml:space="preserve">
-    <value>Failed to process purchase: {0}</value>
+    <value>Failed to process purchase.</value>
   </data>
   <data name="Err_FailedFetchOrders" xml:space="preserve">
-    <value>Failed to fetch orders: {0}</value>
+    <value>Failed to fetch orders.</value>
   </data>
   <data name="Err_FailedFetchOrder" xml:space="preserve">
-    <value>Failed to fetch order: {0}</value>
+    <value>Failed to fetch order.</value>
   </data>
   <data name="Err_FailedUpdateShipment" xml:space="preserve">
-    <value>Failed to update shipment: {0}</value>
+    <value>Failed to update shipment.</value>
   </data>
   <data name="Err_FailedMarkDelivered" xml:space="preserve">
-    <value>Failed to mark order as delivered: {0}</value>
+    <value>Failed to mark order as delivered.</value>
   </data>
   <data name="Err_FailedCancelOrder" xml:space="preserve">
-    <value>Failed to cancel order: {0}</value>
+    <value>Failed to cancel order.</value>
   </data>
   <data name="Err_FailedMarkPaid" xml:space="preserve">
-    <value>Failed to mark order as paid: {0}</value>
+    <value>Failed to mark order as paid.</value>
   </data>
   <data name="Err_FailedRefuseOrder" xml:space="preserve">
-    <value>Failed to refuse order: {0}</value>
+    <value>Failed to refuse order.</value>
+  </data>
+  <data name="Err_FailedCompleteOrder" xml:space="preserve">
+    <value>Failed to complete the order.</value>
   </data>
   <data name="Msg_FailedPlaceBid" xml:space="preserve">
     <value>Failed to place bid.</value>
@@ -771,7 +788,7 @@
     <value>Unknown item</value>
   </data>
   <data name="Msg_AuctionEnded" xml:space="preserve">
-    <value>The auction has ended. The item was marked as expired.</value>
+    <value>The auction has ended. The item will be marked as expired automatically.</value>
   </data>
   <data name="Msg_AuctionWonNoBids" xml:space="preserve">
     <value>The auction ended without any bids.</value>

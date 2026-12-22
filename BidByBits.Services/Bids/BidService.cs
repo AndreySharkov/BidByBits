@@ -48,8 +48,13 @@ public class BidService : IBidService
         if (amount < minBid)
             return (false, _localizer["Err_BidMinAmount", $"лв {minBid:F2}"], null);
 
-        // A bidder cannot outbid themselves
-        if (await _db.Bids.AnyAsync(b => b.ItemId == itemId && b.UserId == bidderId))
+        // A bidder cannot outbid themselves — but only while their bid is
+        // the live top bid. Once outbid they may re-enter the auction.
+        // Bid amounts strictly increase (min-increment rule above), so a
+        // bid whose amount equals CurrentHighestBid uniquely identifies
+        // the current top bid; with zero bids the predicate is simply false.
+        if (await _db.Bids.AnyAsync(b => b.ItemId == itemId && b.UserId == bidderId
+                                              && b.Amount == item.CurrentHighestBid))
             return (false, _localizer["Err_AlreadyHighestBidder"], null);
 
         // Transaction: the guarded item UPDATE below is the concurrency gate.

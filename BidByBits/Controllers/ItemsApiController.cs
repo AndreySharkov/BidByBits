@@ -151,10 +151,12 @@ public class ItemsApiController : ControllerBase
         var (success, error) = await _itemService.DeleteItemAsync(id, userId);
         if (!success)
         {
-            // Compare against the localized "not found" message so the 404/403
-            // distinction stays correct regardless of the UI language.
+            // Compare against the localized messages so the status-code
+            // mapping stays correct regardless of the UI language.
             if (error == _localizer["Err_ItemNotFound"])
                 return NotFound(new { error });
+            if (error == _localizer["Err_ItemHasOrders"])
+                return BadRequest(new { error });
             return StatusCode(403, new { error });
         }
 

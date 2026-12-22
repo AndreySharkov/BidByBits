@@ -445,6 +445,7 @@
     <data name="OrderDetail_CancelOrder" xml:space="preserve"><value>Откажи поръчката</value></data>
     <data name="OrderDetail_MarkAsPaid" xml:space="preserve"><value>Маркирай като платено</value></data>
     <data name="OrderDetail_ConfirmDelivery" xml:space="preserve"><value>Потвърди доставката</value></data>
+    <data name="OrderDetail_ConfirmReceipt" xml:space="preserve"><value>Завърши поръчката</value></data>
     <data name="OrderDetail_RefuseOrder" xml:space="preserve"><value>Откажи поръчката</value></data>
     <data name="OrderDetail_Copied" xml:space="preserve"><value>Детайлите за доставката са копирани в клипборда.</value></data>
     <data name="Refuse_PageTitle" xml:space="preserve"><value>Откажи поръчката - BidByBits</value></data>
@@ -496,6 +497,7 @@
     <data name="MyItems_DeleteConfirm" xml:space="preserve"><value>Изтрий тази обява завинаги? Това не може да бъде отменено.</value></data>
     <data name="MyItems_Delete" xml:space="preserve"><value>Изтрий</value></data>
     <data name="MyItems_PageNavigation" xml:space="preserve"><value>Навигация по страници</value></data>
+    <data name="Orders_PageNavigation" xml:space="preserve"><value>Навигация по страници на поръчки</value></data>
     <data name="MyItems_NoListings" xml:space="preserve"><value>Все още няма обяви</value></data>
     <data name="MyItems_NoListingsHint" xml:space="preserve"><value>Започнете да продавате, като създадете първата си обява!</value></data>
     <data name="MyItems_CreateFirst" xml:space="preserve"><value>Създай първата си обява</value></data>
@@ -596,6 +598,9 @@
   <data name="Msg_OrderDelivered" xml:space="preserve">
     <value>Поръчката е маркирана като доставена. Сега можете да я откажете, ако има проблем.</value>
   </data>
+  <data name="Msg_OrderCompleted" xml:space="preserve">
+    <value>Поръчката е завършена.</value>
+  </data>
   <data name="Msg_OrderPaid" xml:space="preserve">
     <value>Поръчката е маркирана като платена.</value>
   </data>
@@ -619,6 +624,9 @@
   </data>
   <data name="Err_ItemNotFound" xml:space="preserve">
     <value>Артикулът не е намерен.</value>
+  </data>
+  <data name="Err_ItemHasOrders" xml:space="preserve">
+    <value>Артикулът има поръчки и не може да бъде изтрит.</value>
   </data>
   <data name="Err_OrderNotFound" xml:space="preserve">
     <value>Поръчката не е намерена.</value>
@@ -713,6 +721,9 @@
   <data name="Err_OnlyShippedDeliverable" xml:space="preserve">
     <value>Само изпратени поръчки могат да се маркират като доставени.</value>
   </data>
+  <data name="Err_OnlyDeliveredCompletable" xml:space="preserve">
+    <value>Само доставена поръчка може да бъде завършена.</value>
+  </data>
   <data name="Err_AccessDenied" xml:space="preserve">
     <value>Достъпът е отказан.</value>
   </data>
@@ -722,32 +733,38 @@
   <data name="Err_CannotCancelShipped" xml:space="preserve">
     <value>Не може да се откаже изпратена поръчка.</value>
   </data>
+  <data name="Err_SellerCannotCancelAuctionOrder" xml:space="preserve">
+    <value>Продавачът не може да анулира поръчка, спечелена на търг.</value>
+  </data>
   <data name="Err_CannotMarkPaidFinal" xml:space="preserve">
     <value>Не може да се маркира отказана или възстановена поръчка като платена.</value>
   </data>
   <data name="Err_FailedProcessPurchase" xml:space="preserve">
-    <value>Неуспешна обработка на покупката: {0}</value>
+    <value>Неуспешна обработка на покупката.</value>
   </data>
   <data name="Err_FailedFetchOrders" xml:space="preserve">
-    <value>Неуспешно извличане на поръчки: {0}</value>
+    <value>Неуспешно извличане на поръчки.</value>
   </data>
   <data name="Err_FailedFetchOrder" xml:space="preserve">
-    <value>Неуспешно извличане на поръчка: {0}</value>
+    <value>Неуспешно извличане на поръчка.</value>
   </data>
   <data name="Err_FailedUpdateShipment" xml:space="preserve">
-    <value>Неуспешна актуализация на пратката: {0}</value>
+    <value>Неуспешна актуализация на пратката.</value>
   </data>
   <data name="Err_FailedMarkDelivered" xml:space="preserve">
-    <value>Неуспешно маркиране на доставката: {0}</value>
+    <value>Неуспешно маркиране на доставката.</value>
   </data>
   <data name="Err_FailedCancelOrder" xml:space="preserve">
-    <value>Неуспешно отказване на поръчка: {0}</value>
+    <value>Неуспешно отказване на поръчка.</value>
   </data>
   <data name="Err_FailedMarkPaid" xml:space="preserve">
-    <value>Неуспешно маркиране на платено: {0}</value>
+    <value>Неуспешно маркиране на платено.</value>
   </data>
   <data name="Err_FailedRefuseOrder" xml:space="preserve">
-    <value>Неуспешно отказване на поръчка: {0}</value>
+    <value>Неуспешно отказване на поръчка.</value>
+  </data>
+  <data name="Err_FailedCompleteOrder" xml:space="preserve">
+    <value>Неуспешно завършване на поръчката.</value>
   </data>
   <data name="Msg_FailedPlaceBid" xml:space="preserve">
     <value>Неуспешно правене на оферта.</value>
@@ -771,7 +788,7 @@
     <value>Неизвестен артикул</value>
   </data>
   <data name="Msg_AuctionEnded" xml:space="preserve">
-    <value>Търгът приключи. Артикуулът е маркиран като изтекъл.</value>
+    <value>Търгът приключи. Артикулът ще бъде маркиран като изтекъл автоматично.</value>
   </data>
   <data name="Msg_AuctionWonNoBids" xml:space="preserve">
     <value>Търгът приключи без оферти.</value>

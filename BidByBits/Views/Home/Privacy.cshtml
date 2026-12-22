@@ -10,7 +10,7 @@
         </span>
         @Localizer["Privacy_Policy"]
     </h1>
-    <p class="mb-6 pl-14 text-xs text-faint">@Localizer["Privacy_LastUpdated"] @(DateTime.UtcNow.ToString("MMMM dd, yyyy"))</p>
+    <p class="mb-6 pl-14 text-xs text-faint">@Localizer["Privacy_LastUpdated"] @(DateTime.UtcNow.ToLocalTime().ToString("MMMM dd, yyyy", CultureInfo.CurrentUICulture))</p>
 
     <div class="overflow-hidden rounded-lg border border-edge bg-surface shadow-card">
         <div class="border-b border-edge p-6 last:border-b-0 sm:p-8">

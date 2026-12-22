@@ -42,7 +42,7 @@
                     }
                     <div>
                         <h2 class="mb-1 text-base font-semibold text-ink">@order.ItemTitle</h2>
-                        <p class="text-sm text-muted">@Localizer["OrderDetail_OrderPlaced"] @(order.CreatedAt.ToString("MMM dd, yyyy 'at' hh:mm tt"))</p>
+                        <p class="text-sm text-muted">@Localizer["OrderDetail_OrderPlaced"] @(order.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm", CultureInfo.CurrentUICulture))</p>
                     </div>
                 </div>
 
@@ -181,6 +181,15 @@
                     @Html.AntiForgeryToken()
                     <bbb-button variant="buy">
                         <bbb-icon name="check" class="h-4 w-4" /> @Localizer["OrderDetail_ConfirmDelivery"]
+                    </bbb-button>
+                </form>
+            }
+            @if (isBuyer && order.Status == OrderStatus.Delivered)
+            {
+                <form asp-controller="Orders" asp-action="ConfirmReceipt" asp-route-id="@order.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <bbb-button variant="buy">
+                        <bbb-icon name="check-circle" class="h-4 w-4" /> @Localizer["OrderDetail_ConfirmReceipt"]
                     </bbb-button>
                 </form>
             }
