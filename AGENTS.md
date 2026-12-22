@@ -10,6 +10,39 @@ Solution `BidByBits.sln`, four projects:
 `BidByBits.Services` (Auth, Items, Bids, Orders, Seeding),
 `BidByBits.Tests` (`BidByBitsIntegrationTests.cs`, SQLite test host).
 
+## Two-agent workflow (builder + reviewer)
+
+Work on a task is done by two agents on two different Qwen4 servers:
+
+- **builder** — primary agent, model `local/qwen3-coder` (Qwen4 35B @ :9931).
+  The only code writer. Defined in `.opencode/agents/builder.md`.
+- **reviewer** — model `local-abliterated/qwen4-35b-a3b-abliterated-ud`
+  (Qwen4 35B Abliterated @ :9932), edit+shell denied. Runs as a background
+  subagent of builder, or as a primary agent in a second terminal. Defined
+  in `.opencode/agents/reviewer.md`.
+
+Rules:
+
+1. `WORKFLOW_STATE.md` (repo root) is the shared source of truth: task,
+   acceptance criteria, file ownership, status log. **Read it first, update
+   it after every milestone.** It supersedes the "Known state" snapshot
+   below.
+2. File ownership: builder writes source; reviewer writes only the status
+   section of `WORKFLOW_STATE.md`. Never edit a file another agent claims
+   there — message the owner instead.
+3. Standard loop: launch `/workflow <task>` (or delegate manually) →
+   reviewer maps affected files and edge cases → builder implements and
+   verifies → reviewer re-checks the diff → repeat until `BLOCKING: no`.
+4. Two-terminal mode (mesh): open a second terminal in this repo, switch its
+   agent to `reviewer` (Tab), and peers exchange milestones via
+   `mesh_peers` / `mesh_send` (opencode-mesh plugin). Etiquette: run
+   `mesh_peers` before every send, target exact session IDs, send body text
+   only (the system adds the sender header), and treat `via: "queued"` as
+   "delivered later" — confirm completion by reply, not by receipt.
+5. Both agents generating in parallel is safe because they run on different
+   model servers; do not point both at :9931 for long tasks (single-slot
+   queueing).
+
 ## Loop breaker — read this first
 
 - **Never run the same command with the same arguments more than twice.**
@@ -74,8 +107,8 @@ assertion when the failure count equals the total.
   tokens do not survive an app restart.
 - Never hand-edit `bin/`, `obj/`, or `.Designer.cs` migration files.
 
-## Known state (2026-12-22)
+## Known state
 
-`dotnet test BidByBits.sln` → 31 passed, 0 failed.
-(The former `GetUserItems_Returns200AndPagedResult` failure was fixed along the
-way; no known-failing tests remain.)
+The authoritative, current test baseline lives in `WORKFLOW_STATE.md`
+("Status log" + "Known issues"). Do not trust dated snapshots in this file;
+read the state file before assuming a test is "known failing".
