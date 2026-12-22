@@ -33,12 +33,14 @@
             : "px-2.5 py-1.5 text-xs font-bold text-muted transition-colors hover:text-ink";
 
     // Category options for the header/drawer search pickers. The home page
-    // suppresses those forms (it carries the hero search) and its controller
-    // already loaded the flat list into ViewBag — reuse it instead of
-    // querying twice.
+    // suppresses those forms (it carries the hero search) — no query there.
+    // Elsewhere reuse the controller's flat list when it is already loaded
+    // (Browse/Create set ViewBag.Categories to List<CategoryFlatDto>) instead
+    // of querying a second time; otherwise fetch it here. (The cast also
+    // guards views whose ViewBag.Categories is a different shape.)
     var headerCategories = isHomePage
         ? new List<BidByBits.Data.Models.Dtos.CategoryFlatDto>()
-        : ViewBag.CategoryOptions as List<BidByBits.Data.Models.Dtos.CategoryFlatDto>
+        : ViewBag.Categories as List<BidByBits.Data.Models.Dtos.CategoryFlatDto>
             ?? await ItemService.GetAllCategoriesFlatAsync();
 }
 <!DOCTYPE html>

@@ -196,8 +196,10 @@
       });
       if (li) {
         var row = li.querySelector('.bbb-tree-row') || li;
+        // Both levels carry the state: the li is the ARIA treeitem, the row
+        // drives the widget's CSS highlight and selectedRow() lookups.
         row.setAttribute('aria-selected', 'true');
-        if (li.setAttribute) li.setAttribute('aria-selected', 'true');
+        li.setAttribute('aria-selected', 'true');
       }
     }
 
