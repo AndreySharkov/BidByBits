@@ -152,6 +152,17 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     db.Database.EnsureCreated();
     await CategorySeeder.SeedCategoriesAsync(db);
+
+    // Demo catalog for the dev "final look" — idempotent, and only against the
+    // dev SQLite file (tests use a temp DB whose name never matches).
+    var isDevDatabase = connectionString.Contains("Data Source=bidbybits.db", StringComparison.OrdinalIgnoreCase)
+        || connectionString.Contains("Data Source=BidByBits/bidbybits.db", StringComparison.OrdinalIgnoreCase);
+    if (app.Environment.IsDevelopment() && isDevDatabase
+        && !string.Equals(app.Configuration["SeedDemoCatalog"], "false", StringComparison.OrdinalIgnoreCase))
+    {
+        await DemoCatalogSeeder.SeedDemoCatalogAsync(
+            db, app.Environment.WebRootPath, app.Logger);
+    }
 }
 
 // Ensure uploads directory exists
